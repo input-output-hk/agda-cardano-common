@@ -5,6 +5,7 @@
 - The project models the connection manager (CM), inbound governor (IG), outbound governor (OG), Server admission, and selected handler, mux and protocol lifecycles. It separates logical connection state from physical thread completion.
 - Source mapping, model proofs, initialized examples, bounded exploration and Haskell replays provide complementary evidence. G0–G5 are met at their declared scopes; there is no full model-to-Haskell refinement theorem or universal progress result.
 - Positive results cover primitive contracts, configured inbound/outbound lifecycles, concurrent incarnations, map ownership/uniqueness, handler-reference validity, and conditional shutdown certificates for collected handlers and owned callers.
+- The supervised Agda model has reachable deadlocks before completion in both initiator-only and responder mode. Hiding Cold monitor polls also permits livelock. [Deadlock and livelock results](#deadlock-and-livelock-in-the-supervised-model).
 - Three older CM findings—retained reservations, incomplete over-limit release, and unpublished handshake results—were re-tested at [IntersectMBO/ouroboros-network](https://github.com/IntersectMBO/ouroboros-network) [`2f1c154f248659b89523d5679ca532f442e7ed2a`](https://github.com/IntersectMBO/ouroboros-network/tree/2f1c154f248659b89523d5679ca532f442e7ed2a). The older IG overlap wedge remains evidence at [`4b3ab7664f609a1aee0f0c24dcfcfd0ab899fc42`](https://github.com/IntersectMBO/ouroboros-network/tree/4b3ab7664f609a1aee0f0c24dcfcfd0ab899fc42), without re-testing at the current pin.
 - A self-purged handler can outlive CM shutdown. A direct-CM replay observes the pending result after return, and a pristine full-Server control observes that shutdown did not wait. The combined late Server-worker/include race remains unconfirmed. The foreign-caller trace exposed a model ownership artefact.
 - Recommend Server-owned admission workers joined without cancellation, plus a historical CM handler registry swept at shutdown, with CM callers confined to their owning scopes.
@@ -73,6 +74,18 @@ The [exploration record](Exploration/README.md) distinguishes exact enabled-edge
 | Process semantics | Model correspondence relates dispatcher executions to raw process traces and equates stable refusal with disabled actions at every state, without initialization or finite-alphabet premises. It is not source refinement. |
 
 The shutdown results are conditional on reaching their endpoints. They neither claim that every handler appears in the live map nor prove eventual return. The design variants in section 5 deliberately strengthen ownership and historical coverage beyond this source-derived snapshot certificate.
+
+### Deadlock and livelock in the supervised model
+
+The local CM shutdown coordinator has a well-founded step relation. After snapshot capture, at most `3n + 2` coordinator steps remain for `n` captured entries. Under the ready-input contract, every maximal coordinator run reaches closure. [Coordinator proof](Properties/CMShutdownProgress.agda).
+
+The raw supervised renderer is divergence-free and renders the finished shutdown state as stuck. The full supervised behavioral view offers a completion tick after the outer relays scope finishes, including under behavioral hiding. The initialized successful shutdown control checks that tick. [Raw progress proof](CSP/SupervisedProgress.agda), [behavioral view](CSP/README.md#full-supervised-behavior), [completion control](Negative/ServerShutdownComplete.agda).
+
+- **Responder-mode deadlock.** A checked 78-step run starts from empty initialization with zero peer targets and no relays thread. A second inbound call overwrites the first call's connection entry and then fails to fork. Restoring the saved map leaves that overwrite visible. The CM coordinator reads the entry during shutdown and waits to deliver cancellation to a handler that was never created. The original handler publishes its result independently. Agda proves that every outer action is disabled before completion, under every hiding policy. [Initialized execution](Negative/SupervisedFailedForkWait.agda), [deadlock proof](Negative/SupervisedFailedForkDeadlock.agda).
+- **Initiator-only deadlock.** The unrestricted initializer accepts `noResponderMode` with a live Server IG scope. A checked 39-step run reaches `igCancelRequested` after cancellation receipt. The CM mode refuses deactivation, and every outer action is disabled under every hiding policy. The same schedule in `responderMode` enables deactivation. [Counterexample and responder control](Negative/SupervisedInitiatorOnlyDeadlock.agda).
+- **Livelock under behavioral hiding.** A checked 112-step run reaches Cold while the monitor's close follow-up is waiting at `awaitCold`. Repeating `pollResults` leaves the entire state unchanged even though `observeCold` is enabled. Any policy that hides this poll admits an infinite silent run. [Poll-loop proof](Negative/SupervisedPollLoop.agda).
+
+For the pinned Haskell responder path, the source audit leaves open whether accepted sockets can reach the same full-key branch and how `mfix` supplies `connThread` after the failed fork. [Pinned-source audit](../review/connection-management-increment58-coverage-2026-11-05.md#source-fidelity-and-profile-limits).
 
 ## 4. What it found
 

@@ -573,7 +573,8 @@ parser correctness, source conformance or exhaustive exploration is claimed.
   Accordingly [ServerShutdownComplete](../Negative/ServerShutdownComplete.agda)
   derives `HasDeadlock` and refutes raw `DeadlockFree` for the existing
   initialized scheduled-node run. Its witness is successful completion in the
-  model. Deadlock freedom before completion remains open.
+  model. The [behavioral view](#full-supervised-behavior) identifies deadlocks
+  before completion.
 - **Legacy hidden renderer.** [HiddenProgress](HiddenProgress.agda) refutes
   `DivergenceFree` from a bare `Machine.initial` state under the existing
   [hiding policy](Hiding.agda). A diagnostic mux installation followed by plain
@@ -581,8 +582,7 @@ parser correctness, source conformance or exhaustive exploration is claimed.
   Repetition leaves the machine state unchanged, and hiding makes the action
   silent. The [supervised handler adapter](../MuxHandlerSupervision.agda)
   refuses the bare configuration action and guards the configured path by
-  handler phase. Livelock freedom for a behavioral projection of the full
-  supervised or owned-handler runtime remains open.
+  handler phase. The full supervised runtime has a separate poll loop below.
 
 **Validation, 23 November 2026.** Six serial Agda 2.8.0 checks passed with
 `agda <module> +RTS -M7G -RTS`. Each of the four new modules linked above and
@@ -591,3 +591,73 @@ and peak RSS was 4,173,532 KiB. The checks emitted no warnings and the local
 proof audit found no holes, axioms or proof-checking overrides.
 `CSP/SupervisedControls.agda` and `Negative/ServerAdmission.agda` also passed
 with their own interfaces reused. This increment ran no Haskell replay.
+
+### Full supervised behavior
+
+[BehavioralDispatcher](BehavioralDispatcher.agda) adds successful termination to
+the observer. Before completion, every edge delegates to the existing typed
+dispatcher. At completion it offers tick. The adapter requires that the
+dispatcher disable every action at a completed state and proves that any
+chosen hiding policy preserves tick. The [initialized shutdown fixture](../Negative/ServerShutdownComplete.agda)
+reuses its actual run to check both the projected endpoint and its tick.
+
+- **Pre-completion deadlock.** [SupervisedBehavior](SupervisedBehavior.agda)
+  shows that, for any hiding policy, deadlock freedom from an initial relays
+  scope is equivalent to `UnwindProgress` at four reached Server stages:
+  `acceptForkClosing`, `serverStopped`, `igCancelRequested`, and `closingCM`.
+  The proof checks an enabled Server action at each other live Server stage.
+  While serving, the witness is a modeled external interrupt. After Server
+  return, [PoolRelaysProgress](../Properties/PoolRelaysProgress.agda) proves
+  that every reached relays state before completion has a successor.
+- **Initializer counterexample.** The [checked 39-step run](../Negative/SupervisedInitiatorOnlyDeadlock.agda)
+  starts from an empty, initializer-accepted `noResponderMode` configuration
+  without a relays thread. It joins the peer scopes, seals the independent DB
+  writer, closes the accept loop and receives IG cancellation at the loop
+  boundary. The Server is still at `igCancelRequested`. The initializer starts
+  the Server's governor as live, while the CM mode disables its deactivation.
+  The certificate proves that every typed outer action is disabled and
+  refutes `DeadlockFree` under every hiding policy. The same schedule in
+  `responderMode` enables deactivation.
+  [Server initializer](../ServerAdmission.agda),
+  [governor mode guard](../Rules/IGRegistration.agda).
+- **Responder-mode deadlock before completion.** An empty initialized
+  responder with zero peer targets and no relays thread reaches a deadlock in
+  78 steps. The second inbound call selects the same entry as the first and
+  overwrites it with its child token. The fork fails. Restoring the saved map
+  leaves the overwrite in place. Both admission callers finish and the Server
+  joins the peer scopes and IG. The CM coordinator late-reads the overwritten
+  entry and waits for cancellation delivery to the unborn child. The original
+  handler publishes its result independently, leaving that target unchanged.
+  [Execution certificate](../Negative/SupervisedFailedForkWait.agda),
+  [same-entry source audit](../../review/connection-management-increment58-coverage-2026-11-05.md#exact-same-entry-failed-fork-control).
+
+  `all-disabled` checks every typed outer action at the reached state.
+  `Under.has-deadlock` proves a reachable stuck state before completion for
+  every hiding policy. The pinned-source audit leaves same-full-key socket
+  reachability and the behavior of the recursive Haskell `connThread` value
+  after fork failure open.
+  [Deadlock certificate](../Negative/SupervisedFailedForkDeadlock.agda),
+  [source fidelity limits](../../review/connection-management-increment58-coverage-2026-11-05.md#source-fidelity-and-profile-limits).
+- **Behavioral livelock.** [SupervisedPollLoop](../Negative/SupervisedPollLoop.agda)
+  checks 112 steps from the initialized runtime. A clean warm-protocol result
+  causes a monitor-owned close, its timeout queues mux shutdown, and the handler
+  cleans up. The monitor observes Cold while its follow-up remains at
+  `awaitCold`. Repeating `pollResults` leaves the entire state unchanged.
+  The `observeCold` follow-up step is enabled, but the schedule can repeatedly
+  choose the poll. Any policy that hides that poll admits an infinite silent run
+  in the full supervised process. The checked policy hides monitor polls and
+  leaves the other observations visible. The theorem concerns the model
+  scheduler and its projected actions. Source conformance and the owned-handler
+  variant have separate obligations.
+
+**Original behavioral-view validation, 23 November 2026.** Five Agda modules
+were rebuilt at their own endpoints with Agda 2.8.0 and
+`+RTS -M7G -RTS`. All checks passed without warnings in 93.99 s total,
+with peak RSS of 4,157,868 KiB. The local proof audit found zero holes,
+postulates or proof-checking overrides. `CSP/SupervisedControls.agda` and
+`Negative/PeerSupervisionScenarios.agda` passed with cached own interfaces.
+No Haskell replay was run.
+
+**Responder counterexample validation, 23 November 2026.** Both failed-fork
+endpoints passed fresh Agda 2.8.0 checks with `+RTS -M7G -RTS`. The local
+proof audit found no holes, postulates or proof-checking overrides.

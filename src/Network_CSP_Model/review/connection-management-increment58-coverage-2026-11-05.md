@@ -76,6 +76,11 @@ The drafted frontend prefix stops after restore while Server is still serving.
 Do not obtain a purported initialized shutdown witness by changing that stage
 with a record update. Reaching it requires the real peer/scope/IG cleanup suffix.
 
+**23 November follow-up.** The checked 78-step run reaches `closingCM` through
+the actual cleanup suffix and reaches deadlock after the old handler publishes
+its result. The certificate covers all typed actions of the supervised model.
+[Responder-mode deadlock proof](../ConnectionManagement/CSP/README.md#full-supervised-behavior).
+
 ## Source fidelity and profile limits
 
 **Confirmed source reading:** the local isolated network checkout reports HEAD

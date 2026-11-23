@@ -239,6 +239,16 @@ records exact signatures, observation contract, validation and exclusions.
 The [deadlock and livelock proofs](CSP/README.md#deadlock-and-livelock-results)
 establish raw divergence freedom, show why the raw alphabet sees normal
 completion as stuck, and exhibit a silent loop under the legacy hiding policy.
+The [full supervised behavioral view](CSP/README.md#full-supervised-behavior)
+preserves the completion tick, reduces pre-completion deadlock freedom to
+four Server wait stages, and refutes livelock freedom for any hiding policy
+that hides the witnessed Cold monitor poll. The
+[initiator-only initializer counterexample](Negative/SupervisedInitiatorOnlyDeadlock.agda)
+reaches a pre-completion deadlock at the IG wait under every hiding policy.
+The [responder-mode counterexample](Negative/SupervisedFailedForkDeadlock.agda)
+reaches pre-completion deadlock under every hiding policy at the CM delivery
+wait for a child whose fork failed. The [initialized trace](Negative/SupervisedFailedForkWait.agda)
+starts with empty CM stores and closes the original handler before the deadlock.
 
 ## G5 — exploration and replay: met at declared finite scopes
 
