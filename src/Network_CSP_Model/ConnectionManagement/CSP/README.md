@@ -71,7 +71,8 @@ no separately implemented parallel CM/IG/OG/Server composition yet.
 These are representation-correspondence results, not a refinement proof against
 Haskell, the network specification, or a separately written parallel architecture.
 Raw stability and absence of silent steps do not establish liveness of the hidden
-process. No divergence-freedom or failures-divergences refinement claim is made.
+process. See [deadlock and livelock results](#deadlock-and-livelock-results) for
+the raw theorem and a counterexample under the legacy hiding policy.
 
 ## Observation policy
 
@@ -541,3 +542,52 @@ See [increment 87](../Supervision.md#eighty-seventh-increment-g4-refusal-and-dec
 for signatures and validation. No compact API-only PTree/hiding abstraction,
 hidden-process liveness/divergence, independent parallel composition, external
 parser correctness, source conformance or exhaustive exploration is claimed.
+
+## Deadlock and livelock results
+
+- **CM shutdown coordinator.** [CMShutdownProgress](../Properties/CMShutdownProgress.agda)
+  proves that the actual `Rules.CMShutdown.step` relation is well founded, even
+  when the CM store and result oracle change between steps. Immediately after
+  snapshot capture, `3n + 2` bounds the remaining steps for `n` captured
+  entries. `execution-budget` retains the residual bound after a finite
+  continuation. `classify` identifies a taken map, a missing captured entry,
+  pending collected results, or successful completion when no coordinator step
+  is offered at the supplied inputs. `blocked-disabled` proves every
+  coordinator action is disabled in each case. The [two-entry fixture](../Negative/CMShutdown.agda)
+  checks the eight-step budget and shows that one pending result disables
+  every coordinator action at the final wait.
+- **Conditional completion.** `ready-or-closed`, `maximal-run-closes` and
+  `completion-with-ready-inputs` use `ReadyInputs`: each reached coordinator
+  state can be supplied a store and result observation with no blocker before
+  closure. Under this contract, every reached nonclosed state has a successor,
+  every maximal coordinator execution closes, and a finite closing run exists.
+  Acknowledging cancellation requires physical receipt at the adapter.
+  Scheduler fairness, availability of physical results, and progress of the
+  combined runtime remain separate obligations.
+- **Raw supervised rendering.** [DispatcherProgress](DispatcherProgress.agda)
+  proves `DivergenceFree` for the raw renderer. Every reachable residual is
+  another dispatcher state with no silent step. A raw residual is stuck exactly
+  when all typed actions are disabled. [SupervisedProgress](SupervisedProgress.agda)
+  applies the result to the full outer runtime. The finished-relays state
+  disables all actions, and the raw renderer has no successful-termination tick.
+  Accordingly [ServerShutdownComplete](../Negative/ServerShutdownComplete.agda)
+  derives `HasDeadlock` and refutes raw `DeadlockFree` for the existing
+  initialized scheduled-node run. Its witness is successful completion in the
+  model. Deadlock freedom before completion remains open.
+- **Legacy hidden renderer.** [HiddenProgress](HiddenProgress.agda) refutes
+  `DivergenceFree` from a bare `Machine.initial` state under the existing
+  [hiding policy](Hiding.agda). A diagnostic mux installation followed by plain
+  egress configuration leaves the same configuration action eligible.
+  Repetition leaves the machine state unchanged, and hiding makes the action
+  silent. The [supervised handler adapter](../MuxHandlerSupervision.agda)
+  refuses the bare configuration action and guards the configured path by
+  handler phase. Livelock freedom for a behavioral projection of the full
+  supervised or owned-handler runtime remains open.
+
+**Validation, 23 November 2026.** Six serial Agda 2.8.0 checks passed with
+`agda <module> +RTS -M7G -RTS`. Each of the four new modules linked above and
+both fixtures had its own interface rebuilt. Total checker time was 75.61 s
+and peak RSS was 4,173,532 KiB. The checks emitted no warnings and the local
+proof audit found no holes, axioms or proof-checking overrides.
+`CSP/SupervisedControls.agda` and `Negative/ServerAdmission.agda` also passed
+with their own interfaces reused. This increment ran no Haskell replay.

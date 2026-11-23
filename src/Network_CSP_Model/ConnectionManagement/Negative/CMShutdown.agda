@@ -90,20 +90,23 @@ no-second-map-snapshot = refl
 map-lock-blocks-snapshot : Close.step (record current { mapCell = S.taken w₀ }) noneAvailable Close.captureSnapshot Close.initialState ≡ nothing
 map-lock-blocks-snapshot = refl
 
-bulkActions : List Close.Action
-bulkActions = Close.captureSnapshot ∷ Close.readEntry ∷ Close.requestCancellation ∷
+traversalActions : List Close.Action
+traversalActions = Close.readEntry ∷ Close.requestCancellation ∷
   Close.acknowledgeDelivery ∷ Close.readEntry ∷ Close.requestCancellation ∷
   Close.acknowledgeDelivery ∷ Close.finishTraversal ∷ Close.finishClose ∷ []
-bulk-path : Close.Executes Close.initialState bulkActions n9
-bulk-path = Close.next {current = current} {available = noneAvailable} capture-current-map
-  (Close.next {current = current} {available = noneAvailable} first-late-read
+traversal-path : Close.Executes n1 traversalActions n9
+traversal-path = Close.next {current = current} {available = noneAvailable} first-late-read
   (Close.next {current = current} {available = noneAvailable} first-send
   (Close.next {current = current} {available = noneAvailable} first-receipt
   (Close.next {current = late} {available = noneAvailable} second-state-read-late
   (Close.next {current = late} {available = noneAvailable} second-send
   (Close.next {current = late} {available = noneAvailable} second-receipt
   (Close.next {current = late} {available = noneAvailable} all-sends-before-wait
-  (Close.next {current = late} {available = allAvailable} collective-result-wait Close.done))))))))
+  (Close.next {current = late} {available = allAvailable} collective-result-wait Close.done)))))))
+bulkActions : List Close.Action
+bulkActions = Close.captureSnapshot ∷ traversalActions
+bulk-path : Close.Executes Close.initialState bulkActions n9
+bulk-path = Close.next {current = current} {available = noneAvailable} capture-current-map traversal-path
 
 -- Different captured bindings may refer to the same TVar/Async. Preserve both
 -- reads and both sends instead of silently replacing source traversal by a set.
@@ -202,3 +205,15 @@ bulk-close-certificate : (Close.remaining n9 ≡ []) × Facts.FinalWait n9
 bulk-close-certificate = Facts.closed-from-initial bulk-path refl
 bulk-observed-at-its-final-wait : Facts.Observed (Facts.available (proj₂ bulk-close-certificate)) n9
 bulk-observed-at-its-final-wait = Facts.observed-at-wait (proj₂ bulk-close-certificate)
+
+import ConnectionManagement.Properties.CMShutdownProgress as Progress
+open import Data.Nat using (_≤_)
+
+-- With just the first result available, every coordinator action is blocked
+-- at this nonterminal wait. A new observation enables the original finish.
+no-step-with-one-result : ∀ a → Close.step late firstAvailable a n8 ≡ nothing
+no-step-with-one-result = Progress.blocked-disabled (Progress.results-pending refl)
+
+-- The two-entry traversal exercises the full eight-step budget after capture.
+after-snapshot-bound : 8 ≤ Progress.rank n1
+after-snapshot-bound = Progress.execution-budget (λ ()) traversal-path

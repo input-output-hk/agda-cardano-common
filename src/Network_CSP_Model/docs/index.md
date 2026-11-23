@@ -30,7 +30,7 @@ investigation history.
 | Handler and IG behavior | [Handler lifecycle](../ConnectionManagement/HandlerLifecycle.md), [handler outcomes](../ConnectionManagement/HandlerOutcomes.md), [IG registration](../ConnectionManagement/IGRegistration.md) |
 | Bounded exploration and trace shrinking | [Exploration](../ConnectionManagement/Exploration/README.md#trace-shrinking-stage-3): initialized importer/violation preservation, three original/shrunk trace pairs; [increment 99](../ConnectionManagement/Supervision.md#ninety-ninth-increment-g5-trace-shrinking-and-conformance-tests) records source classifications and validation |
 | Implementation experiments and reproduction | [Source replays](../ConnectionManagement/SourceReplay/README.md), including the [actual Server admission-worker replay](../ConnectionManagement/SourceReplay/README.md#actual-server-admission-worker-lifetime-replay) |
-| Model semantics and module navigation | [CSP interpretation](../ConnectionManagement/CSP/README.md), [module overview](../ConnectionManagement/README.md) |
+| Model semantics and module navigation | [CSP interpretation](../ConnectionManagement/CSP/README.md), [deadlock and livelock results](../ConnectionManagement/CSP/README.md#deadlock-and-livelock-results), [module overview](../ConnectionManagement/README.md) |
 
 ConnectionManagement uses network revision
 `2f1c154f248659b89523d5679ca532f442e7ed2a` and consensus revision

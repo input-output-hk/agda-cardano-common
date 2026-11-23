@@ -236,6 +236,10 @@ negative controls.
 records exact signatures, observation contract, validation and exclusions.
 **G4 is met for the full raw supervised rendering**, with the lossless result-trace contract from increment 86. [Increment 87](Supervision.md#eighty-seventh-increment-g4-refusal-and-decoder-completeness) closes both remaining typed semantic obligations. External byte/log parsing, completeness against pinned source operations, a compact value-bearing API-only PTree/hiding abstraction, hidden divergence and independent parallel composition remain outside this acceptance. No such implementation/refinement claim follows.
 
+The [deadlock and livelock proofs](CSP/README.md#deadlock-and-livelock-results)
+establish raw divergence freedom, show why the raw alphabet sees normal
+completion as stuck, and exhibit a silent loop under the legacy hiding policy.
+
 ## G5 — exploration and replay: met at declared finite scopes
 
 Acceptance: bounded enumeration/export checks, minimized candidates and
@@ -314,6 +318,11 @@ scopes? The current `FullValidity` theorem covers `initialize (O.initial c₀) g
 the unrestricted initializer is refuted. Quiescence is safety at a reached
 endpoint; finite progress examples do not prove eventual shutdown. A source fix
 needs correspondence and broader acceptance evidence beyond the prototype tests.
+
+The [CM shutdown coordinator proof](Properties/CMShutdownProgress.agda) bounds
+its own traversal and proves completion under explicit ready inputs. Delivering
+those inputs and enabling the owned-worker joins still require end-to-end
+progress arguments.
 
 ## Ordered gap-closing plan
 
