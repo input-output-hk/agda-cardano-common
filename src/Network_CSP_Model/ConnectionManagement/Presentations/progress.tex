@@ -34,7 +34,7 @@
 \setbeamertemplate{frametitle}{\par\vspace{3mm}\insertframetitle\par\par\vspace{1.5mm}\textcolor{Teal}{\rule{\textwidth}{0.6pt}}}
 \setbeamertemplate{footline}{%
  \hbox{\begin{beamercolorbox}[wd=.81\paperwidth,ht=3.3ex,dp=1.2ex,leftskip=8mm]{normal text}
- \color{Muted}\tiny CONNECTION MANAGEMENT\quad /\quad 17 NOV 2026\quad /\quad THROUGH INCREMENT 100
+ \color{Muted}\tiny CONNECTION MANAGEMENT\quad /\quad 23 NOV 2026
  \end{beamercolorbox}%
  \begin{beamercolorbox}[wd=.19\paperwidth,ht=3.3ex,dp=1.2ex,rightskip=8mm plus 1fil]{normal text}
  \hfill\color{Muted}\tiny\insertframenumber\ /\ \inserttotalframenumber
@@ -53,9 +53,9 @@
 }
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,backgroundcolor=\color{Pale},frame=none,xleftmargin=2mm,xrightmargin=2mm}
 \title{Source-aligned\ connection management}
-\subtitle{Shutdown, design exploration and scoped gate acceptance}
+\subtitle{Shutdown progress, deadlock and livelock}
 \author{Project progress briefing}
-\date{17 November 2026}
+\date{23 November 2026}
 
 \begin{document}
 
@@ -63,12 +63,12 @@
 \par\vspace{5mm}
 {\color{Teal}\small AGDA / CARDANO NETWORK / CONNECTION MANAGEMENT}\par\vspace{6mm}
 {\usebeamerfont{title}\color{Navy}Source-aligned\par connection management}\par\vspace{4mm}
-{\large Shutdown certificates, source findings and a correct design}\par\vspace{6mm}
+{\large Shutdown progress, deadlock and livelock}\par\vspace{6mm}
 \begin{beamercolorbox}[sep=3mm,wd=\textwidth]{block body}
-\textbf{Branch review through Supervision increment 100}\par
-\small Scoped G0--G5 acceptance, endpoint quiescence in Agda, and a pinned Haskell prototype.
+\textbf{Agda model checkpoint \texttt{ea16f57}}\par
+\small Whole-system counterexamples, endpoint quiescence and the pinned Haskell prototype.
 \end{beamercolorbox}
-\vfill\small 17 November 2026\hfill Standalone \texttt{ConnectionManagement/} model
+\vfill\small 23 November 2026\hfill Standalone \texttt{ConnectionManagement/} model
 \end{frame}
 
 \begin{frame}{Two objectives now have equal standing}
@@ -84,9 +84,10 @@ State intended guarantees, prove reachable-state properties and compare proposed
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{@{}P{27mm}Y@{}}
 \toprule
-Topic & 17 November review \\ \midrule
+Topic & 23 November status \\ \midrule
 Source findings & The seven classifications still stand. A pristine full-Server control adds evidence that shutdown did not wait for a self-purged handler. \\[2mm]
 Agda proof & SI5 certifies the collected-handler wait. The registry variant certifies historical results and worker joins at reached endpoints. \\[2mm]
+Model progress & Both modes can deadlock before completion. Hiding the Cold monitor poll permits livelock. \\[2mm]
 Haskell prototype & Increment 100 tests both joins and the sweep at the pin. Ordering differs from Agda, and progress failures remain. \\[2mm]
 Gates & G0--G5 are met within their model, contract and finite exploration scopes. \\[2mm]
 \bottomrule
@@ -102,7 +103,7 @@ Authority & Current role \\ \midrule
 Network \code{2f1c154f2486} & Promoted implementation baseline after the M0--M6 migration. \\[2mm]
 Consensus \code{2e44d98a8431} & Pins that network revision and supplies the reviewed application bundle. \\[2mm]
 Earlier results & Retain their original network \code{96ee6e0} / consensus \code{585a861} pins. \\[2mm]
-Branch review & Model \code{687463c} on \code{kangfeng/connection\_manager}. Increment 100 is a separate patch against the promoted network pin. \\[2mm]
+Model checkpoints & The 17 November review used \code{687463c}. The behavioral proofs and counterexamples are in \code{ea16f57}. \\[2mm]
 \bottomrule
 \end{tabularx}
 \evidence{SourceLedger. SourceReplay M6 and increment 100. November architecture review, section 11.}
@@ -154,6 +155,67 @@ An initialized outer execution reaches \texttt{finished} relays.
 This certifies collected handlers at the wait. Raw admission workers and handlers outside or after the snapshot remain excluded. It does not assert that every historical handler ended.
 \end{alertblock}
 \evidence{Supervision increment 72; Properties/ServerShutdownCoordinator, CMClosed. One listener and initialized outer histories reaching finished relays.}
+\end{frame}
+
+\begin{frame}{CM shutdown termination}
+\begin{block}{Coordinator steps}
+After capturing $n$ entries, at most $3n+2$ coordinator steps remain. Every maximal local run closes under the \texttt{ReadyInputs} contract.
+\end{block}
+\begin{itemize}\setlength\itemsep{2.5mm}
+\item The step bound also holds for executions that stop at a wait.
+\item The full dispatcher depends on physical cancellation receipt and handler results.
+\item The behavioral view offers the completion tick after the outer relays scope finishes.
+\end{itemize}
+\evidence{Properties/CMShutdownProgress. CSP/SupervisedBehavior. Negative/ServerShutdownComplete checks the tick on an initialized successful run.}
+\end{frame}
+
+\begin{frame}{Responder-mode deadlock at CM delivery}
+\centering
+\begin{tikzpicture}[node distance=4mm and 5mm]
+\node[box,text width=26mm] (overwrite) {Second admission overwrites the same entry};
+\node[box,text width=26mm,right=of overwrite] (restore) {Fork fails\\Restore leaves the overwrite};
+\node[box,text width=27mm,right=of restore] (read) {CM reads the entry at shutdown};
+\node[pending,text width=28mm,right=of read] (wait) {CM awaits delivery to a child that never forked};
+\draw[arrow](overwrite)--(restore);\draw[arrow](restore)--(read);\draw[arrow](read)--(wait);
+\end{tikzpicture}
+\par\vspace{4mm}
+\begin{itemize}\setlength\itemsep{2mm}
+\item The original handler publishes its result. The coordinator retains its cancellation target.
+\item The 78-step run reaches a state with every outer action disabled under any hiding policy.
+\end{itemize}
+{\raggedright\small The pinned-source audit leaves same-key socket reachability and \texttt{mfix}'s \texttt{connThread} after fork failure open.\par}
+\evidence{Negative/SupervisedFailedForkWait and Negative/SupervisedFailedForkDeadlock. Same-entry source audit, 5 November.}
+\end{frame}
+
+\begin{frame}{Initiator-only deadlock at IG cancellation}
+\begin{itemize}\setlength\itemsep{2.5mm}
+\item The initializer accepts \texttt{noResponderMode} with a live Server IG scope.
+\item A 39-step run closes peer scopes, seals the DB writer and reaches \texttt{igCancelRequested} after the IG receives cancellation.
+\item The mode guard refuses \texttt{deactivateIG}. Every outer action is disabled under any hiding policy.
+\end{itemize}
+\begin{block}{Responder-mode control}
+The same schedule enables deactivation when initialized in \texttt{responderMode}.
+\end{block}
+\evidence{ServerAdmission.initial. Rules/IGRegistration. Negative/SupervisedInitiatorOnlyDeadlock includes the paired control.}
+\end{frame}
+
+\begin{frame}{The Cold monitor poll can livelock under hiding}
+\centering
+\begin{tikzpicture}[node distance=9mm and 10mm]
+\node[box,text width=28mm] (close) {Monitor-owned close reaches Cold};
+\node[pending,text width=30mm,right=of close] (cold) {Follow-up at \texttt{awaitCold}};
+\node[box,text width=30mm,right=of cold] (advance) {\texttt{observeCold}\\advances follow-up};
+\draw[arrow] (close)--(cold);
+\draw[arrow,dashed] (cold)--(advance);
+\draw[arrow] (cold) to[loop above,min distance=13mm,looseness=5]
+  node[label,above] {\texttt{pollResults}} (cold);
+\end{tikzpicture}
+\par\vspace{4mm}
+\begin{itemize}\setlength\itemsep{2.5mm}
+\item A checked 112-step run reaches \texttt{awaitCold} with \texttt{observeCold} enabled.
+\item Each poll returns the entire state unchanged. A policy that hides this poll admits infinite silent polling.
+\end{itemize}
+\evidence{Negative/SupervisedPollLoop, repeat-poll and poll-refutes-livelock-freedom. The dotted arrow is an enabled action.}
 \end{frame}
 
 \begin{frame}{Residue c1: the IG leaves no pending CM call}
@@ -614,12 +676,11 @@ The empty-promise and queue cases stall before the historical sweep can run.
 \small
 From the library root:
 \begin{lstlisting}
-make -C ConnectionManagement/Presentations \
-  SOURCE=progress-2026-11-17.tex check
+make -C ConnectionManagement/Presentations check
 \end{lstlisting}
 PDF output:
 \begin{lstlisting}
-output/pdf/connection-management-progress-2026-11-17.pdf
+output/pdf/connection-management-progress.pdf
 \end{lstlisting}
 \evidence{ConnectionManagement/Presentations/Makefile and README.}
 \end{frame}

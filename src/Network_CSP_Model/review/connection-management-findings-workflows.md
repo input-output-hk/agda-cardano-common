@@ -11,6 +11,9 @@ own pin in the last section. [Consensus dependency][consensus-pin],
 [findings inventory](connection-management-identified-issues-summary.md),
 [architecture review](connection-management-architecture-review-2026-11.md).
 
+The supervised-model workflows incorporate the Agda results from 23 November
+2026. [CM summary](../ConnectionManagement/CM_Summary.md#deadlock-and-livelock-in-the-supervised-model).
+
 ## Pinned connection lifecycle
 
 The acquisition paths converge on a handshake-result promise. The release branch
@@ -85,6 +88,89 @@ flowchart TD
 - **Caller scope.** Residual foreign callers in the raw model are an environment
   artefact. The corresponding replay explicitly creates an external caller.
   [Increment 99 classification](../ConnectionManagement/SourceReplay/README.md#reduced-cleanup-candidates-increment-99).
+
+## Deadlock and livelock in the supervised model
+
+The behavioral view offers a completion tick when the outer relays scope
+finishes. The CM coordinator has a bound of `3n + 2` steps after capturing
+`n` entries. Its local completion theorem assumes ready inputs. The full
+dispatcher still needs to deliver cancellation and observe physical results.
+[Completion control](../ConnectionManagement/Negative/ServerShutdownComplete.agda),
+[coordinator proof](../ConnectionManagement/Properties/CMShutdownProgress.agda).
+
+### Responder-mode deadlock at CM delivery
+
+The 78-step initialized model run uses empty CM stores, zero peer targets and
+no relays thread. The diagram follows the entry reference and the cancellation
+target.
+
+```mermaid
+flowchart TD
+    A["First admission forks the original handler"]
+    B["Second admission overwrites the same entry with its child token"]
+    C["Fork fails<br/>Map restoration keeps the overwrite"]
+    D["CM late-reads the entry<br/>awaitDelivery targets an unborn child"]
+    E["Original handler publishes its result<br/>CM keeps the same target"]
+    F["Before completion<br/>All outer actions disabled"]
+    A --> B --> C --> D --> E --> F
+    classDef issue fill:#80343a,color:#fff,stroke:#602129
+    class D,F issue
+```
+
+| Stage | Rules and evidence |
+| --- | --- |
+| Same-entry selection and failed fork | `existingInbound` overwrites the existing entry. `failFork` and `restore` preserve that write while restoring the saved map. [CM selection](../ConnectionManagement/Rules/CM.agda), [admission rules](../ConnectionManagement/Rules/Server.agda), [initialized schedule](../ConnectionManagement/Negative/SupervisedFailedForkWait.agda). |
+| Cancellation wait and whole-system deadlock | `readEntry` and `requestCancellation` select the absent physical handler. The original handler publishes independently. `all-disabled` covers the entire outer dispatcher and `Under.has-deadlock` applies under every hiding policy. [Coordinator rules](../ConnectionManagement/Rules/CMShutdown.agda), [deadlock proof](../ConnectionManagement/Negative/SupervisedFailedForkDeadlock.agda). |
+
+The pinned Haskell audit locates the entry write before the fork, restoration
+of the map after an exception, and the late entry read during shutdown. Two
+source questions remain open. Can two accepted sockets reach the same full-key
+branch, and what does `mfix` supply for `connThread` after the fork fails?
+[Include path][core-include], [shutdown path][core-shutdown],
+[pinned-source audit](connection-management-increment58-coverage-2026-11-05.md#source-fidelity-and-profile-limits).
+
+### Initiator-only deadlock at IG cancellation
+
+```mermaid
+flowchart TD
+    A["Initializer accepts noResponderMode<br/>Server starts with a live IG scope"]
+    B["Close peer scopes and seal the DB writer<br/>Close the accept loop"]
+    C["IG cancellation is received<br/>Server is at igCancelRequested"]
+    D["Mode guard refuses deactivateIG<br/>Every outer action is disabled"]
+    E["Responder-mode control<br/>deactivateIG is enabled"]
+    A --> B --> C --> D
+    C -.->|Same schedule| E
+    classDef issue fill:#80343a,color:#fff,stroke:#602129
+    class D issue
+```
+
+The 39-step run refutes deadlock freedom for the unrestricted model initializer
+under every hiding policy. The paired responder-mode control enables
+deactivation at the same boundary. [Server initializer](../ConnectionManagement/ServerAdmission.agda),
+[IG mode guard](../ConnectionManagement/Rules/IGRegistration.agda),
+[counterexample and control](../ConnectionManagement/Negative/SupervisedInitiatorOnlyDeadlock.agda).
+
+### Cold-poll livelock under behavioral hiding
+
+```mermaid
+flowchart TD
+    A["Clean warm-protocol result starts a monitor-owned close"]
+    B["Timeout queues mux shutdown<br/>Handler cleanup reaches Cold"]
+    C["Close follow-up remains at awaitCold"]
+    D["Follow-up advances"]
+    A --> B --> C
+    C -->|pollResults| C
+    C -.->|observeCold| D
+    classDef issue fill:#80343a,color:#fff,stroke:#602129
+    class C issue
+```
+
+The 112-step initialized run reaches this state. `repeat-poll` checks equality
+of the whole successor state. Hiding this poll turns its repetition into an
+infinite silent execution. The dotted edge records the enabled alternative.
+The theorem concerns the model dispatcher and the selected hiding policy.
+[Poll and follow-up rules](../ConnectionManagement/ServerPeers.agda),
+[poll-loop proof](../ConnectionManagement/Negative/SupervisedPollLoop.agda).
 
 ## Proposed shutdown and supporting evidence
 
