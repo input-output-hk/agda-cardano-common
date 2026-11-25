@@ -650,6 +650,13 @@ reuses its actual run to check both the projected endpoint and its tick.
   scheduler and its projected actions. Source conformance and the owned-handler
   variant have separate obligations.
 
+- **Revised monitor wait.** Under the same `monitorPolls` policy,
+  [MainMonitorWait](MainMonitorWait.agda) proves divergence freedom from any
+  outer state. Each hidden poll discharges a pending observation of its peer.
+  The [paired replay](../Scenarios/MainMonitorWait.agda) retains the complete
+  initialized prefix, then refuses the repeated Cold read and enables the
+  visible followup. [Stage 4 scope](../MainPropertiesPlan.md#stage-4-result).
+
 **Original behavioral-view validation, 23 November 2026.** Five Agda modules
 were rebuilt at their own endpoints with Agda 2.8.0 and
 `+RTS -M7G -RTS`. All checks passed without warnings in 93.99 s total,

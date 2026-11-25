@@ -18,6 +18,9 @@ Pinned audit locations:
 - [ConnMap.hs:63–83](https://github.com/IntersectMBO/ouroboros-network/blob/96ee6e0e689770b5a3d664c59f2d13b05c5d9c4d/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionManager/ConnMap.hs#L63-L83): omission of unknown-local keys.
 - [ConnectionId.hs:41–44](https://github.com/IntersectMBO/ouroboros-network/blob/96ee6e0e689770b5a3d664c59f2d13b05c5d9c4d/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionId.hs#L41-L44): remote-before-local ordering.
 
+For the four-fix patched-main branch, the [Stage 3 result](MainPropertiesPlan.md#stage-3-result)
+proves preservation of the inbound count under a sufficient victim policy.
+
 ## Policy and transaction
 
 The implemented policy is the diffusion policy, not the source's test-only
