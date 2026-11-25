@@ -1,0 +1,261 @@
+{
+  "capture": "niten-capture.log",
+  "capture_sha256": "62518f46210bb1c3ef5038656be54428d7289344a4987f1b54c83b61ec268609",
+  "original_normalized_session": "s0037-fetch-client",
+  "connection": "164.132.115.144:3010 149.248.207.219:3003",
+  "capture_build_revision": null,
+  "analysis_source_revision": "2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b",
+  "observation": "Post-decoding wire messages; request send and reply receive occur on different threads.",
+  "wire_events": [
+    {
+      "event_index": 1,
+      "raw_line": 26667,
+      "timestamp": "2026-11-10T13:44:10.788488993Z"
+    },
+    {
+      "event_index": 2,
+      "raw_line": 26701,
+      "timestamp": "2026-11-10T13:44:11.87422201Z"
+    },
+    {
+      "event_index": 3,
+      "raw_line": 27079,
+      "timestamp": "2026-11-10T13:44:12.24623217Z"
+    },
+    {
+      "event_index": 4,
+      "raw_line": 27080,
+      "timestamp": "2026-11-10T13:44:12.246279043Z"
+    },
+    {
+      "event_index": 5,
+      "raw_line": 27081,
+      "timestamp": "2026-11-10T13:44:12.246317411Z"
+    },
+    {
+      "event_index": 6,
+      "raw_line": 27082,
+      "timestamp": "2026-11-10T13:44:12.246345912Z"
+    }
+  ],
+  "diagnostics": [
+    {
+      "raw_line": 14347,
+      "record": {
+        "at": "2026-11-10T13:44:02.418344403Z",
+        "ns": "Net.ConnectionManager.Remote.ConnectionHandler.HandshakeSuccess",
+        "data": {
+          "connectionHandler": {
+            "agreedOptions": {
+              "diffusionMode": "InitiatorAndResponderDiffusionMode",
+              "networkMagic": 164,
+              "peerSharing": "PeerSharingEnabled",
+              "perasSupport": "PerasUnsupported",
+              "query": false
+            },
+            "kind": "HandshakeSuccess",
+            "versionNumber": 16
+          },
+          "connectionId": {
+            "localAddress": {
+              "address": "164.132.115.144",
+              "port": "3010"
+            },
+            "remoteAddress": {
+              "address": "149.248.207.219",
+              "port": "3003"
+            }
+          },
+          "kind": "ConnectionHandler"
+        },
+        "sev": "Info",
+        "thread": "1066",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    },
+    {
+      "raw_line": 15112,
+      "record": {
+        "at": "2026-11-10T13:44:08.800207496Z",
+        "ns": "Net.Mux.Remote.NewMux",
+        "data": {
+          "bearer": {
+            "connectionId": "164.132.115.144:3010 149.248.207.219:3003"
+          },
+          "event": {
+            "kind": "Mux.TraceNewMux",
+            "msg": "New Mux"
+          },
+          "kind": "Trace"
+        },
+        "sev": "Debug",
+        "thread": "1066",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    },
+    {
+      "raw_line": 27011,
+      "record": {
+        "at": "2026-11-10T13:44:12.233920113Z",
+        "ns": "Consensus.LeiosPeer.Msg",
+        "data": {
+          "msg": "[start] MsgLeiosBlockTxs (2036593, 637229bc56bb7b47749e550ad3b01e2468d8899edde81b2834770dcd3450c41c) jobs=[3,4,6,8,14,24,27,33]",
+          "peer": {
+            "connectionId": "164.132.115.144:3010 149.248.207.219:3003"
+          }
+        },
+        "sev": "Info",
+        "thread": "1238",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    },
+    {
+      "raw_line": 27012,
+      "record": {
+        "at": "2026-11-10T13:44:12.233943809Z",
+        "ns": "Consensus.LeiosKernel.FetchTxsArrival",
+        "data": {
+          "evictedBytes": 0,
+          "extraBytes": 0,
+          "goodBytes": 0,
+          "invalidBytes": 0,
+          "kind": "LeiosFetchTxsArrival"
+        },
+        "sev": "Debug",
+        "thread": "1238",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    },
+    {
+      "raw_line": 34845,
+      "record": {
+        "at": "2026-11-10T13:44:14.089271987Z",
+        "ns": "Net.Mux.Remote.ExceptionExit",
+        "data": {
+          "bearer": {
+            "connectionId": "164.132.115.144:3010 149.248.207.219:3003"
+          },
+          "event": {
+            "exception": "MsgLeiosBlockTxs count mismatch: (0,140)",
+            "kind": "Mux.TraceExceptionExit",
+            "miniProtocolDir": "InitiatorDir",
+            "miniProtocolNum": "MiniProtocolNum 19",
+            "msg": "Miniprotocol terminated with exception"
+          },
+          "kind": "Trace"
+        },
+        "sev": "Notice",
+        "thread": "1066",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    },
+    {
+      "raw_line": 34987,
+      "record": {
+        "at": "2026-11-10T13:44:16.625995963Z",
+        "ns": "Net.Mux.Remote.State",
+        "data": {
+          "bearer": {
+            "connectionId": "164.132.115.144:3010 149.248.207.219:3003"
+          },
+          "event": {
+            "kind": "Mux.TraceState",
+            "msg": "MuxState",
+            "state": "Dead"
+          },
+          "kind": "Trace"
+        },
+        "sev": "Info",
+        "thread": "1066",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    },
+    {
+      "raw_line": 35991,
+      "record": {
+        "at": "2026-11-10T13:44:16.669816994Z",
+        "ns": "Net.InboundGovernor.Remote.MuxErrored",
+        "data": {
+          "connectionId": {
+            "localAddress": {
+              "address": "164.132.115.144",
+              "port": "3010"
+            },
+            "remoteAddress": {
+              "address": "149.248.207.219",
+              "port": "3003"
+            }
+          },
+          "kind": "MuxErrored",
+          "reason": "MsgLeiosBlockTxs count mismatch: (0,140)"
+        },
+        "sev": "Info",
+        "thread": "110",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    },
+    {
+      "raw_line": 36892,
+      "record": {
+        "at": "2026-11-10T13:44:17.121805331Z",
+        "ns": "Net.ConnectionManager.Remote.ConnectionHandler.Error",
+        "data": {
+          "connectionHandler": {
+            "command": "ShutdownPeer",
+            "context": "OutboundError",
+            "kind": "Error",
+            "reason": "MsgLeiosBlockTxs count mismatch: (0,140)"
+          },
+          "connectionId": {
+            "localAddress": {
+              "address": "164.132.115.144",
+              "port": "3010"
+            },
+            "remoteAddress": {
+              "address": "149.248.207.219",
+              "port": "3003"
+            }
+          },
+          "kind": "ConnectionHandler"
+        },
+        "sev": "Info",
+        "thread": "1066",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    },
+    {
+      "raw_line": 36930,
+      "record": {
+        "at": "2026-11-10T13:44:17.350136723Z",
+        "ns": "Net.ConnectionManager.Remote.ConnectionCleanup",
+        "data": {
+          "connectionId": {
+            "localAddress": {
+              "address": "164.132.115.144",
+              "port": "3010"
+            },
+            "remoteAddress": {
+              "address": "149.248.207.219",
+              "port": "3003"
+            }
+          },
+          "kind": "ConnectionCleanup"
+        },
+        "sev": "Debug",
+        "thread": "1066",
+        "host": "vps-f3d6d1b1-vps-ovh-net"
+      }
+    }
+  ],
+  "expected": {
+    "depth": 150,
+    "verdict": "protocol-rejected",
+    "first_rejected_visible_event": 3,
+    "original_raw_line": 27079,
+    "triggering_mismatch_event": 2,
+    "triggering_mismatch_raw_line": 26701,
+    "requested_count": 140,
+    "received_count": 0,
+    "exception_raw_line": 34845
+  }
+}

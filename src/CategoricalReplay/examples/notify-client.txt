@@ -1,0 +1,7 @@
+role client
+Send RequestNext
+Recv BlockAnnouncement a 10 30
+Send RequestNext
+Recv Votes -
+Send Quit
+Recv Done

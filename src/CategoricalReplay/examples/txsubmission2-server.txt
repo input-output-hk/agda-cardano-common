@@ -1,0 +1,8 @@
+role server
+Recv Init
+Send RequestTxIds NonBlocking
+Send RequestTxs
+Recv ReplyTxIds Empty
+Recv ReplyTxs
+Send RequestTxIds Blocking
+Recv Done

@@ -1,0 +1,3 @@
+{"at":"2026-11-18T00:00:00Z","ns":"LeiosFetch.Remote.Send.BlockRequest","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{"ebHash":"abababababababababababababababababababababababababababababababab","ebSlot":10}}}
+{"at":"2026-11-18T00:00:01Z","ns":"LeiosFetch.Remote.Receive.Block","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{"ebHash":"abababababababababababababababababababababababababababababababab","ebBytesSize":1}}}
+{"at":"2026-11-18T00:00:02Z","ns":"LeiosFetch.Remote.Send.Done","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}

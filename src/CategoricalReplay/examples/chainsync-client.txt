@@ -1,0 +1,5 @@
+role client
+Send RequestNext
+Recv AwaitReply
+Recv RollForward
+Send Done

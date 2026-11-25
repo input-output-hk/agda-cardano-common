@@ -1,0 +1,7 @@
+name: cardano-categorical-replay
+depend:
+  standard-library
+  csp-ptree
+  cardano-network-csp
+  categorical-crypto
+include: .

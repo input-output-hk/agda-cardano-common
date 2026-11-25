@@ -1,0 +1,5 @@
+{"at":"2026-11-19T00:00:00Z","ns":"BlockFetch.Remote.Send.RequestRange","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}
+{"at":"2026-11-19T00:00:00Z","ns":"BlockFetch.Remote.Receive.StartBatch","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}
+{"at":"2026-11-19T00:00:00Z","ns":"BlockFetch.Remote.Receive.Block","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}
+{"at":"2026-11-19T00:00:00Z","ns":"BlockFetch.Remote.Receive.BatchDone","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}
+{"at":"2026-11-19T00:00:00Z","ns":"BlockFetch.Remote.Send.ClientDone","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}

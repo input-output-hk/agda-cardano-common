@@ -1,0 +1,6 @@
+{"at":"2026-11-19T00:00:00Z","ns":"LeiosNotify.Remote.Send.RequestNext","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}
+{"at":"2026-11-19T00:00:00Z","ns":"LeiosNotify.Remote.Receive.BlockAnnouncement","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{"ebHash":"a","ebSlot":10,"ebBodySize":30}}}
+{"at":"2026-11-19T00:00:00Z","ns":"LeiosNotify.Remote.Send.RequestNext","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}
+{"at":"2026-11-19T00:00:00Z","ns":"LeiosNotify.Remote.Receive.Votes","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{"votes":[]}}}
+{"at":"2026-11-19T00:00:00Z","ns":"LeiosNotify.Remote.Send.Quit","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}
+{"at":"2026-11-19T00:00:00Z","ns":"LeiosNotify.Remote.Receive.Done","data":{"peer":{"connectionId":"10.0.0.1:3001 10.0.0.2:3001"},"msg":{}}}

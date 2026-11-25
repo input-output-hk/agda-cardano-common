@@ -1,0 +1,6 @@
+role client
+Send RequestRange
+Recv StartBatch
+Recv Block
+Recv BatchDone
+Send ClientDone
