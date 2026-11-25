@@ -1,5 +1,7 @@
 # What the connection-management model establishes
 
+The [CSP guarantee tables](connection-management-csp-guarantees.md) bring together the baseline proofs, counterexamples, ownership variants, patched-main results and related governor wedge study through model commit `c24daa7`.
+
 Summary reconciled 17 November 2026 against model commit `687463c`, the pinned
 source and recorded replays through increment 100. See the
 [issues summary](connection-management-identified-issues-summary.md) and
