@@ -22,12 +22,13 @@ import CategoricalReplay.TxSubmission2.Report as TxSubmission2
 import CategoricalReplay.LeiosNotify.Report as Notify
 
 usage : String
-usage = "usage: CategoricalReplay [--fetch] FILE [DEPTH] [--source-map MAP]\n" ++
+usage = "usage: CategoricalReplay --fetch FILE [DEPTH] [--source-map MAP]\n" ++
   "       CategoricalReplay --chainsync FILE [DEPTH] [--source-map MAP]\n" ++
   "       CategoricalReplay --blockfetch FILE [DEPTH] [--source-map MAP]\n" ++
   "       CategoricalReplay --txsubmission2 FILE [DEPTH] [--source-map MAP]\n" ++
   "       CategoricalReplay --notify FILE [DEPTH] [--source-map MAP]\n" ++
   "       CategoricalReplay --help\n" ++
+  "A protocol flag is required before FILE.\n" ++
   "Fetch default 150; ChainSync default 300; BlockFetch default 100; TxSubmission2 default 4; Notify default 1. Bounds are decimal naturals, including zero.\n" ++
   "FILE begins with role client/server. MAP is the matching normalizer .src file.\n" ++
   "ChainSync and BlockFetch check control sequencing, not chain or block payloads.\n" ++

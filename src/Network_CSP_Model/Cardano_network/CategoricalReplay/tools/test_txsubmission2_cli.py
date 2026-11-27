@@ -163,7 +163,7 @@ class TxSubmission2CliTests(unittest.TestCase):
         capture.write_text(self.row("Send.RequestTxIds") + "\n")
         checked = subprocess.run(
             [sys.executable, "-I", "-B", str(Path(__file__).with_name("check_log.py")),
-             str(capture), "--binary", str(self.binary)],
+             str(capture), "--protocol", "fetch", "--binary", str(self.binary)],
             capture_output=True, text=True, timeout=30)
         self.assertEqual(checked.returncode, 2)
         self.assertIn("no Fetch sessions", checked.stderr)

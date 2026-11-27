@@ -41,7 +41,7 @@ def main(argv=None):
     parser.add_argument("log", type=Path)
     parser.add_argument("--binary", required=True, type=Path,
                         help="unified CategoricalReplay executable")
-    parser.add_argument("--protocol", choices=("fetch", "chainsync", "blockfetch", "txsubmission2", "notify"), default="fetch")
+    parser.add_argument("--protocol", choices=("fetch", "chainsync", "blockfetch", "txsubmission2", "notify"), required=True)
     parser.add_argument("--depth", type=natural, default=None)
     parser.add_argument("--connection-lifecycle", action="store_true")
     parser.add_argument("--timeout", type=positive_time, default=60.0,
@@ -75,7 +75,7 @@ def main(argv=None):
             for row in sessions:
                 qualifier = "-" + args.protocol if args.protocol != "fetch" else ""
                 session = output / (row[0] + qualifier + "-" + row[2] + ".txt")
-                protocol_args = ["--" + args.protocol] if args.protocol != "fetch" else []
+                protocol_args = ["--" + args.protocol]
                 command = [str(binary)] + protocol_args + [str(session), str(depth),
                            "--source-map", str(session.with_suffix(".src")),
                            "+RTS", "-M" + args.heap, "-RTS"]

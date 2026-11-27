@@ -21,6 +21,8 @@ python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/chec
   /path/to/capture.log \
   --binary /path/to/CategoricalReplay \
   --out /path/to/new-report-bundle \
+  --protocol fetch --protocol chainsync --protocol blockfetch \
+  --protocol txsubmission2 --protocol notify \
   --notify-depth 1000 --boundaries mux --copy-capture
 ```
 
@@ -29,8 +31,8 @@ or merged. Choose a new name for each run. The library ignores `reports/`;
 bundles can also be saved elsewhere. They remain on disk until explicitly
 removed and can be large, especially with `--copy-capture`.
 
-By default all five protocols are selected. Restrict the batch by repeating
-`--protocol`:
+At least one `--protocol` option is required. Repeat it to select multiple
+protocols; only those explicitly selected are checked:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py node.log \
@@ -239,7 +241,7 @@ against the legacy replay executable:
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py capture.log \
   --binary /path/to/CategoricalReplay \
   --reference /path/to/original/Main \
-  --out /path/to/new-report-bundle
+  --protocol fetch --out /path/to/new-report-bundle
 ```
 
 This option expects original Replay/Main conventions: Fetch has no protocol

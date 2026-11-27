@@ -71,7 +71,7 @@ def main():
                 session = root / "session.txt"
                 session.write_text(text)
                 for repeat in range(args.repeat):
-                    result = measure([str(binary), str(session), "150", "+RTS", "-M1G", "-RTS"],
+                    result = measure([str(binary), "--fetch", str(session), "150", "+RTS", "-M1G", "-RTS"],
                                      code, root / "metrics", args.timeout)
                     result.update({"workload": label, "cycles": cycles,
                                    "events": 2 * cycles + 1, "repeat": repeat,

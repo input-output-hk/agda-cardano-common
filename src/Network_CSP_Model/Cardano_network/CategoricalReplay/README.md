@@ -31,7 +31,7 @@ distinction from implementation-lookahead Notify and capture coverage.
 
 | Module | Responsibility |
 | --- | --- |
-| `CategoricalReplay.Arguments` / `Main` | Unified protocol selection and IO entry point; Fetch default, --chainsync, --blockfetch, --txsubmission2 and bounded --notify modes. |
+| `CategoricalReplay.Arguments` / `Main` | Unified protocol selection and IO entry point; required --fetch, --chainsync, --blockfetch, --txsubmission2 or bounded --notify flag. |
 | `CategoricalReplay.ReplayMachine` | A generic Set₀ replay-to-machine adapter, explicit silent actions, and run correspondence. |
 | `CategoricalReplay.FunctionalReplay` | Direct generic checking for deterministic replay models without silent steps, with source-trace correspondence. |
 | `CategoricalReplay.LeiosNotify.Checker depth role` | Direct generic checking against the original bounded Notify credit model. |
@@ -197,17 +197,18 @@ repository. A small reproducible Fetch regression is included under
 
 ## File-level workflow
 
-From the repository root, after building `CategoricalReplay`:
+From the repository root, after building `CategoricalReplay`, select the protocol
+explicitly (Fetch in this example):
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
-  --binary /path/to/CategoricalReplay
+  --protocol fetch --binary /path/to/CategoricalReplay
 ```
 
 The wrapper extracts Fetch-only sessions with the existing normalizer, invokes
 the categorical CLI on every session, and supplies each source map. A capture
 with no Fetch sessions is an input error. Normalized files can also be checked
-directly with `CategoricalReplay [--fetch] FILE [DEPTH] [--source-map MAP]`; ChainSync uses a leading `--chainsync` flag, BlockFetch uses `--blockfetch`, TxSubmission2 uses `--txsubmission2` and bounded Notify uses `--notify`.
+directly with `CategoricalReplay --fetch FILE [DEPTH] [--source-map MAP]`; ChainSync uses a leading `--chainsync` flag, BlockFetch uses `--blockfetch`, TxSubmission2 uses `--txsubmission2` and bounded Notify uses `--notify`.
 
 The runtime chain extends the typed checker:
 

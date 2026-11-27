@@ -1,10 +1,10 @@
 # Unified mini-protocol file checking
 
 One CategoricalReplay executable handles Fetch and control-only ChainSync,
-BlockFetch, TxSubmission2 and bounded LeiosNotify. Fetch is the default; normalized
-control inputs use --chainsync, --blockfetch, --txsubmission2 or --notify. The raw
-wrapper selects the corresponding --protocol chainsync/blockfetch/txsubmission2/notify
-value. See [CHAIN_SYNC.md](CHAIN_SYNC.md), [BLOCK_FETCH.md](BLOCK_FETCH.md),
+BlockFetch, TxSubmission2 and bounded LeiosNotify. Normalized inputs require
+one protocol flag: --fetch, --chainsync, --blockfetch, --txsubmission2 or --notify.
+The raw wrapper requires the corresponding --protocol value: fetch, chainsync,
+blockfetch, txsubmission2 or notify. See [CHAIN_SYNC.md](CHAIN_SYNC.md), [BLOCK_FETCH.md](BLOCK_FETCH.md),
 [TX_SUBMISSION2.md](TX_SUBMISSION2.md) and [NOTIFY.md](NOTIFY.md) for scope and evidence.
 Notify here means the bounded prototype; implementation-lookahead and silenced
 observations are not selected by --notify.
@@ -18,7 +18,9 @@ reports, use the batch workflow in [BATCH_USAGE.md](BATCH_USAGE.md):
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py capture.log \
   --binary /path/to/CategoricalReplay \
-  --out /path/to/new-report-bundle
+  --out /path/to/new-report-bundle \
+  --protocol fetch --protocol chainsync --protocol blockfetch \
+  --protocol txsubmission2 --protocol notify
 ```
 
 Each batch needs a fresh output directory. Missing protocols/evidence are
@@ -66,7 +68,7 @@ From the repository root:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
-  --binary /path/to/CategoricalReplay
+  --protocol fetch --binary /path/to/CategoricalReplay
 ```
 
 The wrapper uses the existing `normalize_logs.py` Fetch-only adapter, checks
@@ -100,7 +102,7 @@ A synthetic raw capture is provided for a quick smoke check:
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/fetch.jsonl \
-  --binary /path/to/CategoricalReplay
+  --protocol fetch --binary /path/to/CategoricalReplay
 ```
 
 Expected: one session, `accepted-prefix`, three events, exit 0.
@@ -115,7 +117,7 @@ python3 -I -B \
   src/Network_CSP_Model/Cardano_network/Replay/LogProcessing/normalize_logs.py \
   test.log "$OUT/normalized" --fetch-only
 
-/path/to/CategoricalReplay \
+/path/to/CategoricalReplay --fetch \
   "$OUT/normalized/s0001-client.txt" 150 \
   --source-map "$OUT/normalized/s0001-client.src"
 ```
@@ -125,7 +127,7 @@ server. `CategoricalReplay` accepts one session file, not `interleaved.txt` or a
 file. The optional depth precedes the optional source-map argument:
 
 ```text
-CategoricalReplay [--fetch] FILE [DEPTH] [--source-map MAP]
+CategoricalReplay --fetch FILE [DEPTH] [--source-map MAP]
 CategoricalReplay --chainsync FILE [DEPTH] [--source-map MAP]
 CategoricalReplay --blockfetch FILE [DEPTH] [--source-map MAP]
 CategoricalReplay --txsubmission2 FILE [DEPTH] [--source-map MAP]
@@ -136,10 +138,11 @@ CategoricalReplay --help
 A small normalized input is also included:
 
 ```sh
-/path/to/CategoricalReplay src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/client.txt
+/path/to/CategoricalReplay --fetch src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/client.txt
 ```
 
-Protocol flags precede the filename. The existing parsers are reused without
+A protocol flag is required before the filename; omitting it is invalid input
+(exit 2). Help does not require a protocol. The existing parsers are reused without
 changing their grammars. Defaults are Fetch 150, ChainSync 300, BlockFetch 100
 and TxSubmission2 4; bounded Notify defaults to 1. All modes select the endpoint
 from the role header. Notify bounds outstanding credits at both roles.

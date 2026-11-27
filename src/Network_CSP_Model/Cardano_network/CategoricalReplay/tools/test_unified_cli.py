@@ -3,6 +3,7 @@
 import argparse
 import subprocess
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 
@@ -22,12 +23,33 @@ class UnifiedCliTests(unittest.TestCase):
         path.write_text(text)
         return path
 
-    def test_default_fetch_and_explicit_alias(self):
+    def test_protocol_is_required_for_fetch(self):
         path = self.session("fetch.txt", "role client\nSend BlockRequest a 1\nRecv Block a 1\n")
-        default = self.invoke([path])
         explicit = self.invoke(["--fetch", path])
-        self.assertEqual(default.returncode, 0, default.stdout)
-        self.assertEqual((explicit.returncode, explicit.stdout), (default.returncode, default.stdout))
+        self.assertEqual(explicit.returncode, 0, explicit.stdout)
+        source = self.session("fetch.src", "10 t1\n20 t2\n")
+        for args in ([path], [path, "150"], [path, "--source-map", source],
+                     [path, "150", "--source-map", source]):
+            with self.subTest(args=args):
+                missing = self.invoke(args)
+                self.assertEqual(missing.returncode, 2, missing.stdout + missing.stderr)
+                self.assertTrue(missing.stdout.startswith("invalid-input\nusage:"))
+
+    def test_raw_wrappers_require_protocol_before_processing(self):
+        capture = self.session("capture.log", "")
+        for tool in ("check_log.py", "check_capture.py"):
+            with self.subTest(tool=tool):
+                output = self.root / tool
+                args = [sys.executable, "-I", "-B", str(Path(__file__).with_name(tool)),
+                        str(capture), "--binary", str(self.binary)]
+                if tool == "check_capture.py":
+                    args += ["--out", str(output)]
+                checked = subprocess.run(args, capture_output=True, text=True, timeout=30)
+                self.assertEqual(checked.returncode, 2, checked.stdout + checked.stderr)
+                self.assertIn("--protocol", checked.stderr)
+                self.assertIn("required", checked.stderr)
+                self.assertEqual(checked.stdout, "")
+                self.assertFalse(output.exists())
 
     def test_protocol_grammar_is_selected_explicitly(self):
         path = self.session("cs.txt", "role client\nSend RequestNext\nRecv RollForward\n")
@@ -56,8 +78,8 @@ class UnifiedCliTests(unittest.TestCase):
 
     def test_each_default_and_depth_override(self):
         fetch = self.session("fetch.txt", "role client\n" + "Send BlockRequest a 1\n" * 151)
-        self.assertEqual(self.invoke([fetch]).returncode, 1)
-        self.assertEqual(self.invoke([fetch, "151"]).returncode, 0)
+        self.assertEqual(self.invoke(["--fetch", fetch]).returncode, 1)
+        self.assertEqual(self.invoke(["--fetch", fetch, "151"]).returncode, 0)
         cs = self.session("cs.txt", "role client\n" + "Send RequestNext\n" * 151)
         self.assertEqual(self.invoke(["--chainsync", cs]).returncode, 0)
         self.assertEqual(self.invoke(["--chainsync", cs, "150"]).returncode, 1)
@@ -77,6 +99,7 @@ class UnifiedCliTests(unittest.TestCase):
             checked = self.invoke(arguments)
             self.assertEqual(checked.returncode, 0)
             self.assertIn("--chainsync", checked.stdout)
+            self.assertIn("A protocol flag is required", checked.stdout)
             self.assertIn("Fetch default 150", checked.stdout)
             self.assertIn("ChainSync default 300", checked.stdout)
             self.assertIn("BlockFetch default 100", checked.stdout)

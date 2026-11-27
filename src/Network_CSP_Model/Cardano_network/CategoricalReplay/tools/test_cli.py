@@ -20,7 +20,7 @@ class FetchCliTests(unittest.TestCase):
     def invoke(self, text, depth=None, source=None):
         path = self.root / "session.txt"
         path.write_text(text)
-        command = [str(self.binary), str(path)]
+        command = [str(self.binary), "--fetch", str(path)]
         if depth is not None:
             command.append(str(depth))
         if source is not None:
@@ -157,7 +157,7 @@ class FetchCliTests(unittest.TestCase):
         for args in ([], ["--unknown"], ["file", "-1"], ["file", "--source-map"],
                      ["file", "2", "extra"], ["file", "2", "--source-map", "x", "--source-map", "y"]):
             with self.subTest(args=args):
-                result = subprocess.run([str(self.binary)] + args,
+                result = subprocess.run([str(self.binary), "--fetch"] + args,
                                         capture_output=True, text=True, timeout=30)
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
                 self.assertTrue(result.stdout.startswith("invalid-input\nusage:"))
@@ -172,7 +172,7 @@ class FetchCliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_io_failure_has_no_protocol_verdict(self):
-        result = subprocess.run([str(self.binary), str(self.root / "absent")],
+        result = subprocess.run([str(self.binary), "--fetch", str(self.root / "absent")],
                                 capture_output=True, text=True, timeout=30)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(result.stdout.startswith("protocol-rejected"))
@@ -187,7 +187,7 @@ class FetchCliTests(unittest.TestCase):
         capture.write_text("\n".join(rows) + "\n")
         return subprocess.run(
             [sys.executable, "-I", "-B", str(HERE / "check_log.py"), str(capture),
-             "--binary", str(binary or self.binary), "--depth", "2"],
+             "--protocol", "fetch", "--binary", str(binary or self.binary), "--depth", "2"],
             capture_output=True, text=True, timeout=45)
 
     def test_raw_capture_all_sessions_and_source_lines(self):

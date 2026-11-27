@@ -70,7 +70,8 @@ class CaptureBatchTests(unittest.TestCase):
             row("LeiosNotify", "Receive.Votes", {"votes": []}),
         ]
         checked, out, summary, manifest, results, capture = self.invoke(
-            rows, ["--copy-capture"], reference=True)
+            rows, ["--protocol", "fetch", "--protocol", "chainsync", "--protocol", "blockfetch",
+                 "--protocol", "txsubmission2", "--protocol", "notify"] + ["--copy-capture"], reference=True)
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
         self.assertTrue(summary["coverage_complete"])
         self.assertEqual(len(results), 5)
@@ -96,7 +97,9 @@ class CaptureBatchTests(unittest.TestCase):
     def test_missing_evidence_does_not_poison_other_protocols(self):
         checked, out, summary, manifest, results, capture = self.invoke([
             row("LeiosFetch", "Send.BlockRequest", {"ebHash": "a", "ebSlot": 1}),
-            row("TxSubmission", "Send.RequestTxIds")])
+            row("TxSubmission", "Send.RequestTxIds")],
+            ["--protocol", "fetch", "--protocol", "chainsync", "--protocol", "blockfetch",
+                 "--protocol", "txsubmission2", "--protocol", "notify"])
         self.assertEqual(checked.returncode, 4, checked.stdout + checked.stderr)
         self.assertEqual(summary["status"], "incomplete")
         self.assertFalse(summary["coverage_complete"])

@@ -59,11 +59,13 @@ session protocol (file ∷ rest) with isOption file
 ... | true = invalid
 ... | false = tail protocol file rest
 
--- Fetch is the default; protocol flags are accepted only before the filename.
+-- A protocol flag is required before the filename; help needs no protocol.
 parse : List String → Command
 parse ("--notify" ∷ rest) = session notify rest
 parse ("--txsubmission2" ∷ rest) = session txsubmission2 rest
 parse ("--blockfetch" ∷ rest) = session blockfetch rest
 parse ("--chainsync" ∷ rest) = session chainsync rest
 parse ("--fetch" ∷ rest) = session fetch rest
-parse args = session fetch args
+parse ("--help" ∷ []) = help
+parse ("-h" ∷ []) = help
+parse _ = invalid

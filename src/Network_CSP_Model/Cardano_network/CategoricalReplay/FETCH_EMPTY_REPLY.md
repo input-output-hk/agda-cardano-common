@@ -127,7 +127,7 @@ complete lifecycle capture.
 From the repository root:
 
 ```sh
-/path/to/CategoricalReplay \
+/path/to/CategoricalReplay --fetch \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/regressions/leiosfetch-empty-reply/client.txt \
   150 --source-map \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/regressions/leiosfetch-empty-reply/client.src

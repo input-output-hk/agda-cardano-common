@@ -105,8 +105,8 @@ categorical library's opaque interface convention.
 ## Completed: unified executable
 
 - `Arguments.agda` parses explicit protocol flags and shared file/depth/map
-  options under `--safe`. Fetch is default, `--fetch` is an alias, and
-  `--chainsync` selects ChainSync; defaults remain 150 and 300.
+  options under `--safe`. Fetch uses `--fetch` and ChainSync uses
+  `--chainsync`; default bounds remain 150 and 300.
 - `CategoricalReplay/Main.agda` is the single recommended IO entry point and
   routes to the unchanged Fetch or ChainSync pure report.
 - The raw wrapper supplies the appropriate protocol flag to that same binary.
@@ -430,6 +430,26 @@ claim follows from prefix acceptance.
   the absence of private artifact paths. git diff --check passed. Documentation
   only; no executable or proof changes.
 
+## Completed: explicit protocol selection (2026-11-27)
+
+- The unified executable requires --fetch, --chainsync, --blockfetch,
+  --txsubmission2 or --notify before the filename. Missing selection returns
+  invalid-input/2; help remains available without a protocol.
+- Both raw wrappers require --protocol. The capture runner accepts repeated
+  selections and checks only those protocols; it has no implicit all-protocol
+  selection. Missing selection fails before processing or creating a bundle.
+- Wrappers, Fetch regressions and the synthetic benchmark pass --fetch explicitly
+  to the unified executable. Original-reference invocation conventions remain
+  unchanged. Per-protocol bounds and checker semantics are unchanged.
+- Updated examples and protocol-selection descriptions. Fresh Agda 2.8.0 checks
+  of Arguments and Main and GHC 9.10.3 compilation/linking passed.
+- All 58 CLI test methods passed: 6 unified, 16 Fetch, 5 ChainSync, 5 BlockFetch,
+  7 TxSubmission2, 6 Notify and 13 batch. This includes missing-selection cases
+  and reference comparisons; ResourceWarnings were treated as errors.
+- Both small synthetic benchmark outcomes passed. Documented shell syntax,
+  explicit selection in all 18 checker commands, tracked Markdown links and
+  git diff --check passed. No full real-capture rerun was needed.
+
 ## Validation
 
 Reproduction commands below use the current relocated layout. Checks predating
@@ -526,7 +546,7 @@ have been implemented. Fetch reconstructs silent choices using the existing
 exhaustive search; ChainSync, BlockFetch, TxSubmission2 and bounded Notify verify
 visible control traces directly.
 
-Build the unified checker using [USAGE.md](USAGE.md). Use its default/--fetch
-mode for Fetch, --chainsync for ChainSync, --blockfetch for BlockFetch,
+Build the unified checker using [USAGE.md](USAGE.md). Select --fetch
+for Fetch, --chainsync for ChainSync, --blockfetch for BlockFetch,
 --txsubmission2 for TxSubmission2 and --notify for bounded Notify. Compile the
 original replay executable separately when reference comparison is needed.

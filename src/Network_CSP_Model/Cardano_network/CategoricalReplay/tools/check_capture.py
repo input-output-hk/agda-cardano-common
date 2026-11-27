@@ -302,7 +302,7 @@ def check_protocol(args, protocol, adapter, capture, checker, reference, root, r
         name = row[0] + suffix + "-" + row[2]
         path = normalized / (name + ".txt")
         mapping = path.with_suffix(".src")
-        command = [str(checker)] + ([] if protocol == "fetch" else ["--" + protocol])
+        command = [str(checker), "--" + protocol]
         command += [str(path), str(depth), "--source-map", str(mapping),
                     "+RTS", "-M" + args.heap, "-RTS"]
         process = run_process(command, directory / name, root, args.timeout,
@@ -364,8 +364,8 @@ def main(argv=None):
     parser.add_argument("--out", required=True, type=Path, help="new output directory; never overwritten")
     parser.add_argument("--reference", type=Path, help="optional original Replay/Main executable")
     parser.add_argument("--normalizer", type=Path, default=NORMALIZER)
-    parser.add_argument("--protocol", action="append", choices=tuple(DEFAULTS),
-                        help="repeat to select protocols; default: all five")
+    parser.add_argument("--protocol", action="append", choices=tuple(DEFAULTS), required=True,
+                        help="required; repeat to select multiple protocols")
     parser.add_argument("--boundaries", choices=("mux", "lifecycle"), default="mux")
     parser.add_argument("--copy-capture", action="store_true",
                         help="also retain and check an immutable copy of the raw capture")
@@ -375,7 +375,7 @@ def main(argv=None):
     parser.add_argument("--heap", type=heap_size, default="1G")
     parser.add_argument("--max-output-bytes", type=positive_integer, default=1024 * 1024)
     args = parser.parse_args(argv)
-    args.protocol = list(dict.fromkeys(args.protocol or DEFAULTS))
+    args.protocol = list(dict.fromkeys(args.protocol))
     root = args.out.resolve()
     try:
         root.mkdir(parents=True, exist_ok=False)

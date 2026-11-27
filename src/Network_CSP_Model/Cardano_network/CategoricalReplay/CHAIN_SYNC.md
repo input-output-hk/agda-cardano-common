@@ -45,10 +45,10 @@ For the synthetic capture, replace `test.log` with
 `src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/chainsync.jsonl`. It yields one accepted
 four-event session. Override the raw wrapper's depth with `--depth N`.
 
-The same executable checks Fetch by default or with `--fetch`:
+The same executable checks Fetch with the required `--fetch` flag:
 
 ```text
-CategoricalReplay [--fetch] FILE [DEPTH] [--source-map MAP]
+CategoricalReplay --fetch FILE [DEPTH] [--source-map MAP]
 CategoricalReplay --chainsync FILE [DEPTH] [--source-map MAP]
 CategoricalReplay --help
 ```
