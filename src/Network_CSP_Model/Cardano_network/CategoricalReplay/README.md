@@ -12,7 +12,7 @@ but remains independent: this directory is its Agda include root and
 It depends on `cardano-network-csp`; the parent library does not depend on it.
 Register both library files when checking the categorical modules.
 
-## Current milestone
+## Current implementation
 
 The machine adapter, explicit-hint checker, witness reconstruction, and typed-log
 decision procedure are implemented. Hints are reconstructed automatically from
@@ -27,7 +27,7 @@ control traces; see [BLOCK_FETCH.md](BLOCK_FETCH.md). TxSubmission2 also uses
 the deterministic adapter, with reversed requester/submitter roles and strict
 enriched-control evidence; see [TX_SUBMISSION2.md](TX_SUBMISSION2.md). Bounded
 Notify uses the same deterministic adapter; see [NOTIFY.md](NOTIFY.md) for the
-distinction from implementation-lookahead Notify and the real-capture limitation.
+distinction from implementation-lookahead Notify and capture coverage.
 
 | Module | Responsibility |
 | --- | --- |
@@ -59,7 +59,7 @@ distinction from implementation-lookahead Notify and the real-capture limitation
 
 ## Acceptance contract
 
-For the first integration, a categorical machine input is a replay action:
+A categorical machine input is a replay action:
 either `event e`, containing a complete existing replay event (including its
 Send/Recv direction), or `internal`, identifying a reconstructed silent step.
 A visible action echoes `e` as its output; an internal action emits `nothing`.
@@ -127,7 +127,11 @@ The module exports `Verify = Machine.Trace.Verifier machine checkable`:
 Outputs remain the event echoes of the adapter, not independently reconstructed
 network responses. Every internal entry has a `nothing` output, so output
 expectations must align with expanded entries, not just raw visible rows.
-`VerifierTests` exercises this with `exactOutputs`.
+`VerifierTests` exercises this with `exactOutputs`. All five protocol adapters
+use this observation: each expected `just (output e)` requires exactly that
+event echo, and expected `nothing` requires no output; it is not a wildcard.
+Equality covers the fields retained by each parser, not the truth of payload
+claims in the log. The deterministic adapters have no internal entries.
 
 A server log without an explicit service entry can be rejected by this checker
 while a reconstruction of the same log containing `serve` is accepted. The
@@ -248,7 +252,8 @@ successful application validation.
 
 ## Next milestones
 
-1. Investigate the eight Fetch rejections in the supplied real capture with
+1. Investigate the eight Fetch rejections in the earlier
+   `miniprotocols-cardano-node.log` capture with
    connection lifecycle evidence; both checkers agree on their rejection positions.
    See [PROJECT_STATE.md](PROJECT_STATE.md) for coverage and capture limitations.
 2. Obtain real server-role coverage for ChainSync and BlockFetch and enriched
@@ -257,10 +262,10 @@ successful application validation.
    [TX_SUBMISSION2.md](TX_SUBMISSION2.md).
 3. Add a categorical adapter for implementation-lookahead Notify and its explicit
    no-request/votes observation when that model is needed. The earlier capture
-   omits both kinds and cannot
-   meaningfully validate the bounded full-observation model; see [NOTIFY.md](NOTIFY.md).
-4. Consider independent-session and paired checking only with their own explicit
-   semantics; this Fetch CLI currently checks single sessions, and the raw wrapper
-   checks each extracted session independently.
+   omits both kinds and cannot meaningfully validate the bounded full-observation
+   model; the later Niten capture includes suitable rows. See [NOTIFY.md](NOTIFY.md).
+4. Consider paired or heterogeneous communication checking with explicit semantics
+   when needed. Independent-session checking is already implemented in both raw
+   wrappers; the batch workflow retains results across all five protocol modes.
 
 See [PROJECT_STATE.md](PROJECT_STATE.md) for validation and continuation details.

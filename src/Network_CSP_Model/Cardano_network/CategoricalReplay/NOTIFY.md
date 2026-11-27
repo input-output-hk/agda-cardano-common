@@ -1,15 +1,18 @@
 # Bounded LeiosNotify checking
 
-This step adds the bounded prototype Notify model to the unified categorical
-verifier. Use `--notify` for normalized input and `--protocol notify` for raw
-logs. The default depth is 1, matching the original `Main --notify`.
+The unified categorical verifier supports the bounded prototype Notify model.
+Use `--notify` for normalized input and `--protocol notify` for raw logs. The default depth is 1, matching the original `Main --notify`.
 
 ## Specification and scope
 
 The source specification is
 `Cardano_network.Replay.LeiosNotifyPipeline.Spec depth role.leiosNotify`.
 This is the bounded credit model, not the implementation-lookahead model under
-`Cardano_network.LeiosNotifyPipeLookahead`.
+`Cardano_network.LeiosNotifyPipeLookahead`. Lookahead describes implementation
+scheduling and callback semantics; it does not mean an unbounded pipeline. The
+original checker exposes it through the separate `LookaheadMain` executable,
+with explicit observation and callback-contract choices. The categorical CLI
+currently supports only the bounded model.
 
 Both local roles start with zero outstanding credits. A client sends RequestNext;
 a server receives it. Each request adds one credit below the supplied bound.
@@ -87,10 +90,19 @@ sessions from its index. Fetch rows remain selected by the underlying normalizer
 malformed selected records remain input errors. Other modes still ignore Notify
 records. Session boundaries and source maps retain the original conventions.
 
-## Real-capture observation check
+## Real-capture validation
 
-The supplied `examples/miniprotocols-cardano-node.log` contains 1,965,040 Notify
-rows, distributed as follows:
+The later Niten batch checked 222 Notify sessions (6,644,327 events; 110 client
+and 112 server sessions) at bounded depth 1000 with NewMux boundaries. All
+accepted and agreed with the original bounded checker. This is bounded-model
+agreement, not implementation-lookahead verification. The default remains 1.
+See [BATCH_USAGE.md](BATCH_USAGE.md) and [PROJECT_STATE.md](PROJECT_STATE.md)
+for the retained report and the process-restart boundary qualification.
+
+### Earlier capture without request/vote observations
+
+The earlier `examples/miniprotocols-cardano-node.log` capture, no longer present
+at that path, contained 1,965,040 Notify rows, distributed as follows:
 
 | Message kind | Receive | Send |
 | --- | ---: | ---: |
@@ -110,7 +122,7 @@ No complete bounded-checker run of the capture is claimed.
 
 The original lookahead tooling has a separate
 `driver-log-no-request-votes` observation that hides both kinds. A categorical
-adapter for that model/observation is not included in this step. Absence of rows
+adapter for that model/observation is not currently implemented. Absence of rows
 alone does not establish intentional logger silencing, freshness, ordering or
 losslessness; those capture assumptions must be established before interpreting
 a lookahead result. Do not erase recorded rows, insert requests or raise the bound

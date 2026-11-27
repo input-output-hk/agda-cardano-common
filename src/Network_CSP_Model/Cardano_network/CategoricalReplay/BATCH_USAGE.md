@@ -246,7 +246,9 @@ and normally exit 0. It is not an interface for LookaheadMain.
 Both verdict and first rejection event index must agree. A disagreement or
 inconclusive reference invocation makes the aggregate inconclusive while
 preserving the categorical verdict and both outputs. Comparison is optional;
-the original search is not required for categorical verification.
+the original reference executable is not required. Fetch still reuses the
+original search internally to reconstruct hints before generic verification;
+the other four modes invoke the deterministic generic checker directly.
 
 ## Tests
 

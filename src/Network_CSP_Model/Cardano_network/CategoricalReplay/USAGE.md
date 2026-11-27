@@ -55,6 +55,12 @@ Generation and linking are separate to bound peak memory. `-rtsopts` is needed
 for the raw-log wrapper's runtime heap cap. Build output belongs outside the
 repository; run one Agda process at a time.
 
+The `/tmp` paths below are build destinations; their contents may disappear
+after cleanup or restart. In this workspace a retained checker/reference pair
+is also available at `reports/niten-2026-11-20/artifacts/checker` and
+`reports/niten-2026-11-20/artifacts/reference`, relative to this library root.
+These ignored local artifacts are not included in a fresh clone.
+
 ## Check a raw test.log
 
 From the repository root:
@@ -157,8 +163,8 @@ The executable's first stdout line is one of:
 
 | Tag | Exit | Meaning |
 | --- | --- | --- |
-| `accepted-prefix` | 0 | The categorical verifier accepts a reconstructed execution. |
-| `protocol-rejected` | 1 | No valid hinted expansion preserves the parsed rows. |
+| `accepted-prefix` | 0 | The parsed rows form an allowed finite execution prefix under the selected model and bound. |
+| `protocol-rejected` | 1 | No allowed execution preserves the parsed rows. |
 | `invalid-input` | 2 | Invalid arguments, normalized syntax, or source map. |
 
 Explicit help exits 0 without a verdict tag. IO/runtime failures can exit without
@@ -169,14 +175,17 @@ as inconclusive.
 Rejections identify the first impossible visible-event prefix, normalized file
 line (including the role header), and raw line when a map is supplied. Inferred
 service, throw, and drain entries do not shift visible-row coordinates.
-The diagnostic reason reuses the existing checked-history explanation and can
+Fetch diagnostics reuse the existing checked-history explanation and can
 mention an earlier failed check: a shorter prefix may still have been explained
-by draining. Failure localization uses binary prefix search, validates both sides
-of the candidate boundary, and retains the sequential scan as a fallback.
+by draining. Fetch localization uses binary prefix search, validates both sides
+of the candidate boundary, and retains the sequential scan as a fallback. The
+other four modes locate the first failure by following their deterministic
+source transition function once in forward order.
 
-Accepted draining-only histories retain the original note explaining which
-checked reply failed. Acceptance establishes an allowed finite prefix under the
-selected model, bound, and capture assumptions. It does not prove completion or
+Fetch reconstructs silent hints before generic verification; the other modes
+verify visible entries directly. Accepted Fetch draining-only histories retain
+the original note explaining which checked reply failed. Acceptance establishes
+an allowed finite prefix under the selected model, bound, and capture assumptions. It does not prove completion or
 successful application processing of every reply.
 
 ## Validation
@@ -196,15 +205,23 @@ python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test
 The suite covers source coordinates, source-map validation, CLI arguments,
 draining diagnostics, raw normalization, all-session handling, empty/malformed
 captures, runtime verdict consistency, first/middle/late failure boundaries,
-and 20 differential Fetch cases.
+and 20 differential Fetch cases. The 16 Fetch test methods also include the
+empty-reply capture regression and two further original-checker comparisons.
 
 Synthetic profiling is available through `tools/benchmark.py`; measurement
 method, results, and limits are in [PERFORMANCE.md](PERFORMANCE.md). The earlier
-real capture was checked for Fetch: 4,184 accepted prefixes and eight rejections
-agreeing with the original checker. It contains no ChainSync or BlockFetch rows;
+`miniprotocols-cardano-node.log` capture (no longer present in `examples/`)
+was checked for Fetch: 4,184 accepted prefixes and eight rejections. The eight
+rejection positions agreed with the original checker. It contains no ChainSync or BlockFetch rows;
 see [PROJECT_STATE.md](PROJECT_STATE.md) for capture-boundary limitations.
 Its Notify rows omit RequestNext and Votes, so the bounded full-observation
 Notify mode cannot meaningfully validate it; see [NOTIFY.md](NOTIFY.md).
+
+The later Niten batch checked 216 Fetch sessions (215 accepted, one rejected),
+110 ChainSync client sessions, 78 BlockFetch client sessions and 222 bounded
+Notify sessions at depth 1000. All 626 reference comparisons agreed. TxSubmission2
+wire records were absent. See [BATCH_USAGE.md](BATCH_USAGE.md) and
+[PROJECT_STATE.md](PROJECT_STATE.md) for retained artifacts and boundary limits.
 
 The older standalone Fetch and ChainSync entry-point sources remain available,
 but the wrapper and recommended build now use the unified executable.

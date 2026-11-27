@@ -117,9 +117,11 @@ boundaries retain the original normalizer's conventions.
 
 Source maps, verdict tags/exits and inconclusive runtime outcomes follow
 [USAGE.md](USAGE.md). Sessions are checked independently; this does not add
-paired or heterogeneous communication checking. The supplied real capture
-contains only LeiosFetch and LeiosNotify, so it provides no TxSubmission2
-validation.
+paired or heterogeneous communication checking. Neither the earlier
+`miniprotocols-cardano-node.log` capture nor the later Niten capture provides
+TxSubmission2 wire-message coverage. Niten contains TxInbound termination
+diagnostics, which are not protocol messages. Its batch result is
+`missing-protocol`; suitable enriched real wire records are still needed.
 
 ## Validation
 

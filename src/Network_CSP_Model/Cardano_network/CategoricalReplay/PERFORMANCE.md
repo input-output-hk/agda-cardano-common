@@ -1,8 +1,10 @@
 # Synthetic Fetch profiling (2026-11-18)
 
 These measurements use generated normalized sessions, not captured network logs.
-No real capture was available in the repository; real-capture validation remains
-pending a capture path and its connection-boundary convention.
+No real capture was available at the time of this benchmark. Subsequent real
+capture validation is recorded in [PROJECT_STATE.md](PROJECT_STATE.md),
+[BATCH_USAGE.md](BATCH_USAGE.md) and [FETCH_EMPTY_REPLY.md](FETCH_EMPTY_REPLY.md).
+The figures below remain historical synthetic measurements.
 
 ## Workloads and measurement
 
@@ -63,7 +65,7 @@ From the repository root, with GNU time at `/usr/bin/time`:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/benchmark.py \
-  --binary /tmp/categorical-replay-build/FetchReplay \
+  --binary /tmp/categorical-replay-build/CategoricalReplay \
   --cycles 100 500 1000 --repeat 3 > /tmp/fetch-profile.json
 ```
 

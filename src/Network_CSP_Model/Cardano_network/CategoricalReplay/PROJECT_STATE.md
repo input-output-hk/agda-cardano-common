@@ -6,8 +6,10 @@ Check mini-protocol captures with categorical-crypto's generic trace verifier,
 starting with LeiosFetch, in this isolated library. Completion requires a
 working raw-log workflow, checked `Checkable`/`Complete` instances, justified
 hint reconstruction, and acceptance correspondence with existing Fetch replay
-under its observation and capture assumptions. The current milestone alone
-does not meet the overall objective.
+under its observation and capture assumptions. This implementation is now
+available for five protocol modes, with the retained batch workflow and Niten
+validation below. Remaining work concerns real-capture coverage gaps, the eight
+earlier Fetch rejections and optional model extensions; see Next action.
 
 ## Completed: explicit-step machine adapter
 
@@ -421,6 +423,25 @@ claim follows from prefix acceptance.
   unchanged by this relocation. The move and path/documentation updates form a
   dedicated relocation change.
 
+## Completed: documentation audit (2026-11-27)
+
+- Compared current guides with the adapters, generic output observation,
+  diagnostic implementations, CLI options and retained Niten summary.
+- Updated protocol guides with the real ChainSync/BlockFetch client and bounded
+  Notify results; identified the earlier missing-request/vote capture as
+  historical. TxSubmission2 real wire coverage remains absent.
+- Scoped Fetch reconstruction and binary-search diagnostics correctly, clarified
+  exact echo-output equality and lookahead Notify, and corrected the pending
+  milestones and executable availability. Kept historical benchmark measurements
+  and immutable report artifacts unchanged.
+- Both Python wrappers' help commands and the retained checker's help command
+  passed. The five documented normalized examples accepted with 3/4/5/7/6 events
+  respectively (Fetch/ChainSync/BlockFetch/TxSubmission2/Notify).
+- Local Markdown links resolved and git diff --check passed. Only documentation
+  changed; no Agda rebuild, full capture rerun or full CLI-suite rerun was needed.
+- Before-edit Markdown copies are at
+  /tmp/categorical-doc-audit-before-2026-11-27/ for reviewing this step.
+
 ## Validation
 
 Reproduction paths below use the current relocated layout. Checks predating
@@ -524,9 +545,13 @@ have been implemented. Fetch reconstructs silent choices using the existing
 exhaustive search; ChainSync, BlockFetch, TxSubmission2 and bounded Notify verify
 visible control traces directly.
 
-The current runnable executable is
-/tmp/categorical-replay-build/CategoricalReplay.
-Use its default/--fetch mode for Fetch, --chainsync for ChainSync,
+The retained runnable checker/reference pair is
+`reports/niten-2026-11-20/artifacts/checker` and
+`reports/niten-2026-11-20/artifacts/reference`, relative to this library root.
+The earlier `/tmp/categorical-replay-build/CategoricalReplay` binary is absent
+as of the documentation audit on 2026-11-27; rebuild it using USAGE.md when needed.
+Use the checker's default/--fetch mode for Fetch, --chainsync for ChainSync,
 --blockfetch for BlockFetch, --txsubmission2 for TxSubmission2 and --notify for
-bounded Notify. Temporary
-binaries, dependency copies and registries may need recreating after cleanup.
+bounded Notify. Temporary binaries, dependency copies and registries may need
+recreating after cleanup. Retained bundles are ignored workspace artifacts,
+not files supplied by a fresh clone.

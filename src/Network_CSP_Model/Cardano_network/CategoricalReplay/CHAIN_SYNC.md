@@ -110,5 +110,8 @@ python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test
 ```
 
 Validation includes 22 ChainSync verdict comparisons with the original checker
-and the Fetch regression suite. These are synthetic/control examples, not
-real-capture or full-payload validation.
+and the Fetch regression suite. In addition, the Niten batch checked 110 real
+client sessions (52,819 events) at depth 300; all accepted and agreed with the
+original checker. Real server-role coverage and full-payload validation remain
+outstanding. See [BATCH_USAGE.md](BATCH_USAGE.md) and
+[PROJECT_STATE.md](PROJECT_STATE.md) for the retained report and boundary limits.

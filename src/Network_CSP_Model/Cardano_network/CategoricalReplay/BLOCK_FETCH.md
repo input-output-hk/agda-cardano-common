@@ -60,8 +60,9 @@ python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/chec
 
 The normalized example accepts five events. A synthetic raw example is provided
 at `examples/blockfetch.jsonl`; it also yields one accepted five-event session.
-The supplied `miniprotocols-cardano-node.log` contains only LeiosFetch and
-LeiosNotify, so it cannot validate BlockFetch.
+The earlier `miniprotocols-cardano-node.log` capture contained only LeiosFetch
+and LeiosNotify. The later Niten capture supplies real BlockFetch client traces;
+see the validation results below.
 
 ```text
 CategoricalReplay --blockfetch FILE [DEPTH] [--source-map MAP]
@@ -116,3 +117,8 @@ The CLI suite compares 31 control-language verdicts with the original checker
 and checks source coordinates, invalid source maps, defaults/overrides, both
 raw endpoint roles and protocol filtering. Run the existing Fetch, ChainSync
 and unified CLI suites against the same executable for integration regressions.
+
+The Niten batch checked 78 real client sessions (3,774 events) at depth 100.
+All accepted and agreed with the original checker. Real server-role coverage
+remains outstanding. See [BATCH_USAGE.md](BATCH_USAGE.md) and
+[PROJECT_STATE.md](PROJECT_STATE.md) for the retained report and boundary limits.
