@@ -9,7 +9,7 @@ value. See [CHAIN_SYNC.md](CHAIN_SYNC.md), [BLOCK_FETCH.md](BLOCK_FETCH.md),
 Notify here means the bounded prototype; implementation-lookahead and silenced
 observations are not selected by --notify.
 
-Run the examples below in Ubuntu/WSL Bash. Repository-root commands use
+Run the examples below in Linux Bash. Repository-root commands use
 `src/Network_CSP_Model/Cardano_network/CategoricalReplay` as the project directory.
 
 For all-protocol checks with retained inputs, checker identities and structured
@@ -17,8 +17,8 @@ reports, use the batch workflow in [BATCH_USAGE.md](BATCH_USAGE.md):
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py capture.log \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/run-001
+  --binary /path/to/CategoricalReplay \
+  --out /path/to/new-report-bundle
 ```
 
 Each batch needs a fresh output directory. Missing protocols/evidence are
@@ -33,7 +33,7 @@ categorical-crypto checkout with `CategoricalCrypto/Machine/Trace.agda`. From
 `src/Network_CSP_Model/Cardano_network/CategoricalReplay`:
 
 ```sh
-REPLAY_BUILD=/tmp/categorical-replay-build
+REPLAY_BUILD=$(mktemp -d)
 agda --compile --ghc-dont-call-ghc --compile-dir="$REPLAY_BUILD" \
   --ghc-flag=-O --ghc-flag=-threaded --ghc-flag=-rtsopts \
   CategoricalReplay/Main.agda +RTS -M2G -RTS
@@ -55,11 +55,10 @@ Generation and linking are separate to bound peak memory. `-rtsopts` is needed
 for the raw-log wrapper's runtime heap cap. Build output belongs outside the
 repository; run one Agda process at a time.
 
-The `/tmp` paths below are build destinations; their contents may disappear
-after cleanup or restart. In this workspace a retained checker/reference pair
-is also available at `reports/niten-2026-11-20/artifacts/checker` and
-`reports/niten-2026-11-20/artifacts/reference`, relative to this library root.
-These ignored local artifacts are not included in a fresh clone.
+In the examples, replace `/path/to/CategoricalReplay` with
+`$REPLAY_BUILD/CategoricalReplay`, the executable produced above, and `/path/to/original/Main` with your compiled original replay
+checker when comparison is needed. Raw captures and generated report bundles
+are supplied or created by the user; they are not included in a fresh clone.
 
 ## Check a raw test.log
 
@@ -67,7 +66,7 @@ From the repository root:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
-  --binary /tmp/categorical-replay-build/CategoricalReplay
+  --binary /path/to/CategoricalReplay
 ```
 
 The wrapper uses the existing `normalize_logs.py` Fetch-only adapter, checks
@@ -101,7 +100,7 @@ A synthetic raw capture is provided for a quick smoke check:
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/fetch.jsonl \
-  --binary /tmp/categorical-replay-build/CategoricalReplay
+  --binary /path/to/CategoricalReplay
 ```
 
 Expected: one session, `accepted-prefix`, three events, exit 0.
@@ -111,12 +110,12 @@ Expected: one session, `accepted-prefix`, three events, exit 0.
 From the repository root:
 
 ```sh
-OUT=$(mktemp -d /tmp/fetch-input.XXXXXX)
+OUT=$(mktemp -d)
 python3 -I -B \
   src/Network_CSP_Model/Cardano_network/Replay/LogProcessing/normalize_logs.py \
   test.log "$OUT/normalized" --fetch-only
 
-/tmp/categorical-replay-build/CategoricalReplay \
+/path/to/CategoricalReplay \
   "$OUT/normalized/s0001-client.txt" 150 \
   --source-map "$OUT/normalized/s0001-client.src"
 ```
@@ -137,7 +136,7 @@ CategoricalReplay --help
 A small normalized input is also included:
 
 ```sh
-/tmp/categorical-replay-build/CategoricalReplay src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/client.txt
+/path/to/CategoricalReplay src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/client.txt
 ```
 
 Protocol flags precede the filename. The existing parsers are reused without
@@ -198,7 +197,7 @@ With a compiled original `Cardano_network.Replay.Main` for comparison:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_cli.py \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
+  --binary /path/to/CategoricalReplay \
   --reference /path/to/original/Main
 ```
 
@@ -210,9 +209,9 @@ empty-reply capture regression and two further original-checker comparisons.
 
 Synthetic profiling is available through `tools/benchmark.py`; measurement
 method, results, and limits are in [PERFORMANCE.md](PERFORMANCE.md). The earlier
-`miniprotocols-cardano-node.log` capture (no longer present in `examples/`)
-was checked for Fetch: 4,184 accepted prefixes and eight rejections. The eight
-rejection positions agreed with the original checker. It contains no ChainSync or BlockFetch rows;
+capture, not distributed with the repository, was checked for Fetch: 4,184
+accepted prefixes and eight rejections. The eight rejection positions agreed
+with the original checker. It contains no ChainSync or BlockFetch rows;
 see [PROJECT_STATE.md](PROJECT_STATE.md) for capture-boundary limitations.
 Its Notify rows omit RequestNext and Votes, so the bounded full-observation
 Notify mode cannot meaningfully validate it; see [NOTIFY.md](NOTIFY.md).
@@ -221,7 +220,7 @@ The later Niten batch checked 216 Fetch sessions (215 accepted, one rejected),
 110 ChainSync client sessions, 78 BlockFetch client sessions and 222 bounded
 Notify sessions at depth 1000. All 626 reference comparisons agreed. TxSubmission2
 wire records were absent. See [BATCH_USAGE.md](BATCH_USAGE.md) and
-[PROJECT_STATE.md](PROJECT_STATE.md) for retained artifacts and boundary limits.
+[PROJECT_STATE.md](PROJECT_STATE.md) for recorded results and boundary limits.
 
 The older standalone Fetch and ChainSync entry-point sources remain available,
 but the wrapper and recommended build now use the unified executable.
@@ -230,7 +229,7 @@ Unified argument/default regressions:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_unified_cli.py \
-  --binary /tmp/categorical-replay-build/CategoricalReplay
+  --binary /path/to/CategoricalReplay
 ```
 
 

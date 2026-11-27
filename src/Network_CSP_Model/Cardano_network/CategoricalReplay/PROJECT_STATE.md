@@ -152,7 +152,7 @@ categorical library's opaque interface convention.
 
 ## Real Fetch capture validation (2026-11-19)
 
-The user supplied `examples/miniprotocols-cardano-node.log`: 1,094,709,755 bytes,
+An external capture (not distributed with this repository) had 1,094,709,755 bytes,
 2,675,000 lines. Its SHA-256 is
 `ff368e837063f7d868ef609ff80a5361cf8ba504a3a34449619c2c0338053a53`.
 
@@ -171,12 +171,7 @@ a possible explanation, not a confirmed cause. These results alone do not prove
 a deployed protocol violation. No ChainSync or BlockFetch capture validation is
 provided by this file.
 
-Detailed results are at `/tmp/categorical-real-fetch.out`,
-`/tmp/categorical-real-reference.out` and
-`/tmp/categorical-real-capture-results.json`; normalized sessions and source
-maps are preserved under `/tmp/categorical-real-capture-normalized/`.
-These temporary artifacts may disappear after cleanup. The checked binary's
-SHA-256 was
+The checked binary's SHA-256 was
 `bfb06fc15ba60cb55c6d6208fa3d932c0a4abadc3e605b7afb63d3f0de092d77`;
 the BlockFetch integration subsequently rebuilt that executable. The full real
 capture was not rerun after this integration; existing Fetch regressions passed.
@@ -320,7 +315,7 @@ assumptions must be declared and justified before interpreting lookahead results
   otherwise usable protocols. Missing protocol, missing evidence, invalid input
   and inconclusive runtime/comparison/integrity outcomes remain distinct.
 - Matching categorical tags/exits are mandatory. Timeouts, excessive output and
-  absent/inconsistent tags cannot become protocol rejections. On Ubuntu/WSL the
+  absent/inconsistent tags cannot become protocol rejections. On Linux the
   runner kills its checker process group, caps saved output and passes an RTS
   heap cap. The old Python normalizer still has its existing buffering behavior.
 - Batch exits are 0 accepted, 1 rejected, 2 invalid input, 3 inconclusive, 4
@@ -338,19 +333,9 @@ assumptions must be declared and justified before interpreting lookahead results
 
 ### Full Niten batch validation
 
-Bundle: `reports/niten-2026-11-20/`, generated and ignored. This is a retained
-workspace artifact rather than a temporary hand-written script/report.
-
-Command from the repository root:
-
-```sh
-python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py \
-  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/niten-capture.log \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --reference /tmp/categorical-replay-reference-build/Main \
-  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/niten-2026-11-20 \
-  --notify-depth 1000 --boundaries mux --copy-capture
-```
+This historical validation used an external capture. The full capture, compiled
+executables and generated report bundle are not distributed with the repository.
+Use [BATCH_USAGE.md](BATCH_USAGE.md) to generate a bundle for your own capture.
 
 Capture SHA-256:
 `62518f46210bb1c3ef5038656be54428d7289344a4987f1b54c83b61ec268609`.
@@ -377,9 +362,8 @@ The full bundle retains the exact runner version used for that run. A final
 targeted namespace guard then preserved the original exclusion of serialized
 TxSubmission records and classified unknown namespaces as invalid input rather
 than missing evidence. The final 13-method suite passed. The final runner was
-also checked against the Niten TxSubmission selection in
-`reports/niten-tx-final-2026-11-20/`: missing-protocol, incomplete coverage,
-declared exit 4 and no integrity errors. The unchanged other-protocol paths
+also checked against the Niten TxSubmission selection: missing-protocol,
+incomplete coverage, declared exit 4 and no integrity errors. The unchanged other-protocol paths
 were not redundantly rerun after this targeted guard adjustment.
 
 NewMux results retain the previously documented process-restart qualification.
@@ -399,26 +383,19 @@ claim follows from prefix acceptance.
   `Replay/LogProcessing/normalize_logs.py`, all current documentation commands,
   parent README links and scope guidance. Tests already locate their sibling
   tools/fixtures relatively and required no source changes.
-- Moved all 3,891 source/local-artifact files atomically; their sizes and inode
-  identities matched immediately before/after the move. Captures, ignored report
-  bundles and generated interfaces moved with the directory.
-- Kept archived report manifests, hashes and copied historical sources unchanged.
-  Their recorded absolute command/source paths are historical; relative artifact,
-  normalized-input and source-map paths still locate the moved bundle contents.
 - All 57 CLI methods passed from the relocated tools directory: 16 Fetch,
   5 unified, 7 TxSubmission2, 5 BlockFetch, 5 ChainSync, 6 Notify and 13 batch.
-  They used the retained compiled checker/reference in the moved Niten bundle;
+  They used previously compiled checker/reference binaries;
   this was not a fresh executable rebuild or a repeat of the full Niten batch.
 - Agda 2.8.0 freshly checked `CategoricalReplay/Main.agda` and
   `CategoricalReplay/LeiosNotify/Tests.agda` from the new standalone root,
   with 2 GiB RTS caps and no warnings. Only those endpoints' own interfaces
   were invalidated; their imports used valid caches as applicable.
 - Restored the prior CSP dependency revision
-  `bca6fd5927b6cf4728f91555b46bb54c94b8ab9d` and temporary dependency copies
-  under `/tmp/categorical-relocation-validation/`. Its `libraries` registry
-  points to the relocated standalone library; dependency interfaces stay outside
-  the original checkouts. No global WSL Agda registry was present or modified.
-  Update an old registration path on other installations as described in USAGE.
+  `bca6fd5927b6cf4728f91555b46bb54c94b8ab9d` with isolated dependency copies
+  and a library registry pointing to the relocated standalone library. Dependency
+  interfaces stayed outside the original checkouts. Update an old registration
+  path as described in USAGE.
 - Agda sources, protocol rules and library dependency declarations are byte-for-byte
   unchanged by this relocation. The move and path/documentation updates form a
   dedicated relocation change.
@@ -439,14 +416,25 @@ claim follows from prefix acceptance.
   respectively (Fetch/ChainSync/BlockFetch/TxSubmission2/Notify).
 - Local Markdown links resolved and git diff --check passed. Only documentation
   changed; no Agda rebuild, full capture rerun or full CLI-suite rerun was needed.
-- Before-edit Markdown copies are at
-  /tmp/categorical-doc-audit-before-2026-11-27/ for reviewing this step.
+
+## Completed: portable documentation (2026-11-27)
+
+- Removed references to private report bundles, temporary validation files and
+  machine-specific executable availability.
+- Commands now use reader-supplied path placeholders or create their own build
+  and normalization directories. Batch examples accept a user-supplied capture.
+- Historical measurements and coverage remain documented, with full captures
+  and generated artifacts explicitly identified as outside the repository.
+  The committed Fetch regression remains available for reproduction.
+- Verified local Markdown links against tracked files, shell-example syntax and
+  the absence of private artifact paths. git diff --check passed. Documentation
+  only; no executable or proof changes.
 
 ## Validation
 
-Reproduction paths below use the current relocated layout. Checks predating
-2026-11-27 originally ran before the move; immutable report bundles retain their
-original absolute-path metadata.
+Reproduction commands below use the current relocated layout. Checks predating
+2026-11-27 originally ran before the move. Register the documented dependencies
+before running these commands.
 
 
 On 2026-11-17, the original adapter endpoint and then the following verifier
@@ -454,8 +442,7 @@ endpoint were freshly checked with Agda 2.8.0 and a
 2 GiB RTS heap cap, exiting successfully without warnings:
 
 ```sh
-agda --library-file=/tmp/categorical-replay-validation/libraries \
-  CategoricalReplay/LeiosFetch/VerifierTests.agda +RTS -M2G -RTS
+agda CategoricalReplay/LeiosFetch/VerifierTests.agda +RTS -M2G -RTS
 ```
 
 Working directory: `src/Network_CSP_Model/Cardano_network/CategoricalReplay`. The adapter run's `Checking`
@@ -468,8 +455,7 @@ the following endpoint printed its own fresh `Checking` line and exited 0
 without warnings, under the same Agda 2.8.0 toolchain and 2 GiB cap:
 
 ```sh
-agda --library-file=/tmp/categorical-replay-validation/libraries \
-  CategoricalReplay/LeiosFetch/ReconstructionTests.agda +RTS -M2G -RTS
+agda CategoricalReplay/LeiosFetch/ReconstructionTests.agda +RTS -M2G -RTS
 ```
 
 This endpoint imports both previous test endpoints transitively. The new modules
@@ -481,9 +467,9 @@ The CLI milestone was validated on 2026-11-18:
 - Fresh typecheck of `Main.agda`, its `--safe` pure report, and newly imported
   existing parser modules, using Agda 2.8.0.
 - Agda code generation and GHC 9.10.3 `-O -threaded -rtsopts` linking succeeded
-  for `/tmp/categorical-replay-build/FetchReplay`.
-- The unchanged reference `Replay/Main.agda` was generated/linked from the
-  temporary dependency copy at `/tmp/categorical-replay-reference-build/Main`.
+  for the standalone `FetchReplay` executable.
+- The unchanged reference `Replay/Main.agda` was generated and linked
+  separately.
 - All 11 compiled CLI regression tests passed, including 20 differential
   verdict cases against that reference, source maps, argument errors, draining,
   raw capture handling, and runtime verdict consistency.
@@ -509,19 +495,14 @@ CLI methods also passed. No original protocol or external-library source was
 modified. Only IO driver/entry modules omit `--safe`, using standard IO bindings.
 
 The installed toolchain used standard-library 2.3, the matching classes/meta
-packages, and agda-categories 0.3.0. The local categorical-crypto checkout was at
-`df6a1bda36c0181cf91bd429edf3f25a8e35236c`. The missing csp-ptree dependency
-was fetched into `/tmp/categorical-replay-csp-ptree` at
+packages, and agda-categories 0.3.0. The categorical-crypto revision was
+`df6a1bda36c0181cf91bd429edf3f25a8e35236c`. The csp-ptree dependency
+revision was
 `bca6fd5927b6cf4728f91555b46bb54c94b8ab9d`.
 
-Dependency sources for categorical-crypto and cardano-network-csp were copied
-into `/tmp/categorical-replay-validation` before checking, to keep generated
-interfaces out of the existing libraries. The temporary registry selected these
-copies and the fetched CSP source. These temporary paths are validation
-artifacts, not committed dependency pins or a persistent installation.
-
-The prior Network_CSP_Model instructions refer to continuity files that are
-absent from this checkout. Development state for this work is kept here.
+Dependency copies and an isolated library registry kept generated interfaces
+outside the original checkouts. These were validation arrangements, not
+committed dependency pins or a persistent installation.
 
 ## Next action
 
@@ -545,13 +526,7 @@ have been implemented. Fetch reconstructs silent choices using the existing
 exhaustive search; ChainSync, BlockFetch, TxSubmission2 and bounded Notify verify
 visible control traces directly.
 
-The retained runnable checker/reference pair is
-`reports/niten-2026-11-20/artifacts/checker` and
-`reports/niten-2026-11-20/artifacts/reference`, relative to this library root.
-The earlier `/tmp/categorical-replay-build/CategoricalReplay` binary is absent
-as of the documentation audit on 2026-11-27; rebuild it using USAGE.md when needed.
-Use the checker's default/--fetch mode for Fetch, --chainsync for ChainSync,
---blockfetch for BlockFetch, --txsubmission2 for TxSubmission2 and --notify for
-bounded Notify. Temporary binaries, dependency copies and registries may need
-recreating after cleanup. Retained bundles are ignored workspace artifacts,
-not files supplied by a fresh clone.
+Build the unified checker using [USAGE.md](USAGE.md). Use its default/--fetch
+mode for Fetch, --chainsync for ChainSync, --blockfetch for BlockFetch,
+--txsubmission2 for TxSubmission2 and --notify for bounded Notify. Compile the
+original replay executable separately when reference comparison is needed.

@@ -52,14 +52,14 @@ generic-verifier implementation is changed by this integration.
 ## Build and use
 
 Build the unified executable using [USAGE.md](USAGE.md). From the repository root
-in Ubuntu/WSL Bash:
+in Linux Bash:
 
 ```sh
-/tmp/categorical-replay-build/CategoricalReplay --notify \
+/path/to/CategoricalReplay --notify \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/notify-client.txt
 
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
-  --protocol notify --binary /tmp/categorical-replay-build/CategoricalReplay
+  --protocol notify --binary /path/to/CategoricalReplay
 ```
 
 The normalized and synthetic raw `examples/notify.jsonl` examples each accept six
@@ -97,12 +97,12 @@ and 112 server sessions) at bounded depth 1000 with NewMux boundaries. All
 accepted and agreed with the original bounded checker. This is bounded-model
 agreement, not implementation-lookahead verification. The default remains 1.
 See [BATCH_USAGE.md](BATCH_USAGE.md) and [PROJECT_STATE.md](PROJECT_STATE.md)
-for the retained report and the process-restart boundary qualification.
+for recorded results and the process-restart boundary qualification.
 
 ### Earlier capture without request/vote observations
 
-The earlier `examples/miniprotocols-cardano-node.log` capture, no longer present
-at that path, contained 1,965,040 Notify rows, distributed as follows:
+An earlier capture, not distributed with this repository, contained 1,965,040
+Notify rows, distributed as follows:
 
 | Message kind | Receive | Send |
 | --- | ---: | ---: |
@@ -147,7 +147,7 @@ From the repository root:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_notify_cli.py \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
+  --binary /path/to/CategoricalReplay \
   --reference /path/to/original/Main
 ```
 

@@ -22,7 +22,7 @@ reporting, measured with Python's monotonic clock. Peak RSS is GNU time's
 per-process `%M` value in KiB. Times below are medians; RSS is the maximum
 observed over the three runs. No other builds/tests ran during these profiles.
 
-Host platform: `Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39`.
+Benchmark environment: Linux x86_64, glibc 2.39.
 
 | Events | Workload | Before seconds | After seconds | Before peak RSS KiB | After peak RSS KiB |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -65,8 +65,8 @@ From the repository root, with GNU time at `/usr/bin/time`:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/benchmark.py \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --cycles 100 500 1000 --repeat 3 > /tmp/fetch-profile.json
+  --binary /path/to/CategoricalReplay \
+  --cycles 100 500 1000 --repeat 3 > fetch-profile.json
 ```
 
 The output records binary/input SHA-256 hashes, per-run wall times, peak RSS,
@@ -74,12 +74,8 @@ stdout/stderr, and expected versus inconclusive outcomes. Runtime failures and
 timeouts are inconclusive, not protocol rejections. A benchmark timeout kills
 the process group it created. The tool generates only synthetic inputs.
 
-This session's before/after reports are at
-`/tmp/categorical-fetch-before-profile.json` and
-`/tmp/categorical-fetch-after-profile.json`.
-The baseline executable is `/tmp/categorical-prefix-before/FetchReplay`;
-the updated executable is `/tmp/categorical-replay-build/FetchReplay`.
-These temporary artifacts may disappear after cleanup or restart.
+The original before/after reports and executables are not distributed with
+this repository. The identities below document the historical measurements.
 
 Binary SHA-256:
 
@@ -87,5 +83,5 @@ Binary SHA-256:
 - After: `83ffcce6221ebb31d98d3418e6d2275f40f907bdf30e8184326fcb71e07b688b`
 
 Later ChainSync integration rebuilt FetchReplay after extracting shared file helpers.
-The recorded SHA-256 identifies the profiled binary; the current executable at
-the same temporary path may differ. Those historical timings were not remeasured.
+The recorded SHA-256 identifies each profiled binary; a fresh build may differ.
+Those historical timings were not remeasured.

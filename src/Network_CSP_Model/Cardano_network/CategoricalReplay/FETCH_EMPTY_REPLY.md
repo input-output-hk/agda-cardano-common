@@ -11,7 +11,8 @@ particular remote implementation defect.
 
 ## Capture evidence
 
-Original capture: `examples/niten-capture.log`.
+The full Niten capture is not distributed with this repository. The committed
+regression excerpt and evidence are listed under Preserved regression below.
 
 SHA-256:
 `62518f46210bb1c3ef5038656be54428d7289344a4987f1b54c83b61ec268609`.
@@ -51,9 +52,7 @@ exchange and matching exception occur in the first process run.
 
 ## Source checks
 
-The current `ouroboros-consensus` working tree is a different implementation
-generation, so its idle-only client is not used as evidence about the captured
-prototype. The investigation inspected the locally available prototype revision
+The investigation compared the capture with `ouroboros-consensus` prototype revision
 `2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b` (2026-11-01). This is a source
 comparison point, not an established identity of either captured binary.
 
@@ -70,10 +69,10 @@ Paths below are relative to that consensus repository/revision:
 | `ouroboros-consensus/src/ouroboros-consensus/LeiosDemoOnlyTestFetch.hs:647` | Pipelined sending registers a receiver and continues the sender |
 | `LeiosDemoOnlyTestFetch.hs:669` in the same directory | The receiver invokes the application handler unless already draining |
 
-For example:
+With a separate consensus checkout containing that revision, for example:
 
 ```sh
-git -C ../ouroboros-consensus show \
+git -C /path/to/ouroboros-consensus show \
   2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b:ouroboros-consensus/src/ouroboros-consensus/LeiosDemoLogic.hs
 ```
 
@@ -128,14 +127,14 @@ complete lifecycle capture.
 From the repository root:
 
 ```sh
-/tmp/categorical-replay-build/CategoricalReplay \
+/path/to/CategoricalReplay \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/regressions/leiosfetch-empty-reply/client.txt \
   150 --source-map \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/regressions/leiosfetch-empty-reply/client.src
 
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_cli.py \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --reference /tmp/categorical-replay-reference-build/Main
+  --binary /path/to/CategoricalReplay \
+  --reference /path/to/original/Main
 ```
 
 The added tests preserve the full-trace rejection, the qualified accepted drain

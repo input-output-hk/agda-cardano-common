@@ -31,14 +31,14 @@ control-level correspondence, not a new full-payload or deployed-code theorem.
 ## Build and use
 
 Build the single executable using [USAGE.md](USAGE.md). From the repository root
-in Ubuntu/WSL Bash:
+in Linux Bash:
 
 ```sh
-/tmp/categorical-replay-build/CategoricalReplay --chainsync \
+/path/to/CategoricalReplay --chainsync \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/chainsync-client.txt
 
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
-  --protocol chainsync --binary /tmp/categorical-replay-build/CategoricalReplay
+  --protocol chainsync --binary /path/to/CategoricalReplay
 ```
 
 For the synthetic capture, replace `test.log` with
@@ -105,7 +105,7 @@ agda CategoricalReplay/ChainSync/Tests.agda +RTS -M2G -RTS
 
 # From the repository root:
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_chainsync_cli.py \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
+  --binary /path/to/CategoricalReplay \
   --reference /path/to/original/Main
 ```
 
@@ -114,4 +114,4 @@ and the Fetch regression suite. In addition, the Niten batch checked 110 real
 client sessions (52,819 events) at depth 300; all accepted and agreed with the
 original checker. Real server-role coverage and full-payload validation remain
 outstanding. See [BATCH_USAGE.md](BATCH_USAGE.md) and
-[PROJECT_STATE.md](PROJECT_STATE.md) for the retained report and boundary limits.
+[PROJECT_STATE.md](PROJECT_STATE.md) for recorded results and capture-boundary limits.

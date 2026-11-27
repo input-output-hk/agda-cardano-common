@@ -52,14 +52,14 @@ changed. The new checker does not establish deployed-code conformance.
 ## Build and use
 
 Build the unified executable using [USAGE.md](USAGE.md). From the repository
-root in Ubuntu/WSL Bash:
+root in Linux Bash:
 
 ```sh
-/tmp/categorical-replay-build/CategoricalReplay --txsubmission2 \
+/path/to/CategoricalReplay --txsubmission2 \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/txsubmission2-server.txt
 
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
-  --protocol txsubmission2 --binary /tmp/categorical-replay-build/CategoricalReplay
+  --protocol txsubmission2 --binary /path/to/CategoricalReplay
 ```
 
 Override normalized depth after the filename, or use `--depth N` with the
@@ -117,8 +117,8 @@ boundaries retain the original normalizer's conventions.
 
 Source maps, verdict tags/exits and inconclusive runtime outcomes follow
 [USAGE.md](USAGE.md). Sessions are checked independently; this does not add
-paired or heterogeneous communication checking. Neither the earlier
-`miniprotocols-cardano-node.log` capture nor the later Niten capture provides
+paired or heterogeneous communication checking. Neither of the real captures
+used during development provides
 TxSubmission2 wire-message coverage. Niten contains TxInbound termination
 diagnostics, which are not protocol messages. Its batch result is
 `missing-protocol`; suitable enriched real wire records are still needed.
@@ -140,7 +140,7 @@ From the repository root:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_txsubmission2_cli.py \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
+  --binary /path/to/CategoricalReplay \
   --reference /path/to/original/Main
 ```
 

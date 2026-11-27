@@ -189,10 +189,11 @@ retention and reference comparisons make later rechecks independent of the
 temporary validation binaries. See [BATCH_USAGE.md](BATCH_USAGE.md) for commands,
 coverage gaps, bounds, boundary conventions and exit precedence.
 
-The validated Niten bundle is at `reports/niten-2026-11-20/` (ignored by Git).
-It preserves 626 session results and 626 agreeing reference comparisons,
-including the known Fetch rejection and missing TxSubmission2 coverage.
-These generated bundles are local artifacts, not tracked source.
+Historical Niten validation covered 626 sessions with 626 agreeing reference
+comparisons, including the known Fetch rejection and missing TxSubmission2
+coverage. The full capture and generated reports are not distributed with this
+repository. A small reproducible Fetch regression is included under
+`examples/regressions/leiosfetch-empty-reply/`.
 
 ## File-level workflow
 
@@ -200,7 +201,7 @@ From the repository root, after building `CategoricalReplay`:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
-  --binary /tmp/categorical-replay-build/CategoricalReplay
+  --binary /path/to/CategoricalReplay
 ```
 
 The wrapper extracts Fetch-only sessions with the existing normalizer, invokes
@@ -252,9 +253,9 @@ successful application validation.
 
 ## Next milestones
 
-1. Investigate the eight Fetch rejections in the earlier
-   `miniprotocols-cardano-node.log` capture with
-   connection lifecycle evidence; both checkers agree on their rejection positions.
+1. Investigate sequential-server Fetch rejections with suitable connection
+   lifecycle evidence. Eight such rejections were recorded in an earlier capture
+   that is not distributed here; both checkers agreed on their positions.
    See [PROJECT_STATE.md](PROJECT_STATE.md) for coverage and capture limitations.
 2. Obtain real server-role coverage for ChainSync and BlockFetch and enriched
    TxSubmission2 wire records. The Niten batch covers the client roles of the

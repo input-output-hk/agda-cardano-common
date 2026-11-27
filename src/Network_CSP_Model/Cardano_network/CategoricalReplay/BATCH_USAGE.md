@@ -11,13 +11,16 @@ documented in [USAGE.md](USAGE.md).
 
 ## Run a batch
 
-From the repository root in Ubuntu/WSL Bash, after building the executable:
+From the repository root in Linux Bash, after building the executable
+as described in [USAGE.md](USAGE.md). Replace `/path/to/...` placeholders with
+your capture, compiled executables and a new output directory. The full captures
+used for historical validation are not included in the repository:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py \
-  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/niten-capture.log \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/niten-run-001 \
+  /path/to/capture.log \
+  --binary /path/to/CategoricalReplay \
+  --out /path/to/new-report-bundle \
   --notify-depth 1000 --boundaries mux --copy-capture
 ```
 
@@ -31,8 +34,8 @@ By default all five protocols are selected. Restrict the batch by repeating
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py node.log \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/client-run-001 \
+  --binary /path/to/CategoricalReplay \
+  --out /path/to/new-report-bundle \
   --protocol chainsync --protocol blockfetch --boundaries lifecycle
 ```
 
@@ -51,7 +54,7 @@ like the default. Normalization behavior is recorded by that source hash.
 | Notify | 1 | `--notify-depth N` | Both roles' bounded prototype credits |
 
 Zero is a valid bound. Bounds are explicit model parameters, not values inferred
-from a capture. The Niten example uses 1000 for Notify to reproduce the previous
+from a capture. The example uses 1000 for Notify, as in the historical Niten
 bounded checks; that is not a new default or a lookahead-node conformance claim.
 
 `--boundaries mux` is the default: NewMux splits connection sessions, and protocol
@@ -153,7 +156,7 @@ To recheck one preserved normalized session, use the retained checker, bound and
 source map, for example:
 
 ```sh
-BUNDLE=src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/niten-run-001
+BUNDLE=/path/to/your-report-bundle
 "$BUNDLE/artifacts/checker" --chainsync \
   "$BUNDLE/protocols/chainsync/normalized/s0001-chainsync-client.txt" \
   300 --source-map \
@@ -222,7 +225,7 @@ and the per-protocol statuses as well as the exit code.
 Default per-process limits are 60 seconds, 1G RTS heap, and 1 MiB combined saved
 stdout/stderr. Override with `--timeout`, `--heap`, and `--max-output-bytes`.
 Output overflow is inconclusive and saved output is truncated to the configured
-combined byte cap. On Ubuntu/WSL, timeout/overflow kills the process group created
+combined byte cap. On Linux, timeout/overflow kills the process group created
 for the invocation. Memory is bounded through the compiled checker's RTS cap;
 the existing Python normalizer still buffers session/interleaving data and has
 no new streaming-memory guarantee.
@@ -234,9 +237,9 @@ against the legacy replay executable:
 
 ```sh
 python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py capture.log \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --reference /tmp/categorical-replay-reference-build/Main \
-  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/compared-run-001
+  --binary /path/to/CategoricalReplay \
+  --reference /path/to/original/Main \
+  --out /path/to/new-report-bundle
 ```
 
 This option expects original Replay/Main conventions: Fetch has no protocol
@@ -255,8 +258,8 @@ the other four modes invoke the deterministic generic checker directly.
 ```sh
 python3 -I -B -W error::ResourceWarning \
   src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_capture_batch.py \
-  --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --reference /tmp/categorical-replay-reference-build/Main
+  --binary /path/to/CategoricalReplay \
+  --reference /path/to/original/Main
 ```
 
 The 13 end-to-end test methods cover all five protocols, exact artifact identities,
