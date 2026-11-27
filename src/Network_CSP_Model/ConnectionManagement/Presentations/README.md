@@ -5,7 +5,7 @@ stable path. Keep the briefing date on the title slide.
 
 - [Editable Beamer source](progress.tex)
 - [Built PDF](../../output/pdf/connection-management-progress.pdf)
-- [Deadlock and livelock workflows](../../review/connection-management-findings-workflows.md#deadlock-and-livelock-in-the-supervised-model)
+- [Deadlock and livelock workflows](../reviews/connection-management-findings-workflows.md#deadlock-and-livelock-in-the-supervised-model)
 
 The 23 November 2026 briefing covers the supervised-model results at
 `ea16f57`. It has 43 main slides and six appendix slides, including the

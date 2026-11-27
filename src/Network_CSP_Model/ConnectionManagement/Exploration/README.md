@@ -3,8 +3,8 @@
 Stage 1 supplies the enumerator below. Stage 2 adds dictionary-relative text
 transport and targeted race certificates. Stage 3 adds checked shrinking and
 classified source-operation tests. Model search, trace checking and Haskell
-operation replay each have their own coverage. [G5 evidence](../GateAudit.md#g5--exploration-and-replay-met-at-declared-finite-scopes),
-[source classifications](../../review/connection-management-identified-issues-summary.md#findings-and-evidence).
+operation replay each have their own coverage. [G5 evidence](../docs/source/GateAudit.md#g5--exploration-and-replay-met-at-declared-finite-scopes),
+[source classifications](../reviews/connection-management-identified-issues-summary.md#findings-and-evidence).
 
 `Bounded` enumerates all successful dispatcher edges over an
 explicit finite event alphabet, then all trace/endpoint pairs through depth `n`
@@ -93,8 +93,8 @@ agda ConnectionManagement/Exploration/TwoPeer.agda +RTS -M20G -A128m -RTS
 agda ConnectionManagement/Exploration/Overlap.agda +RTS -M20G -A128m -RTS
 ```
 
-[Supervision increment 97](../Supervision.md#ninety-seventh-increment-g5-bounded-enumeration-and-witness-membership)
-records actual checks and the commit list. [GateAudit](../GateAudit.md#ordered-gap-closing-plan)
+[Supervision increment 97](../docs/lifecycle/Supervision.md#ninety-seventh-increment-g5-bounded-enumeration-and-witness-membership)
+records actual checks and the commit list. [GateAudit](../docs/source/GateAudit.md#ordered-gap-closing-plan)
 records completed step 9 at the declared scopes; minimization and reduced-candidate
 source replay remain step 10 obligations. That stage supplied no FDR run, minimizer or new source replay; stage 3 below adds checked shrinking and selected source-operation tests.
 Stage-2 acceptance evidence is recorded below.
@@ -201,7 +201,7 @@ a combined candidate, and the self-purge replay remains a direct-CM observation
 with synthetic inputs and a gated cleanup tracer. No native replay is rerun.
 
 Validation status and exact commands are recorded in
-[Supervision increment 98](../Supervision.md#ninety-eighth-increment-g5-checked-text-and-targeted-race-searches).
+[Supervision increment 98](../docs/lifecycle/Supervision.md#ninety-eighth-increment-g5-checked-text-and-targeted-race-searches).
 G5 remains partly met; minimization and reduced-candidate source replay are
 separate plan-step-10 obligations at that checkpoint; stage 3 below records their completion.
 
@@ -246,7 +246,7 @@ the initial state is identical in each pair. `strictly-shorter` checks an actual
 length decrease. A finite accepted violating trace establishes no universal
 liveness or failure of every possible cleanup schedule.
 
-[Increment 99](../Supervision.md#ninety-ninth-increment-g5-trace-shrinking-and-conformance-tests)
+[Increment 99](../docs/lifecycle/Supervision.md#ninety-ninth-increment-g5-trace-shrinking-and-conformance-tests)
 records the concrete lengths, byte checks, typechecking and source classifications.
 The [source tests](../SourceReplay/README.md#reduced-cleanup-candidates-increment-99)
 replay selected operations with controls. The foreign actor is deliberately

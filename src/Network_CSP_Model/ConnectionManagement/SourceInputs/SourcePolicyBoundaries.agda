@@ -8,7 +8,6 @@ import ConnectionManagement.SourceInputs.Policy as Policy
 import ConnectionManagement.Negative.FullConfiguredAcquire as Acquire
 import ConnectionManagement.Negative.FullConfiguredPromote as Promote
 import ConnectionManagement.Negative.FullConfiguredDemote as Demote
-import ConnectionManagement.Negative.FullConfiguredHot as Hot
 import ConnectionManagement.Negative.FullConfiguredCloseBudget4 as Close
 import ConnectionManagement.Negative.SourceSelectionActivate as Activation
 import ConnectionManagement.Rules.OutboundGovernor as Governor
@@ -26,7 +25,7 @@ inputs k c = Governor.eligible (Sub.now c) k (Sub.privateState c) , Governor.quo
 initial-inputs : inputs Governor.establish (machine Acquire.s3) ≡ (Rank.firstPeers , 2)
 initial-inputs = refl
 activate-inputs : inputs Governor.activate (machine (B.runtime Promote.s14)) ≡ (remote A.key₀ ∷ [] , 1)
-activate-inputs = refl
+activate-inputs = Activation.source-inputs
 deactivate-inputs : inputs Governor.deactivate (machine (B.runtime Demote.s11)) ≡ (remote A.key₀ ∷ [] , 1)
 deactivate-inputs = refl
 close-inputs : inputs Governor.close (machine (B.runtime Close.s0)) ≡ (remote A.key₀ ∷ [] , 1)
@@ -38,7 +37,7 @@ acquire-empty : Shared.mapCell (Shared.cm (shared (Policy.runtime Acquire.s10)))
 acquire-empty = refl
 
 activated : Sub.Configuration
-activated = machine (B.runtime Hot.s12)
+activated = Activation.activated
 source-stored-deadline : map Governor.clearFailuresAt
   (lookup (remote A.key₀) (Governor.knownPeers (Sub.privateState activated))) ≡ just (just 123)
-source-stored-deadline = refl
+source-stored-deadline = Activation.source-stored-deadline

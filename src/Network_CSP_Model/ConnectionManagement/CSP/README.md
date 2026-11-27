@@ -8,7 +8,7 @@ relates two representations of the Agda model. Diagnostic actions and results
 still need an API observation/hiding contract before any transfer of raw
 refusals to source blocking or hidden divergence claims.
 [Supervised bridge](#supervised-runtime-bridge-increment-86),
-[gate audit](../GateAudit.md#g4--semantic-bridge-met-for-the-full-raw-supervised-rendering).
+[gate audit](../docs/source/GateAudit.md#g4--semantic-bridge-met-for-the-full-raw-supervised-rendering).
 
 The diagram and first sections below explain the original inbound renderer.
 The later bridge sections give the current supervised semantics.
@@ -120,7 +120,7 @@ CM returns, admission unwinding, accept-loop continuation, handler body/cleanup
 return, missing IG handle setup, IG CM-call continuations, shutdown completion
 and exception unwinding.
 The original `Scope` checker does not classify the new outbound/OG continuations;
-see [their explicit boundaries](../Outbound.md).
+see [their explicit boundaries](../docs/lifecycle/Outbound.md).
 These diagnostics are separate from the process alphabet. They add neither a tick
 nor a self-loop to make an incomplete state appear to progress.
 
@@ -202,7 +202,7 @@ control endpoints remain part of regression validation.
 The [IG registration endpoint](IGRegistration.agda) adds a raw and hidden CSP trace
 from admission through notification and first-batch registration. It also checks
 duplicate preservation, drain/processing separation, premature-start refusal and a
-late enqueue. See [the source mapping and contracts](../IGRegistration.md).
+late enqueue. See [the source mapping and contracts](../docs/lifecycle/IGRegistration.md).
 
 The [runtime endpoint](IGRuntime.agda) adds composed responder-start and subsequent-
 batch traces, plus transaction/interleaving regressions for partial startup failure,
@@ -211,23 +211,23 @@ backpressure, active-flag sampling and overlapping mux identities.
 The [inbound release endpoint](InboundRelease.agda) composes admission, registration,
 idle timeout and release into a CSP trace. It checks separate counter reads,
 cancellation delivery, assertion outcomes and IG publication; see
-[the source mapping and limitations](../InboundRelease.md).
+[the source mapping and limitations](../docs/lifecycle/InboundRelease.md).
 
 The [remote-state endpoint](RemoteState.agda) composes mux startup and promotion,
 and checks demotion timer allocation, result-dependent counter reads and scored
-pruning; see [the contracts](../RemoteState.md).
+pruning; see [the contracts](../docs/lifecycle/RemoteState.md).
 
 The [pruning endpoint](Pruning.agda) checks atomic multi-victim writes, policy
 ordering, self-pruning and captured cancellation delivery; see
-[its contracts and randomness abstraction](../Pruning.md).
+[its contracts and randomness abstraction](../docs/lifecycle/Pruning.md).
 
 The [handler lifecycle endpoint](HandlerLifecycle.agda) connects release and
 pruning delivery to tracked async unwinding, Dead tracing and the existing
-finalizer; see [its scope and completion inputs](../HandlerLifecycle.md).
+finalizer; see [its scope and completion inputs](../docs/handlers/HandlerLifecycle.md).
 
 The [handler outcome endpoint](HandlerOutcomes.agda) covers normal shutdown,
 synchronous protocol failure, both rethrow-policy branches and tracer failure;
-see [its contracts](../HandlerOutcomes.md).
+see [its contracts](../docs/handlers/HandlerOutcomes.md).
 
 Next: extend runtime validity across outbound/OG writes and replay the combined
 source scenarios. Full subsystem
@@ -236,7 +236,7 @@ failures/divergence or liveness claims require additional coverage and validity.
 The [handler-validity endpoint](HandlerValidity.agda) checks every state in
 selected lifecycle witnesses using [CheckedExecution](CheckedExecution.agda).
 A continuously tracked startup/error path attaches before monitor execution.
-The [contracts](../HandlerValidity.md) distinguish these finite certificates
+The [contracts](../docs/handlers/HandlerValidity.md) distinguish these finite certificates
 from a global preservation theorem; the validator never filters the process.
 
 ```sh
@@ -247,7 +247,7 @@ agda ConnectionManagement/Negative/HandlerValidity.agda +RTS -M2G -RTS
 [HandlerCapture.agda](HandlerCapture.agda) lifts machine-wide capture retention
 to finite raw process reachability. Unlike the selected-state validity checks,
 this covers arbitrary actions and interleavings, but only preserves the stored
-mux identity. See [the statement and limits](../HandlerCapture.md).
+mux identity. See [the statement and limits](../docs/handlers/HandlerCapture.md).
 
 ```sh
 agda ConnectionManagement/CSP/HandlerCapture.agda +RTS -M2G -RTS
@@ -256,7 +256,7 @@ agda ConnectionManagement/Negative/HandlerCapture.agda +RTS -M2G -RTS
 
 [HandlerUniqueOwnership.agda](HandlerUniqueOwnership.agda) lifts preservation of
 unique tracked worker keys and captured mux ownership to raw finite process
-reachability. Its [scope](../HandlerUniqueOwnership.md) excludes full reference
+reachability. Its [scope](../docs/handlers/HandlerUniqueOwnership.md) excludes full reference
 validity and coverage of untracked handlers.
 
 ```sh
@@ -265,7 +265,7 @@ agda ConnectionManagement/Negative/HandlerUniqueOwnership.agda +RTS -M2G -RTS
 ```
 
 Reference-chain preservation now covers arbitrary finite sequences of handler
-lifecycle actions, including a raw CSP trace lift. See [Handler references](../HandlerReferences.md)
+lifecycle actions, including a raw CSP trace lift. See [Handler references](../docs/handlers/HandlerReferences.md)
 for the exact premises, creation negative controls, and remaining dispatcher coverage.
 
 `HandlerAttachment.agda` derives a tracked chain from raw attachment traces under
@@ -301,7 +301,7 @@ it through any dispatcher suffix. The caller need not provide the earlier
 `CreationPremises`; resource evidence is derived from selection/fork in the
 concrete witness. A negative CSP trace installs the wrong key and still attaches,
 proving that arbitrary abstract boundary inputs cannot guarantee coherence.
-See [the reference-safety analysis](../HandlerReferences.md) for the exact scope and remaining source-boundary obligation.
+See [the reference-safety analysis](../docs/handlers/HandlerReferences.md) for the exact scope and remaining source-boundary obligation.
 
 [`HandlerInterference`](HandlerInterference.agda) carries resource, prepared-handle and
 published-chain evidence across parent map publication/counter reads and all
@@ -355,7 +355,7 @@ reject reused child IDs, result overwrites and retries after a writer fault.
 This proves preservation of existing evidence, not coherent creation or progress.
 The matched installation/publication source contract is the next obligation.
 
-[Handle-origin contract](../HandlerOrigin.md) maps the pinned handler's shared mux,
+[Handle-origin contract](../docs/handlers/HandlerOrigin.md) maps the pinned handler's shared mux,
 application and agreed-options values to matched installation/publication inputs.
 `HandlerOrigin` certifies the exact installed bundle and flow and retains them
 across arbitrary dispatcher traces. A negative CSP witness installs unidirectional
@@ -363,7 +363,7 @@ flow but publishes duplex: attachment and reference coherence still succeed, whi
 the matching origin certificate is impossible. This is an open-boundary mismatch,
 not a source bug or a Haskell refinement theorem.
 
-[Executable origin monitor](../OriginMonitor.md) checks one selected worker/handle pair around
+[Executable origin monitor](../docs/handlers/OriginMonitor.md) checks one selected worker/handle pair around
 the unchanged dispatcher. It accepts the good establishment trace and rejects
 key, flow, handle and ordering mismatches. Accepted allocation derives an origin
 certificate given resource evidence, and every finite monitored CSP trace projects
@@ -376,12 +376,12 @@ retains the actual endpoint of every finite raw execution. A forged published
 phase before allocation is proved unreachable; source identity attribution and
 multi-worker coverage remain separate obligations.
 
-[Explicit allocation attribution](../AttributedOrigin.md) adds a visible worker tag,
+[Explicit allocation attribution](../docs/handlers/AttributedOrigin.md) adds a visible worker tag,
 rejects raw allocation bypasses, and projects accepted traces into the existing
 single-target monitor. The reachable invariant is preserved; the dynamic
 registry below extends this boundary to multiple invocations.
 
-[Dynamic invocation registry](../OriginRegistry.md) registers fresh worker/handle pairs
+[Dynamic invocation registry](../docs/handlers/OriginRegistry.md) registers fresh worker/handle pairs
 at allocation and checks every registered invocation. Accepted traces erase to
 the open machine; per-allocation resource evidence establishes the all-entry
 invariant. The two-worker fixture publishes in reverse order and rejects handle
@@ -451,7 +451,7 @@ composition equivalence or hidden-subsystem liveness theorem is asserted.
 acquire/release and IG registration. `Negative/Subsystem` checks its endpoint and
 a child-before-parent-registration interleaving. `OutboundAdmission`,
 `OutboundReleaseScenarios` and `OutboundOpenFailure` supply acquisition, conditional
-release and socket-open-failure traces. See [coverage and validation](../Outbound.md)
+release and socket-open-failure traces. See [coverage and validation](../docs/lifecycle/Outbound.md)
 for source mappings, fixture qualifications and the unconfirmed source candidate.
 
 ## Supervised runtime bridge (increment 86)
@@ -499,7 +499,7 @@ a separate domain question.
 acceptance. It retains the exact physical-result endpoint and rejects a premature
 result extension. [SupervisedControls](SupervisedControls.agda) checks the frontier
 separation, unequal physical-result snapshots and a proved outer wait condition.
-See [increment 86](../Supervision.md#eighty-sixth-increment-g4-supervised-runtime-semantic-bridge)
+See [increment 86](../docs/lifecycle/Supervision.md#eighty-sixth-increment-g4-supervised-runtime-semantic-bridge)
 for the original checks and historical G4 obligations. Increment 87 below closes
 the two remaining typed semantic obligations. Existing origin/invariant monitors and
 negative controls are unchanged.
@@ -538,7 +538,7 @@ so this singleton failure is not global deadlock. `SupervisedControls` adds
 monitor/refusal round trips, disabled-action input coverage and checked tick
 exclusions. Existing statements and machine modules are unchanged.
 
-See [increment 87](../Supervision.md#eighty-seventh-increment-g4-refusal-and-decoder-completeness)
+See [increment 87](../docs/lifecycle/Supervision.md#eighty-seventh-increment-g4-refusal-and-decoder-completeness)
 for signatures and validation. No compact API-only PTree/hiding abstraction,
 hidden-process liveness/divergence, independent parallel composition, external
 parser correctness, source conformance or exhaustive exploration is claimed.
@@ -629,7 +629,7 @@ reuses its actual run to check both the projected endpoint and its tick.
   entry and waits for cancellation delivery to the unborn child. The original
   handler publishes its result independently, leaving that target unchanged.
   [Execution certificate](../Negative/SupervisedFailedForkWait.agda),
-  [same-entry source audit](../../review/connection-management-increment58-coverage-2026-11-05.md#exact-same-entry-failed-fork-control).
+  [same-entry source audit](../reviews/connection-management-increment58-coverage-2026-11-05.md#exact-same-entry-failed-fork-control).
 
   `all-disabled` checks every typed outer action at the reached state.
   `Under.has-deadlock` proves a reachable stuck state before completion for
@@ -637,7 +637,7 @@ reuses its actual run to check both the projected endpoint and its tick.
   reachability and the behavior of the recursive Haskell `connThread` value
   after fork failure open.
   [Deadlock certificate](../Negative/SupervisedFailedForkDeadlock.agda),
-  [source fidelity limits](../../review/connection-management-increment58-coverage-2026-11-05.md#source-fidelity-and-profile-limits).
+  [source fidelity limits](../reviews/connection-management-increment58-coverage-2026-11-05.md#source-fidelity-and-profile-limits).
 - **Behavioral livelock.** [SupervisedPollLoop](../Negative/SupervisedPollLoop.agda)
   checks 112 steps from the initialized runtime. A clean warm-protocol result
   causes a monitor-owned close, its timeout queues mux shutdown, and the handler
@@ -655,7 +655,7 @@ reuses its actual run to check both the projected endpoint and its tick.
   outer state. Each hidden poll discharges a pending observation of its peer.
   The [paired replay](../Scenarios/MainMonitorWait.agda) retains the complete
   initialized prefix, then refuses the repeated Cold read and enables the
-  visible followup. [Stage 4 scope](../MainPropertiesPlan.md#stage-4-result).
+  visible followup. [Stage 4 scope](../docs/design/MainPropertiesPlan.md#stage-4-result).
 
 **Original behavioral-view validation, 23 November 2026.** Five Agda modules
 were rebuilt at their own endpoints with Agda 2.8.0 and

@@ -3,8 +3,89 @@
 The replays below use named pinned Haskell revisions and explicit fixtures.
 Increments 73, 78 and 99 compare the source-derived model's candidates with
 pristine CM or Server operations. Increment 100 reports both pristine controls
-and a separately patched prototype. [Issues and classifications](../../review/connection-management-identified-issues-summary.md),
-[model and prototype ordering](../DesignContract.md#model-and-prototype-ordering).
+and a separately patched prototype. [Issues and classifications](../reviews/connection-management-identified-issues-summary.md),
+[model and prototype ordering](../docs/design/DesignContract.md#model-and-prototype-ordering).
+
+## Handshake receive deadline
+
+On 26 November 2026, [HandshakeDeadline.hs](HandshakeDeadline.hs) exercised the
+handshake driver and the public outbound CM API in a clean detached checkout
+of the Leios network pin `2f1c154f248659b89523d5679ca532f442e7ed2a`. Cabal
+built the local network libraries and framework tests from that checkout
+with GHC 9.6.7. The test selected the pin's standard handshake receive limits.
+[Configured states](https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/Protocol/Handshake/Codec.hs#L80-L87) ·
+[Ten-second limit](https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/api/lib/Ouroboros/Network/Protocol/Limits.hs#L134-L135).
+
+| Case | Clock | Observed result |
+| --- | --- | --- |
+| Compatible responder starts at 9 s | IOSim | The client negotiated at 9 s. |
+| Same responder starts at 11 s | IOSim | The client returned `HandshakeProtocolLimit (ExceededTimeLimit SingConfirm)` at 10 s. |
+| CM acquires a connection to a silent peer | IOSim | The caller received `Disconnected` with the handshake time-limit error at 10 s. Its live map was empty before leaving CM scope. |
+| Same public CM operation using IPv4 TCP on loopback | GHC IO, monotonic clock | The caller received the same typed error with an empty map. One measurement from acquisition to caller return was 10.011536238 s. |
+
+The [Agda witness](../Negative/SupervisedHandshakeFailure.agda) takes deadline
+expiry as an input and follows one schedule to cleanup. The Haskell driver
+times the receive/decode operation. The native duration above also includes
+connection setup and returning the error to the caller. The replay checks
+the outcome and map membership. Handler-result timing, all cleanup orderings,
+and races with a response arriving at exactly 10 s remain unmeasured.
+[Driver](https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/Driver/Limits.hs#L121-L140) ·
+[Outbound promise publication](https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionHandler.hs#L390-L407).
+
+The framework test helper classifies every handler error as `HandshakeFailure`.
+A control used a scratch copy of that helper with the node's classifier, which
+maps a handshake protocol limit to `HandshakeProtocolViolation`. All three
+IOSim assertions passed again with the original pinned CM and driver.
+The native run used the stock helper. The pin's own `timeoutExpired` and
+`timeouts enforced` properties also passed with seed 42731, 100 accepted
+cases each. The latter discarded 106 generated cases.
+[Test helper](https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/tests-lib/Test/Ouroboros/Network/ConnectionManager/Experiments.hs#L320-L340) ·
+[Node classifier](https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionHandler.hs#L189-L204).
+
+To repeat, set `replay_source` to the absolute path of
+[HandshakeDeadline.hs](HandshakeDeadline.hs). From a clean checkout at the pin,
+use GHC 9.6.7 and Cabal's default build directory. The executable binds an
+ephemeral port on `127.0.0.1`.
+
+```sh
+test "$(git rev-parse HEAD)" = 2f1c154f248659b89523d5679ca532f442e7ed2a || exit 1
+cabal build ouroboros-network:test:framework-sim-tests
+replay_build=$(mktemp -d)
+compiler=ghc-9.6.7
+jq -er '.["install-plan"][] | select(.id | endswith("-inplace-framework-sim-tests")) | .depends[] | "-package-id " + .' \
+  dist-newstyle/cache/plan.json > "$replay_build/packages"
+jq -er '.["install-plan"][] | select(.["pkg-name"] == "network" and .type == "configured") | "-package-id " + .id' \
+  dist-newstyle/cache/plan.json >> "$replay_build/packages"
+ghc -threaded -Wall -Werror -hide-all-packages \
+  -package-db "$(cabal path --store-dir)/$compiler/package.db" \
+  -package-db "dist-newstyle/packagedb/$compiler" @"$replay_build/packages" \
+  -outputdir "$replay_build" "$replay_source" -o "$replay_build/check" &&
+  "$replay_build/check"
+```
+
+### Comparison with the four-fix branches
+
+The same replay compiled with `-Wall -Werror` against clean checkouts of
+`5d6444bfc` (the four fixes on Leios) and `fdf855cd5` (the main-based PR
+tip inspected locally). All three IOSim observations matched the pin. The
+native acquisition returned the same typed timeout and an empty map after
+10.011945874 s on the Leios fork and 10.01115857 s on the main-based fork.
+These are individual loopback measurements. The same 30 selected framework
+tests passed on each fork, including the CM tests, `QuiescentShutdown`, and
+`timeouts enforced`, with seed 42731 and a 100-case QuickCheck setting.
+
+On the Leios fork the driver and timeout configuration are byte-identical to
+the pin. On both forks the CM wait still gives priority to a published
+handshake outcome, with a second branch for a handler that exits before
+publication. Both forks also sweep independently registered handlers after
+the live-map shutdown traversal. The source still updates the reused mutable
+entry before the new fork. The failed-fork outcome in the full Haskell Server
+remains unconfirmed.
+[Leios fork CM](https://github.com/RandallYe/ouroboros-network/blob/5d6444bfc8fa8123299faccbb77e843bb26f47d5/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionManager/Core.hs#L527-L591) ·
+[Main fork CM](https://github.com/RandallYe/ouroboros-network/blob/fdf855cd50807bde9dd3cfcfb70f2445be6476ce/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionManager/Core.hs#L527-L591) ·
+[Failed-fork evidence and scope](../docs/design/MainPropertiesPlan.md#stage-1b-result).
+
+[CM-TD-03](../CM_Summary.md#cm-td-03) records the later fork-ordering repair at local commit `4d4f32372`.
 
 ## M6 revalidation at network `2f1c154` (9 November 2026)
 
@@ -795,7 +876,7 @@ of the earlier build, not a fresh rebuild. The earlier offline `-j1` build
 passed in 14.25 s / 393,304 KiB peak RSS. The final continuation also rebuilt
 offline with `-j1` and an explicit task-scratch builddir: **53.70 s / 0.689 GiB
 peak RSS**, without warnings. All five newly built tests passed (reported 0.02 s).
-Final model checks and G5 status are recorded in [increment 99](../Supervision.md#ninety-ninth-increment-g5-trace-shrinking-and-conformance-tests).
+Final model checks and G5 status are recorded in [increment 99](../docs/lifecycle/Supervision.md#ninety-ninth-increment-g5-trace-shrinking-and-conformance-tests).
 
 
 ## Quiescent shutdown prototype (increment 100)
@@ -919,7 +1000,7 @@ unless it has itself failed/exited. This placement improves the normal route
 but does not discharge the IG-first counterexample or establish correspondence
 with every model shutdown ordering. The Haskell history sweep also runs after
 the map-based finalizer exits, while the Agda variant allows it to run during
-`closingCM`. [Model and prototype ordering](../DesignContract.md#model-and-prototype-ordering).
+`closingCM`. [Model and prototype ordering](../docs/design/DesignContract.md#model-and-prototype-ordering).
 These are finite conformance experiments,
 not a universal safety/progress/refinement theorem. Dedicated physical-result
 schedules for all §5 phase-C detachments, outbound rollback/query/alias paths,
@@ -993,5 +1074,5 @@ failed because the checkout's `.git` is mounted read-only. No local Haskell
 commit/branch could be created; HEAD remains detached at the pin. The source
 patch is present in the durable checkout and in this artifact. Nothing was
 pushed. No git command was run in the Agda repository. See
-[Prototype result](../DesignContract.md#prototype-result) and
-[increment 100](../Supervision.md#one-hundredth-increment-quiescent-shutdown-haskell-prototype).
+[Prototype result](../docs/design/DesignContract.md#prototype-result) and
+[increment 100](../docs/lifecycle/Supervision.md#one-hundredth-increment-quiescent-shutdown-haskell-prototype).

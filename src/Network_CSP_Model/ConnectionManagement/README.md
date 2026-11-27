@@ -4,24 +4,38 @@ For the current goal, milestone status, evidence, and next action, see
 [Project state](../PROJECT_STATE.md). The design and source ledger below remain
 the authority for scope and source mappings.
 
-Start with the [CM summary](CM_Summary.md), [gate audit](GateAudit.md) and
-[branch disparity review](../review/connection-management-architecture-review-2026-11.md#11-model-source-and-proof-disparities).
+## Documentation map
+
+| Area | Where to start |
+| --- | --- |
+| Model overview | [CM summary](CM_Summary.md) |
+| Numbered results and reviews | [Review index](reviews/README.md) · [CM-P proofs](reviews/connection-management-csp-guarantees.md) · [CM-I findings](reviews/connection-management-identified-issues-summary.md) · [CM-TD progress findings](CM_Summary.md#5-timeout-deadlock-and-livelock) |
+| Design and plans | [Architecture and design](docs/design/DESIGN.md) · [Shutdown design contract](docs/design/DesignContract.md) · [Patched-main proof plan](docs/design/MainPropertiesPlan.md) · [Source migration plan](docs/design/BASELINE_MIGRATION_PLAN.md) |
+| Connection and governor lifecycles | [Supervision](docs/lifecycle/Supervision.md) · [Outbound](docs/lifecycle/Outbound.md) · [Inbound release](docs/lifecycle/InboundRelease.md) · [IG registration](docs/lifecycle/IGRegistration.md) · [Remote state](docs/lifecycle/RemoteState.md) · [Pruning](docs/lifecycle/Pruning.md) |
+| Handlers and resource origins | [Handler lifecycle](docs/handlers/HandlerLifecycle.md) · [Handler outcomes](docs/handlers/HandlerOutcomes.md) · [Handler validity](docs/handlers/HandlerValidity.md) · [Resource origins](docs/handlers/HandlerOrigin.md) · [Invocation registry](docs/handlers/OriginRegistry.md) |
+| Source mapping and contracts | [Source ledger](docs/source/SourceLedger.md) · [Branch matrix](docs/source/BranchMatrix.md) · [Primitive contracts](docs/source/PrimitiveMatrix.md) · [Protocol contracts](docs/source/ProtocolContracts.md) · [Gate audit](docs/source/GateAudit.md) · [Migration profile](docs/source/MigrationProfile.md) |
+| Proof and implementation evidence | [CSP semantics](CSP/README.md) · [Exploration](Exploration/README.md) · [Haskell source replays](SourceReplay/README.md) · [Presentations](Presentations/README.md) |
+
+## Model scope and progress
+
+Start with the [CM summary](CM_Summary.md), [gate audit](docs/source/GateAudit.md) and
+[branch disparity review](reviews/connection-management-architecture-review-2026-11.md#11-model-source-and-proof-disparities).
 G0–G5 are met within their declared scopes. The pinned source-derived shutdown
 certificate covers collected handlers. The ownership/registry variant adds
 endpoint quiescence under explicit premises. The increment 100 Haskell prototype
 provides finite results with a different join/sweep order and explicit progress
-failures. [Current supervision status](Supervision.md#current-status-at-increment-100),
-[model and prototype ordering](DesignContract.md#model-and-prototype-ordering).
+failures. [Current supervision status](docs/lifecycle/Supervision.md#current-status-at-increment-100),
+[model and prototype ordering](docs/design/DesignContract.md#model-and-prototype-ordering).
 
-[Increment 91 configuration reconciliation](BranchMatrix.md#pinned-locallifecycle-profile--increment-91)
+[Increment 91 configuration reconciliation](docs/source/BranchMatrix.md#pinned-locallifecycle-profile--increment-91)
 records the checked two-peer targets and exact bundle: source KeepAlive uses
 StartOnDemandAny, now supported by increment 92. The full configured
 [initialized outbound witness](Negative/FullConfiguredWitness.agda) extends the
-24-event diagnostic prefix. [Increment 94](Supervision.md#ninety-fourth-increment-responder-contracts-and-full-configured-inbound-lifecycle)
+24-event diagnostic prefix. [Increment 94](docs/lifecycle/Supervision.md#ninety-fourth-increment-responder-contracts-and-full-configured-inbound-lifecycle)
 adds the configured initialized inbound responder run and OwnedCallers.
-[Increment 95](Supervision.md#ninety-fifth-increment-selected-source-inputs-and-policy-erasure-obstruction)
+[Increment 95](docs/lifecycle/Supervision.md#ninety-fifth-increment-selected-source-inputs-and-policy-erasure-obstruction)
 checks selected V15/data/V2 inputs in both full runs and the four reached ranking
-decisions. [Increment 96](Supervision.md#ninety-sixth-increment-source-policy-profile-and-seed-history-abstraction)
+decisions. [Increment 96](docs/lifecycle/Supervision.md#ninety-sixth-increment-source-policy-profile-and-seed-history-abstraction)
 adds the source 5/120 initializer, both full configured runs, and proved seed/split/
 finite-STM-history abstraction at all four reached selections. **G0/G2 are met for
 the reviewed finite profile**; the existing fixtures remain the reduced-60 profile.
@@ -29,71 +43,71 @@ Other random readers, infinite retries, universal progress and native refinement
 are outside that result.
 
 The earlier supervision findings and questions reconcile the lifecycle claims
-through their respective checkpoints. [Composed lifecycle certificates](Supervision.md#current-composed-lifecycle-certificates),
-[dated questions](Supervision.md#open-questions-and-reconciled-status).
+through their respective checkpoints. [Composed lifecycle certificates](docs/lifecycle/Supervision.md#current-composed-lifecycle-certificates),
+[dated questions](docs/lifecycle/Supervision.md#open-questions-and-reconciled-status).
 
-Accepted [increment 53](Supervision.md#fifty-third-increment-initialized-handler-resource-origins)
+Accepted [increment 53](docs/lifecycle/Supervision.md#fifty-third-increment-initialized-handler-resource-origins)
 adds initialized inbound resource histories at publication and CM's wait;
-[increment 54](Supervision.md#fifty-fourth-increment-primitive-admission-steps-from-frontend-events)
+[increment 54](docs/lifecycle/Supervision.md#fifty-fourth-increment-primitive-admission-steps-from-frontend-events)
 derives their primitive steps from the frontend events.
-[Increment 55](Supervision.md#fifty-fifth-increment-initialized-outbound-handler-resource-origins)
+[Increment 55](docs/lifecycle/Supervision.md#fifty-fifth-increment-initialized-outbound-handler-resource-origins)
 adds the initialized outbound acquisition route through pre-handshake publication
 and the guarded outer CM wait.
-[Increment 56](Supervision.md#fifty-sixth-increment-outbound-origins-through-frontend-interference)
+[Increment 56](docs/lifecycle/Supervision.md#fifty-sixth-increment-outbound-origins-through-frontend-interference)
 admits arbitrary enabled frontend histories before outbound birth.
-[Increment 57](Supervision.md#fifty-seventh-increment-initialized-physical-handler-birth-backing)
+[Increment 57](docs/lifecycle/Supervision.md#fifty-seventh-increment-initialized-physical-handler-birth-backing)
 derives an earlier physical fork from initialized frontend execution and a
 current physical-handler lookup and retains that birth through CM acknowledgement,
 handler result publication and final CM wait. These certificates keep
 historical resources separate from live ownership and whole-system shutdown.
-[Increment 58](Supervision.md#fifty-eighth-increment-acknowledged-collected-handler-birth-backing) derives physical membership and
+[Increment 58](docs/lifecycle/Supervision.md#fifty-eighth-increment-acknowledged-collected-handler-birth-backing) derives physical membership and
 an earlier actual fork for acknowledged CM-collected workers directly from
 initialization and enabled frontend history. Entry/pending targets remain
 separate.
-[Increment 59](Supervision.md#fifty-ninth-increment-initializer-boundary-and-gap-aware-resource-histories)
+[Increment 59](docs/lifecycle/Supervision.md#fifty-ninth-increment-initializer-boundary-and-gap-aware-resource-histories)
 adds witnessed inbound histories with enabled gaps through publication/final wait
 and a formal preloaded-acquisition initializer control. Operational alignment
 premises remain explicit in that witnessed constructor.
-[Increment 60](Supervision.md#sixtieth-increment-automatic-inbound-occurrence-reconstruction)
+[Increment 60](docs/lifecycle/Supervision.md#sixtieth-increment-automatic-inbound-occurrence-reconstruction)
 automatically derives the matching inbound allocation/selection history and resource
 facts from an actual enabled fork, preserving original labels and gaps.
-[Increment 61](Supervision.md#sixty-first-increment-collected-inbound-resource-origins) composes discovered collected
+[Increment 61](docs/lifecycle/Supervision.md#sixty-first-increment-collected-inbound-resource-origins) composes discovered collected
 births with automatic inbound resources, preserving actual events and returning
 outbound births explicitly. Its [dependent acceptance endpoint](Negative/ServerPeersOrigins.agda)
 imports the complete existing ServerPeers suite through its checked interface to
 bound elaboration memory.
-[Increment 62](Supervision.md#sixty-second-increment-automatic-outbound-collected-resource-origins)
+[Increment 62](docs/lifecycle/Supervision.md#sixty-second-increment-automatic-outbound-collected-resource-origins)
 adds automatic outbound collected origins under the explicit `O.initial core`
 profile; its topic records the exact scope and fresh full acceptance.
-[Increment 63](Supervision.md#sixty-third-increment-initialized-finished-target-acknowledgement)
+[Increment 63](docs/lifecycle/Supervision.md#sixty-third-increment-initialized-finished-target-acknowledgement)
 adds actual finished-target receipt discovery and same-origin retention after
 independent cancellation; fresh full acceptance passed. The late-read control
 skips the terminated entry, keeping this route distinct from normal return.
-[Increment 64](Supervision.md#sixty-fourth-increment-outbound-negotiated-mux-receipt-and-final-wait)
+[Increment 64](docs/lifecycle/Supervision.md#sixty-fourth-increment-outbound-negotiated-mux-receipt-and-final-wait)
 adds the outbound negotiated-mux route through actual Server/nonempty-IG
 closure, coupled receipt, interrupted-group unwind and handler result wait.
 Its supported initialization and inactive-tracer effects are explicit; fresh full
 acceptance passed; it is committed in `eef9971`.
-[Increment 65](Supervision.md#sixty-fifth-increment-initialized-time_wait-receipt-and-finalizer-routes)
+[Increment 65](docs/lifecycle/Supervision.md#sixty-fifth-increment-initialized-time_wait-receipt-and-finalizer-routes)
 now follows the audited TIME_WAIT route from genuine idle expiry and release
 timeout through elapsed/interrupted finally, publication and both same-origin CM
 waits; fresh full acceptance passed and is committed in `a54d4fd`. That accepted
 profile retains its independent release caller.
-[Increment 66](Supervision.md#sixty-sixth-increment-framed-mux-outbound-release-receipt-and-return)
+[Increment 66](docs/lifecycle/Supervision.md#sixty-sixth-increment-framed-mux-outbound-release-receipt-and-return)
 now connects that caller to an actual coupled mux or available-result receipt and
 separate source return, retaining the same birth/resources through final CM wait.
 Fresh full acceptance passed; it is committed in `daf111d`. The generic
 [release receipt properties](Properties/ServerPeersReleaseReceipt.agda) derive
 captured-target, source acknowledgement, permission and coordinator evidence.
-[Increment 67](Supervision.md#sixty-seventh-increment-release-caller-delivery-at-time_wait)
+[Increment 67](docs/lifecycle/Supervision.md#sixty-seventh-increment-release-caller-delivery-at-time_wait)
 adds the caller's delivery into the target's TIME_WAIT, as an initialized run
 that retains the same birth/resources through the final CM wait.
-The [latest-source audit](../review/connection-management-source-baseline-audit-2026-11-06.md)
-verified the observed `2e44d98…` / `2f1c154…` pair. The [migration](BASELINE_MIGRATION_PLAN.md)
+The [latest-source audit](reviews/connection-management-source-baseline-audit-2026-11-06.md)
+verified the observed `2e44d98…` / `2f1c154…` pair. The [migration](docs/design/BASELINE_MIGRATION_PLAN.md)
 then implemented its changed held-batch readiness, setup, scheduling,
 worker-lifetime and DB-wait contracts, and on 9 November 2026 promoted the
 model to that pair.
-The [historical execution plan](Supervision.md#remaining-work-and-parallel-execution)
+The [historical execution plan](docs/lifecycle/Supervision.md#remaining-work-and-parallel-execution)
 records how those proof workstreams were ordered.
 
 This directory develops a source-derived CSP model of CM, IG, OG and Server
@@ -102,17 +116,17 @@ together. It is independent of `Cardano_network`, `GovernorWedge` and
 
 The current model covers **inbound admission, outbound acquisition/release, an
 ordinary-peer OG, peer jobs/monitoring, handler cleanup, IG batches/registration
-and selected mux/tracer behavior**. [Outbound.md](Outbound.md) describes the new
+and selected mux/tracer behavior**. [Outbound.md](docs/lifecycle/Outbound.md) describes the new
 combined dispatcher, source mapping and checked lifecycles.
-The [pinned peer-policy wrapper](Outbound.md#exception-policy-and-node-delivery)
+The [pinned peer-policy wrapper](docs/lifecycle/Outbound.md#exception-policy-and-node-delivery)
 filters acquisition faults and separates exception delivery from an externally
 supplied shutdown-completion boundary; full thread supervision remains open.
-A [standalone governor-pool close](Outbound.md#one-governor-job-pool-close) now
+A [standalone governor-pool close](docs/lifecycle/Outbound.md#one-governor-job-pool-close) now
 models sequential cancellation/joins and proves result availability for the
-captured snapshot. [Supervision integration](Supervision.md) now couples that
+captured snapshot. [Supervision integration](docs/lifecycle/Supervision.md) now couples that
 pool to executable CM caller unwind and a separate physical monitor registry,
 with ordered Async joins and capture/supply preservation. The next
-[CM shutdown audit](../review/connection-management-si4-source-audit-2026-10-27.md)
+[CM shutdown audit](reviews/connection-management-si4-source-audit-2026-10-27.md)
 distinguishes map snapshots, late entry reads, cancellation delivery and the final
 collective result wait. Its standalone coordinator preserves late-admission races.
 The bounded `HandlerSupervision` and `OutboundHandlerSupervision` adapters track
@@ -146,7 +160,7 @@ traces now have separate invocation, return and exception actions before clean
 DeltaQ or error Dead. Initialized failure-cleanup witnesses now cancel and join
 a live responder in the same pool; source-profile findings remain conditional
 on tracer/provider/policy inputs. The new CM-delivery acceptance is described in
-[Supervision.md](Supervision.md).
+[Supervision.md](docs/lifecycle/Supervision.md).
 `MuxCatchUnwind` now retains caught exceptions and pending Dead callbacks
 through observed blocking-tracer/full-queue catch interruption and outer cleanup.
 Its IO profile respects masked-interruptible catch delivery; a GHC boundary
@@ -171,14 +185,14 @@ scope path through IG cleanup and CM shutdown. Its initialized counterexample
 refutes inferring all admission results from Server return, and a checked explicit
 recovery suffix prevents a permanent-blocking interpretation. This post-setup
 profile leaves broader worker failures and full outer
-composition open; see [Supervision increment 18](Supervision.md#eighteenth-increment-raw-admission-workers-and-owned-server-scope-return).
+composition open; see [Supervision increment 18](docs/lifecycle/Supervision.md#eighteenth-increment-raw-admission-workers-and-owned-server-scope-return).
 [ServerAdmissionPrefix](Negative/ServerAdmissionPrefix.agda) now checks initialized
 hard-limit, pre-birth fork-failure and forbidden-entry exits, including restoration,
 physical close attempts and worker results. Controls cover close retry/exception
 replacement, premature results, lower-close bypass and inconsistent hard limits.
 The forbidden-entry history completes a real modeled handshake and caller first;
 its duplicate-key input remains abstract. See
-[Supervision increment 19](Supervision.md#nineteenth-increment-initialized-server-admission-prefix-exits).
+[Supervision increment 19](docs/lifecycle/Supervision.md#nineteenth-increment-initialized-server-admission-prefix-exits).
 [ServerAdmissionInvariants](Properties/ServerAdmissionInvariants.agda) now lifts
 the existing outbound capture, entry/promise supply and existing-handler resource
 predicates through every implemented Server action and finite execution. New
@@ -186,7 +200,7 @@ handoff/socket writers have explicit preservation proofs; inherited effects reus
 checked lower traces. Resources retain the original descriptor and stored entry/
 socket identities, including closed records. Initial supply bounds remain a
 premise. See
-[Supervision increment 20](Supervision.md#twentieth-increment-server-handoff-and-close-invariants).
+[Supervision increment 20](docs/lifecycle/Supervision.md#twentieth-increment-server-handoff-and-close-invariants).
 [ServerIGExit](ServerIGExit.agda) extends the same selected Server profile with
 receipts at blocked masked CM reads/sends and unmasked demotion boundaries. It
 archives the exact interrupted call, preserves committed state, then models IG
@@ -195,7 +209,7 @@ tracer calls before result publication/join. Initialized histories cover nonempt
 exit, tracer failures and a sampled-active callback enqueue after the drain;
 capture/supply/resource lifts cover every adapter step. Pruning-send coverage is
 conditional. Broader outer composition and other exception windows remain open;
-see [Supervision increment 21](Supervision.md#twenty-first-increment-pending-ig-calls-and-nonempty-exit).
+see [Supervision increment 21](docs/lifecycle/Supervision.md#twenty-first-increment-pending-ig-calls-and-nonempty-exit).
 [ServerPeers](ServerPeers.agda) now composes that adapter with PSA/governor
 supervision over one authoritative CM configuration. [PeerContext](PeerContext.agda)
 stores only peer metadata; reconstruction uses the current Server source. Common
@@ -231,60 +245,60 @@ the new published action later reads its own distinct error and cools the peer.
 Old cells remain readable, and stale writes and identity reuse are rejected.
 Close-all and additional multi-protocol read controls remain conditional.
 Raw logical poll/wait/result shortcuts stay excluded. See
-[Supervision increment 22](Supervision.md#twenty-second-increment-shared-server-and-peer-supervision)
-and [increment 23](Supervision.md#twenty-third-increment-peer-initiator-starts-and-physical-results),
-then [increment 24](Supervision.md#twenty-fourth-increment-physical-completion-reads-in-peer-waiters).
+[Supervision increment 22](docs/lifecycle/Supervision.md#twenty-second-increment-shared-server-and-peer-supervision)
+and [increment 23](docs/lifecycle/Supervision.md#twenty-third-increment-peer-initiator-starts-and-physical-results),
+then [increment 24](docs/lifecycle/Supervision.md#twenty-fourth-increment-physical-completion-reads-in-peer-waiters).
 Selected start-tracer faults are covered in
-[increment 25](Supervision.md#twenty-fifth-increment-selected-initiator-start-tracer-faults).
+[increment 25](docs/lifecycle/Supervision.md#twenty-fifth-increment-selected-initiator-start-tracer-faults).
 The initialized CM scope-exit history is in
-[increment 26](Supervision.md#twenty-sixth-increment-initialized-scope-exit-and-cm-start-cancellation),
+[increment 26](docs/lifecycle/Supervision.md#twenty-sixth-increment-initialized-scope-exit-and-cm-start-cancellation),
 with handler/CM/Server completion in
-[increment 27](Supervision.md#twenty-seventh-increment-initialized-handler-result-cm-wait-and-server-return).
+[increment 27](docs/lifecycle/Supervision.md#twenty-seventh-increment-initialized-handler-result-cm-wait-and-server-return).
 The initialized second activation is in
-[increment 28](Supervision.md#twenty-eighth-increment-initialized-second-hot-activation).
+[increment 28](docs/lifecycle/Supervision.md#twenty-eighth-increment-initialized-second-hot-activation).
 An initialized 273-action continuation now shuts down the restarted initiator
 at the normal mux monitor, joins the actual four-handle snapshot and finishes
 handler cleanup, its Async result, CM's collective wait and Server return.
 The old clean cell survives, the new empty cell observes Shutdown, and the raw
 admission-worker obstruction remains explicit; see
-[increment 29](Supervision.md#twenty-ninth-increment-initialized-restarted-initiator-shutdown).
+[increment 29](docs/lifecycle/Supervision.md#twenty-ninth-increment-initialized-restarted-initiator-shutdown).
 A second initialized shutdown history lets the old generation publish normally
 after physical pool capture. It joins that finished handle without cancellation
 delivery and retains its exact typed FIFO through handler/CM/Server completion;
-see [increment 30](Supervision.md#thirtieth-increment-old-publication-racing-captured-pool-close).
+see [increment 30](docs/lifecycle/Supervision.md#thirtieth-increment-old-publication-racing-captured-pool-close).
 An initialized 275-action race now lets the current generation commit clean
 after cancellation is requested but before child delivery. Its local result
 wins over later actual mux Failed/Shutdown while physical cancellation and
 handler/CM/Server completion remain separate; see
-[increment 31](Supervision.md#thirty-first-increment-current-clean-completion-before-child-cancellation).
+[increment 31](docs/lifecycle/Supervision.md#thirty-first-increment-current-clean-completion-before-child-cancellation).
 [Generic committed-cell preservation](Properties/ServerPeers.agda) now covers
 every enabled Protocols event and finite execution. The initializer and prefix
 derive unique generation keys; committed call records and their local clean/error
 observations then survive any enabled suffix, independently of mux status.
 Initialized clean/error instances and an unreachable duplicate-key negative
 control check the scope; see
-[increment 32](Supervision.md#thirty-second-increment-generic-committed-generation-cell-preservation).
+[increment 32](docs/lifecycle/Supervision.md#thirty-second-increment-generic-committed-generation-cell-preservation).
 Other ignored callbacks, remaining allocation/publication gaps and
 outer supervision scopes still need coverage before full shutdown. Source rechecking
 identified **SI4-F1**, now corrected: graceful TraceStopped invokes IG, waits for
 its actual transaction/return, then permits monitor return and whole-pool close.
 Queue retry and callback interruption are checked; see Supervision.md. The earlier inbound
 dispatcher has lease-ownership, allocation-supply and reference-preservation
-theorems. [Combined capture and supply preservation](Outbound.md#invariant-extension-captured-entry-prerequisite)
+theorems. [Combined capture and supply preservation](docs/lifecycle/Outbound.md#invariant-extension-captured-entry-prerequisite)
 now covers every successful `Subsystem.advance` and arbitrary finite
 `Subsystem.Executes`, including outbound/OG writes. From the real nested
 initializer, it requires only the initial shared world's entry/promise bounds;
 acquisition-capture validity is derived.
-[Exclusive map-lease ownership](Outbound.md#combined-exclusive-map-ownership)
+[Exclusive map-lease ownership](docs/lifecycle/Outbound.md#combined-exclusive-map-ownership)
 also holds through every successful subsystem action and arbitrary finite
 execution, requiring only the initial ownership premise.
-[Current and captured map uniqueness](Outbound.md#current-saved-and-prospective-map-uniqueness)
+[Current and captured map uniqueness](docs/lifecycle/Outbound.md#current-saved-and-prospective-map-uniqueness)
 also holds across the combined dispatcher, including saved lease maps and cleanup
-prospective maps. [Entry-reference validity](Outbound.md#entry-references-in-current-saved-and-prospective-maps)
+prospective maps. [Entry-reference validity](docs/lifecycle/Outbound.md#entry-references-in-current-saved-and-prospective-maps)
 now covers those maps too, with an additional pending-publication certificate.
-[Existing handler entry/socket records](Outbound.md#existing-handler-entry-and-socket-records)
+[Existing handler entry/socket records](docs/lifecycle/Outbound.md#existing-handler-entry-and-socket-records)
 are also preserved across every finite combined execution, conditional on their
-initial presence. [Existing prepared and published chains](Outbound.md#existing-prepared-and-published-chains-across-the-subsystem)
+initial presence. [Existing prepared and published chains](docs/lifecycle/Outbound.md#existing-prepared-and-published-chains-across-the-subsystem)
 also retain their handle descriptors and mux keys through all combined
 interleavings. These are historical reference-coherence results; wider
 handler/runtime validity still needs extension. The
@@ -300,7 +314,7 @@ correspondence for the dispatchers, concrete trace/refusal checks, and a hidden
 view of the earlier inbound process. The
 subsystem remains open and partial; no source deadlock/liveness claim follows.
 
-The [27 October correction plan](../review/connection-management-correction-plan-2026-10-27.md)
+The [27 October correction plan](reviews/connection-management-correction-plan-2026-10-27.md)
 records the source/spec review response. Shared initiator/responder FIFO ordering
 and start-tracer retry precedence are corrected and checked. Mode/flow-dependent
 tracer attachment and initiator-only shared engine driving are also implemented
@@ -315,8 +329,8 @@ pin. The confirmed release mismatch is corrected in the model.
 
 ## Reading order
 
-1. [DESIGN.md](DESIGN.md): target architecture, scenario, state design and gates.
-2. [SourceLedger.md](SourceLedger.md): pinned source locations and coverage.
+1. [DESIGN.md](docs/design/DESIGN.md): target architecture, scenario, state design and gates.
+2. [SourceLedger.md](docs/source/SourceLedger.md): pinned source locations and coverage.
 3. [Domain.agda](Domain.agda), [Store.agda](Store.agda), [State.agda](State.agda).
 4. [CM primitives](Rules/CM.agda) and [admission prefix](Rules/Server.agda).
 5. [Handshake consumer](Rules/Handshake.agda) and [handshake witnesses](Scenarios/Handshake.agda).
@@ -333,41 +347,41 @@ pin. The confirmed release mismatch is corrected in the model.
    [renderer](CSP/Process.agda), [correspondence](CSP/Correspondence.agda),
    [hiding](CSP/Hiding.agda), and [CSP scenarios](CSP/Scenarios.agda).
 
-9. [Outbound CM and OG](Outbound.md), [combined subsystem](Subsystem.agda),
+9. [Outbound CM and OG](docs/lifecycle/Outbound.md), [combined subsystem](Subsystem.agda),
    and [integrated lifecycle](CSP/GovernorLifecycle.agda).
 
-The [November architecture review](../review/connection-management-architecture-review-2026-11.md)
+The [November architecture review](reviews/connection-management-architecture-review-2026-11.md)
 contains the current source/runtime/semantic diagrams and disparities. The
-[October design review](../review/connection-management-architecture-review.md)
-and [progress review](../review/connection-management-progress-review.md) preserve
+[October design review](reviews/connection-management-architecture-review.md)
+and [progress review](reviews/connection-management-progress-review.md) preserve
 the earlier architecture and implementation priorities.
 
 The [information-channel kernel](Rules/InformationChannel.agda) provides FIFO
 reads, whole-queue flush and capacity-100 writes, including atomic multi-message
 bursts. The handshake enqueue uses this shared helper. The
 [IG batch-selection kernel](Rules/IGBatch.agda) preserves source ordering.
-The [integrated IG runtime](IGRegistration.md) now derives readiness from stored
+The [integrated IG runtime](docs/lifecycle/IGRegistration.md) now derives readiness from stored
 freshness, timers and ordered keys, and determines responder-start outcomes from
 mux/protocol state. It carries the full event union and models atomic tracer
 bursts/counters, monitor callbacks and repeated batches.
-[IG inbound release](InboundRelease.md) now executes its CM call, counter read,
-cancellation boundary and separate IG publication. [Remote promotion/demotion](RemoteState.md)
-now execute too, including [over-limit pruning](Pruning.md) with explicit random
+[IG inbound release](docs/lifecycle/InboundRelease.md) now executes its CM call, counter read,
+cancellation boundary and separate IG publication. [Remote promotion/demotion](docs/lifecycle/RemoteState.md)
+now execute too, including [over-limit pruning](docs/lifecycle/Pruning.md) with explicit random
 score inputs, atomic victim writes and ordered cancellation delivery.
-[Tracked async handler cancellation](HandlerLifecycle.md) now connects delivery,
+[Tracked async handler cancellation](docs/handlers/HandlerLifecycle.md) now connects delivery,
 pool-close completion, Dead tracing and CM cleanup. [Normal and selected synchronous
-exits](HandlerOutcomes.md) now include rethrow-policy branches and node-delivery
+exits](docs/handlers/HandlerOutcomes.md) now include rethrow-policy branches and node-delivery
 ordering. Full handler coverage remains incomplete; the ordinary-peer OG profile is now
 executable through [Subsystem](Subsystem.agda).
 
-[Tracked-handler validity](HandlerValidity.md) now checks captured references,
+[Tracked-handler validity](docs/handlers/HandlerValidity.md) now checks captured references,
 unique ownership and lifecycle/cleanup consistency at every state of selected
 executions. A startup-to-node-rethrow scenario attaches before monitor execution.
 The separate supervised CM-I4c theorem proves `FullValidity` for runs from
-successful `initialize (O.initial c₀) g`. [Handler validity](HandlerValidity.md).
-A separate [capture-retention theorem](HandlerCapture.md) now covers every
+successful `initialize (O.initial c₀) g`. [Handler validity](docs/handlers/HandlerValidity.md).
+A separate [capture-retention theorem](docs/handlers/HandlerCapture.md) now covers every
 successful dispatcher step and arbitrary finite executions: stored mux captures
-cannot disappear or change. [Unique tracked ownership](HandlerUniqueOwnership.md)
+cannot disappear or change. [Unique tracked ownership](docs/handlers/HandlerUniqueOwnership.md)
 is also preserved by every successful action and arbitrary finite executions.
 
 ## Implemented behavior
@@ -485,7 +499,7 @@ checks current, saved, and prospective maps structurally across all finite
 combined-subsystem executions, including shadowed bindings. Its initial premise
 also certifies entries awaiting admission publication; it implies the unchanged
 `CounterStateValid` predicate. See the
-[proof scope and negative controls](Outbound.md#entry-references-in-current-saved-and-prospective-maps).
+[proof scope and negative controls](docs/lifecycle/Outbound.md#entry-references-in-current-saved-and-prospective-maps).
 Broader handler/runtime
 validity remains open.
 
@@ -560,7 +574,7 @@ preserves nested-map uniqueness through every successful subsystem action and
 arbitrary finite executions. Its initial premise covers the current full map,
 every saved lease map, and cleanup's prospective output maps. It adds no
 ownership, allocation-bound, or unique worker-store premise. The
-[map-uniqueness report](Outbound.md#current-saved-and-prospective-map-uniqueness)
+[map-uniqueness report](docs/lifecycle/Outbound.md#current-saved-and-prospective-map-uniqueness)
 describes the component proofs and counterexamples to weaker premises;
 [Negative/SubsystemMapUnique.agda](Negative/SubsystemMapUnique.agda) checks both
 malformed-map controls and existing lifecycle/race/failure paths. This is distinct
@@ -653,7 +667,7 @@ branches. Handler publication/exit retain their existing abstract-boundary seman
 extends the same ownership proposition to all outbound/OG subsystem actions and
 arbitrary finite interleavings. It reuses the inbound proof and adds outbound
 acquisition/release, peer-job, and subsystem lifts. No capture-validity or supply
-premise is required. [The outbound report](Outbound.md#combined-exclusive-map-ownership)
+premise is required. [The outbound report](docs/lifecycle/Outbound.md#combined-exclusive-map-ownership)
 records the exact component statements, held-map interleaving fixture, four
 malformed-state exclusions, and validation. Saved-map validity, socket ownership,
 and map uniqueness remain separate.
@@ -708,9 +722,9 @@ of rendered processes.
   duplicate-write exceptions; neither those exceptions nor impossible-state outcomes
   have unwinding rules yet. It does not model `forcePromise`.
 - For untracked handlers, `beginCleanupBoundary` assumes the body has exited.
-  [Tracked handlers](HandlerLifecycle.md) derive cleanup entry through the async
+  [Tracked handlers](docs/handlers/HandlerLifecycle.md) derive cleanup entry through the async
   cancellation path, with pool-join and buffer-unwind completion inputs.
-  [Normal and selected synchronous exits](HandlerOutcomes.md) also enter cleanup;
+  [Normal and selected synchronous exits](docs/handlers/HandlerOutcomes.md) also enter cleanup;
   concrete rethrow-policy evaluation remains an input;
   `cleanupDone cleanupNormal` describes the finalizer, not successful body execution.
   Ordinary tracing is assumed total/nonblocking; counter-read transactions remain
@@ -719,8 +733,8 @@ of rendered processes.
   still outside the model. The cleanup continuation and lease must match the worker.
 - IG startup outcomes follow installed mux/protocol state. Handle allocation,
   on-demand traffic, job outcomes and shutdown completion remain explicit
-  boundaries; see [IGRegistration.md](IGRegistration.md). `CommitRemote` uses
-  [inbound release](InboundRelease.md); [promotion/demotion](RemoteState.md)
+  boundaries; see [IGRegistration.md](docs/lifecycle/IGRegistration.md). `CommitRemote` uses
+  [inbound release](docs/lifecycle/InboundRelease.md); [promotion/demotion](docs/lifecycle/RemoteState.md)
   preserve assertion/counter ordering and separate idle-timer allocation.
   Over-limit promotion executes the diffusion pruning policy with abstract random
   score inputs and explicit cancellation delivery. Opt-in tracked handlers
@@ -787,12 +801,12 @@ not a term-level audit of external dependencies. No existing network or historic
 model was changed, and no heavy network proof rebuild is required.
 
 Next: extend validity/invariant coverage to the combined outbound/OG dispatcher
-and replay the source candidates described in [Outbound.md](Outbound.md). Retain
+and replay the source candidates described in [Outbound.md](docs/lifecycle/Outbound.md). Retain
 existing structural invariants as regression checks for their original dispatcher. Full runtime validity, bounded exploration and
 source replay remain required before interpreting candidates as source defects.
 
 Reference-chain preservation now covers arbitrary finite sequences of handler
-lifecycle actions, including a raw CSP trace lift. See [Handler references](HandlerReferences.md)
+lifecycle actions, including a raw CSP trace lift. See [Handler references](docs/handlers/HandlerReferences.md)
 for the exact premises, creation negative controls, and remaining dispatcher coverage.
 
 `CSP/HandlerAttachment.agda` and `Negative/HandlerAttachment.agda` add conditional
@@ -829,7 +843,7 @@ it through any dispatcher suffix. The caller need not provide the earlier
 `CreationPremises`; resource evidence is derived from selection/fork in the
 concrete witness. A negative CSP trace installs the wrong key and still attaches,
 proving that arbitrary abstract boundary inputs cannot guarantee coherence.
-See [the reference-safety analysis](HandlerReferences.md) for the exact scope and remaining source-boundary obligation.
+See [the reference-safety analysis](docs/handlers/HandlerReferences.md) for the exact scope and remaining source-boundary obligation.
 
 [`HandlerInterference`](CSP/HandlerInterference.agda) carries resource, prepared-handle and
 published-chain evidence across parent map publication/counter reads and all
@@ -883,7 +897,7 @@ reject reused child IDs, result overwrites and retries after a writer fault.
 This proves preservation of existing evidence, not coherent creation or progress.
 The matched installation/publication source contract is the next obligation.
 
-[Handle-origin contract](HandlerOrigin.md) maps the pinned handler's shared mux,
+[Handle-origin contract](docs/handlers/HandlerOrigin.md) maps the pinned handler's shared mux,
 application and agreed-options values to matched installation/publication inputs.
 `HandlerOrigin` certifies the exact installed bundle and flow and retains them
 across arbitrary dispatcher traces. A negative CSP witness installs unidirectional
@@ -891,7 +905,7 @@ flow but publishes duplex: attachment and reference coherence still succeed, whi
 the matching origin certificate is impossible. This is an open-boundary mismatch,
 not a source bug or a Haskell refinement theorem.
 
-[Executable origin monitor](OriginMonitor.md) checks one selected worker/handle pair around
+[Executable origin monitor](docs/handlers/OriginMonitor.md) checks one selected worker/handle pair around
 the unchanged dispatcher. It accepts the good establishment trace and rejects
 key, flow, handle and ordering mismatches. Accepted allocation derives an origin
 certificate given resource evidence, and every finite monitored CSP trace projects
@@ -904,12 +918,12 @@ retains the actual endpoint of every finite raw execution. A forged published
 phase before allocation is proved unreachable; source identity attribution and
 multi-worker coverage remain separate obligations.
 
-[Explicit allocation attribution](AttributedOrigin.md) adds a visible worker tag,
+[Explicit allocation attribution](docs/handlers/AttributedOrigin.md) adds a visible worker tag,
 rejects raw allocation bypasses, and projects accepted traces into the existing
 single-target monitor. The reachable invariant is preserved; the dynamic
 registry below extends this boundary to multiple invocations.
 
-[Dynamic invocation registry](OriginRegistry.md) registers fresh worker/handle pairs
+[Dynamic invocation registry](docs/handlers/OriginRegistry.md) registers fresh worker/handle pairs
 at allocation and checks every registered invocation. Accepted traces erase to
 the open machine; per-allocation resource evidence establishes the all-entry
 invariant. The two-worker fixture publishes in reverse order and rejects handle
@@ -969,7 +983,7 @@ registered-consumer trace, including actual startup-event consumption and CM
 promotion. Its attachment certificate survives; `Negative/RegistryProducer`
 checks notification order and the final registration/handler distinction.
 
-[Outbound CM and OG](Outbound.md) adds the shared `OutboundMachine` and
+[Outbound CM and OG](docs/lifecycle/Outbound.md) adds the shared `OutboundMachine` and
 `Subsystem` dispatchers, their productive CSP renderings and trace inversion,
 and a 146-action ordinary-peer establishment/activation/demotion/release witness.
 The fixed-known-peer profile includes failure, timeout, monitoring and completion
@@ -996,7 +1010,7 @@ owner, mux, direction, protocol number and generation. The theorem derives
 representation validity from initialization. Clean/error/restart acceptance and
 an unbacked-reference control pass in the existing ServerPeers acceptance file.
 This does not establish live ownership, physical completion or Async availability.
-See [Supervision increment 33](Supervision.md#thirty-third-increment-initialized-call-thread-capture-soundness)
+See [Supervision increment 33](docs/lifecycle/Supervision.md#thirty-third-increment-initialized-call-thread-capture-soundness)
 for validation and scope.
 
 `Properties.ServerPeersResults.Frontend.initialized-agreement` additionally backs
@@ -1005,7 +1019,7 @@ whose captured result and generation identity match the call. The generic proof
 and consolidated clean/error/restart acceptance pass; controls reject missing
 physical backing and a mismatched result. This does not infer body return,
 publication or Async availability/outcome. See
-[Supervision increment 34](Supervision.md#thirty-fourth-increment-initialized-local-result-agreement)
+[Supervision increment 34](docs/lifecycle/Supervision.md#thirty-fourth-increment-initialized-local-result-agreement)
 for theorem scope, proof-layer performance repairs and validation.
 
 `Properties.ServerPeersResults.Observations` extends this agreement to the PSA
@@ -1016,7 +1030,7 @@ retired actions carry their exact published constant instead. Original run
 membership survives protocol sorting and first/all/temperature selection.
 Physical provenance for initialized cached constants is supplied by the cache
 invariant below. See
-[Supervision increment 35](Supervision.md#thirty-fifth-increment-psa-observation-provenance)
+[Supervision increment 35](docs/lifecycle/Supervision.md#thirty-fifth-increment-psa-observation-provenance)
 for theorem scope and validation status.
 
 `Properties.ServerPeersCache.Frontend.initialized-cache` backs every stored
@@ -1027,7 +1041,7 @@ of the reader certificates when the peer is the actual before-state peer.
 Restart retains historical witnesses rather than identifying a constant with the
 latest call. Initialization derives the invariant without a cache-coherence or
 supply premise. All acceptance stays in `Negative/ServerPeers.agda`. See
-[Supervision increment 36](Supervision.md#thirty-sixth-increment-initialized-peer-cache-provenance)
+[Supervision increment 36](docs/lifecycle/Supervision.md#thirty-sixth-increment-initialized-peer-cache-provenance)
 for the theorem scope and validation evidence.
 
 `initialized-physical-poll`, `initialized-physical-job-wait` and
@@ -1036,7 +1050,7 @@ actual reader gates and attach physical evidence to every observed result.
 Local values carry historical captures; Shutdown carries the selected running
 action, empty cell and actual non-ready mux status. Polls that do not select a
 result make no synthetic completion claim. See
-[Supervision increment 37](Supervision.md#thirty-seventh-increment-physical-certificates-for-initialized-result-reads)
+[Supervision increment 37](docs/lifecycle/Supervision.md#thirty-seventh-increment-physical-certificates-for-initialized-result-reads)
 for the scope, acceptance controls and validation evidence.
 
 `Properties.ServerPeersContinuations` adds initialized read-to-continuation
@@ -1045,7 +1059,7 @@ clean certified observations and retain their historical physical captures and e
 updates. Failed reads enter the captured failed/demotion continuation while
 retaining physical state and pools. Inherited paths retain their real guarded
 lower transition; clean observations alone are not a success or progress theorem.
-See [Supervision increment 38](Supervision.md#thirty-eighth-increment-read-to-continuation-safety)
+See [Supervision increment 38](docs/lifecycle/Supervision.md#thirty-eighth-increment-read-to-continuation-safety)
 for scope and validation.
 
 The same continuation layer now derives the exact governor body-return update
@@ -1054,14 +1068,14 @@ Publication leaves the handle pending deregistration; Async availability remains
 a later event. Certified monitor waits preserve physical monitor state, and
 physical monitor return has its own `normalFinishing` boundary. Initialized
 checks and premature-completion controls remain in ServerPeers.agda. See
-[Supervision increment 39](Supervision.md#thirty-ninth-increment-continuation-return-and-completion-publication).
+[Supervision increment 39](docs/lifecycle/Supervision.md#thirty-ninth-increment-continuation-return-and-completion-publication).
 
 Governor continuation certificates now also expose actual FIFO completion
 selection, branch priority, monotone-time application and both assertion
 outcomes. Application retains public state until its separate loop publication.
 Timer cancellation and pool/monitor bookkeeping remain explicit. The initialized
 path and conditional guard controls stay in ServerPeers.agda. See
-[Supervision increment 40](Supervision.md#fortieth-increment-governor-completion-selection-and-application).
+[Supervision increment 40](docs/lifecycle/Supervision.md#fortieth-increment-governor-completion-selection-and-application).
 
 `Properties.ServerPeersCompletions` derives initialized provenance for pending
 and consumed governor completions, including an actual historical publication
@@ -1069,7 +1083,7 @@ and earlier modeled body return with exact job identity/work/outcome agreement.
 The historical handle remains backed after consumption and later updates. A
 readable queue with erased pool history is proved unreachable from initialization.
 Acceptance remains in ServerPeers.agda. See
-[Supervision increment 41](Supervision.md#forty-first-increment-initialized-completion-provenance)
+[Supervision increment 41](docs/lifecycle/Supervision.md#forty-first-increment-initialized-completion-provenance)
 for proof scope, validation and the separate source-queue/body-ledger boundary.
 
 `Properties.ServerPeersDeactivation` connects each initialized successfully
@@ -1080,7 +1094,7 @@ current peer status and protocol/Async completion are separate. Actual frontend
 selectors derive the frame invariant without extra coherence or supply premises.
 The initialized Warm-entry race and forged-control rejection stay in
 ServerPeers.agda. See
-[Supervision increment 42](Supervision.md#forty-second-increment-initialized-deactivation-success-origins)
+[Supervision increment 42](docs/lifecycle/Supervision.md#forty-second-increment-initialized-deactivation-success-origins)
 for theorem scope and validation status.
 
 `Properties.ServerPeersClose` derives initialized close-job stage histories and
@@ -1089,7 +1103,7 @@ retains its route: Cold/Cooling entry, operation timeout, or certified clean
 all-bundle results followed by CM release request and result collection.
 Publication and physical/Async completion remain separate. The initialized
 acceptance cases stay in ServerPeers.agda. See
-[Supervision increment 43](Supervision.md#forty-third-increment-initialized-close-and-release-success-histories)
+[Supervision increment 43](docs/lifecycle/Supervision.md#forty-third-increment-initialized-close-and-release-success-histories)
 for scope and current validation status.
 
 `Properties.ServerPeersMonitorReturns` records the actual physical monitor exit
@@ -1099,24 +1113,24 @@ removal and Async publication have their own enabled events and primitive pool
 certificates; later execution retains the history. This is event-occurrence
 provenance, not inversion of arbitrary terminal handle lookups or a guarantee
 of eventual shutdown. Acceptance is consolidated in ServerPeers.agda. See
-[Supervision increment 44](Supervision.md#forty-fourth-increment-initialized-physical-monitor-exit-histories)
+[Supervision increment 44](docs/lifecycle/Supervision.md#forty-fourth-increment-initialized-physical-monitor-exit-histories)
 for the exact statements and validation status.
 
-The [current supervision findings](Supervision.md#current-composed-lifecycle-certificates)
+The [current supervision findings](docs/lifecycle/Supervision.md#current-composed-lifecycle-certificates)
 consolidate increments 45–52, committed in `6878713`: initialized monitor
 exit/removal/publication histories, ordered joins and snapshots, callback/CM
 entry, and physical handler-result waits through the selected race suffixes.
-See that topic's [open questions](Supervision.md#open-questions-and-reconciled-status)
+See that topic's [open questions](docs/lifecycle/Supervision.md#open-questions-and-reconciled-status)
 for the limits on handler provenance, admission quiescence and whole-system
 shutdown; its dated increment sections retain the detailed acceptance evidence.
 
 ChainSync/BlockFetch, TxSubmission2/KeepAlive, LeiosNotify/LeiosFetch and shared
 registry/peer-resource lifecycle boundaries are reviewed in
-[ProtocolContracts](ProtocolContracts.md), with three captured-invocation kernels
+[ProtocolContracts](docs/source/ProtocolContracts.md), with three captured-invocation kernels
 and conditional physical mux-job adapters. [ConfiguredProtocols](ConfiguredProtocols.agda)
 couples these batches to the [full initialized outbound witness](Negative/FullConfiguredWitness.agda);
 [ConfiguredResponders](ConfiguredResponders.agda) couples server contracts to the
 [full initialized inbound witness](Negative/InboundConfiguredWitness.agda) and
 [OwnedCallers certificate](Negative/InboundConfiguredCallers.agda). Increment 96 closes
-the selected-profile instantiation items in the [gate audit](GateAudit.md), using
+the selected-profile instantiation items in the [gate audit](docs/source/GateAudit.md), using
 source-120 runs and a checked abstraction for all finite reached seed histories.

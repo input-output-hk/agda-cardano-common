@@ -1,18 +1,24 @@
 {-# OPTIONS --guardedness #-}
 
--- Actual eligible set/quota at this reached full-profile selection boundary.
+-- Eligible set, quota and clearing deadline in the source-configured run.
 module ConnectionManagement.Negative.SourceSelectionActivate where
 open import ConnectionManagement.Negative.FullConfiguredProfile
+open import ConnectionManagement.Negative.FullConfiguredContractProfile using (module B)
 import ConnectionManagement.Negative.FullConfiguredPromote as Prefix
+import ConnectionManagement.Negative.FullConfiguredHot as Hot
 import ConnectionManagement.Rules.OutboundGovernor as G
 import ConnectionManagement.Subsystem as Sub
+import ConnectionManagement.SourceInputs.Policy as Policy
 import ConnectionManagement.SourceInputs.Ranking as Rank
+import ConnectionManagement.SourceInputs.SourcePolicyOutbound6 as SourceHot
 import ConnectionManagement.Scenarios.Admission as A
+open import Data.Maybe using (map)
 open import Data.Product using (_×_; _,_)
 open import Relation.Binary.PropositionalEquality using (cong)
-open import ConnectionManagement.Negative.FullConfiguredContractProfile using (module B)
+
+-- The activation boundary uses the same source policy as the full outbound run.
 current : Sub.Configuration
-current = PS.machine (K.peers (V.base (B.runtime Prefix.s14)))
+current = PS.machine (K.peers (V.base (Policy.runtime (B.runtime Prefix.s14))))
 selectionInputs : List PeerAddr × ℕ
 selectionInputs = G.eligible (Sub.now current) G.activate (Sub.privateState current) ,
   G.quota G.activate (Sub.privateState current)
@@ -30,21 +36,22 @@ decision-independent : ∀ less →
 decision-independent less = cong (λ ps → G.choose (Sub.now current) ps (Sub.privateState current))
   (ranking-independent less)
 
--- The reached successful activation reads the initializer's policy delay.
--- Policies.hs:171 supplies 120; Subsystem.initial currently supplies 60.
-open import ConnectionManagement.Store using (lookup)
-open import Data.Maybe using (map)
-open import Relation.Binary.PropositionalEquality using (_≢_)
-model-delay : Sub.clearFailDelay current ≡ 60
-model-delay = refl
-completion : G.Completion
-completion = G.completion (G.job G.activate (remote A.key₀) (just (ident 0))) G.succeeded 0
-deadline : ℕ → Maybe (Maybe ℕ)
-deadline delay = map G.clearFailuresAt (lookup (remote A.key₀)
-  (G.knownPeers (G.complete 5 delay 0 completion (Sub.privateState current))))
-model-deadline : deadline (Sub.clearFailDelay current) ≡ just (just 60)
-model-deadline = refl
-source-deadline : deadline 120 ≡ just (just 120)
-source-deadline = refl
-deadlines-differ : deadline (Sub.clearFailDelay current) ≢ deadline 120
-deadlines-differ ()
+-- The selected activation uses the pinned failure-clearing delay.
+source-delay : Sub.clearFailDelay current ≡ 120
+source-delay = refl
+
+-- Check the actual configured dispatcher's successful completion edge.
+source-completion-step :
+  B.step Hot.a12 (SourceHot.configure Hot.s11) ≡ just (SourceHot.configure Hot.s12)
+source-completion-step = refl
+
+-- Observe the stored deadline after completion at time 3.
+activated : Sub.Configuration
+activated = PS.machine (K.peers (V.base (B.runtime (SourceHot.configure Hot.s12))))
+
+completion-time : Sub.now activated ≡ 3
+completion-time = refl
+
+source-stored-deadline : map G.clearFailuresAt
+  (lookup (remote A.key₀) (G.knownPeers (Sub.privateState activated))) ≡ just (just 123)
+source-stored-deadline = refl
