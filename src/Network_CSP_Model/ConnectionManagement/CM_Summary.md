@@ -5,11 +5,11 @@
 - The project models the connection manager (CM), inbound governor (IG), outbound governor (OG), Server admission, and selected handler, mux and protocol lifecycles. It separates logical connection state from physical thread completion.
 - Source mapping, model proofs, initialized examples, bounded exploration and Haskell replays provide complementary evidence. G0–G5 are met at their declared scopes; there is no full model-to-Haskell refinement theorem or universal progress result.
 - Positive results cover primitive contracts, configured inbound/outbound lifecycles, concurrent incarnations, map ownership/uniqueness, handler-reference validity, and conditional shutdown certificates for collected handlers and owned callers.
-- The supervised Agda model has reachable deadlocks before completion in both initiator-only and responder mode. Hiding Cold monitor polls also permits livelock. [Deadlock and livelock results](#deadlock-and-livelock-in-the-supervised-model).
+- The pinned Haskell handshake timed out as configured. The supervised Agda model has two pre-completion deadlock witnesses and a hidden Cold poll loop. The main-based fork now repairs the failed-fork ordering behind one of those witnesses. [Timeout, deadlock, and livelock](#5-timeout-deadlock-and-livelock).
 - Three older CM findings—retained reservations, incomplete over-limit release, and unpublished handshake results—were re-tested at [IntersectMBO/ouroboros-network](https://github.com/IntersectMBO/ouroboros-network) [`2f1c154f248659b89523d5679ca532f442e7ed2a`](https://github.com/IntersectMBO/ouroboros-network/tree/2f1c154f248659b89523d5679ca532f442e7ed2a). The older IG overlap wedge remains evidence at [`4b3ab7664f609a1aee0f0c24dcfcfd0ab899fc42`](https://github.com/IntersectMBO/ouroboros-network/tree/4b3ab7664f609a1aee0f0c24dcfcfd0ab899fc42), without re-testing at the current pin.
 - A self-purged handler can outlive CM shutdown. A direct-CM replay observes the pending result after return, and a pristine full-Server control observes that shutdown did not wait. The combined late Server-worker/include race remains unconfirmed. The foreign-caller trace exposed a model ownership artefact.
 - Recommend Server-owned admission workers joined without cancellation, plus a historical CM handler registry swept at shutdown, with CM callers confined to their owning scopes.
-- A small production prototype supports conditional quiescence. Publication failure, blocked cleanup and notification backpressure still prevent progress in explicit tests; resolve these before treating it as a generally terminating fix.
+- The 16 November prototype supports conditional quiescence. Later fork changes recover from handler exit without publication and drain the notification queue after IG exit. Shutdown still depends on handler cleanup and callbacks finishing. [Shutdown design and prototype](#6-shutdown-design-recommendation-and-prototype).
 
 ## 2. What the model is
 
@@ -44,7 +44,7 @@ The [configured bundle][bundle] contains hot ChainSync, BlockFetch, TxSubmission
 | G4: semantic bridge | Full raw supervised machine/process correspondence, including refusals of disabled actions. |
 | G5: exploration/replay | Declared finite enumeration, checked exports/shrinking, and classified source-operation tests. |
 
-The model is untimed: expiration inputs establish no deadline. Finite examples and searches establish neither fairness nor universal progress, delivery or deadlock freedom. G4 connects two representations of the model, not the model to Haskell. Selected one-listener scopes, initialization and callback contracts remain material limits. Full application behavior and arbitrary scheduling remain outside acceptance.
+The model takes timeout expirations as inputs. Policy fixtures can check stored deadlines against supplied clock samples. Wall-clock timing is established only for the measured implementation runs. Finite examples and searches establish neither fairness nor universal progress, delivery or deadlock freedom. G4 connects two representations of the model, not the model to Haskell. Selected one-listener scopes, initialization and callback contracts remain material limits. Full application behavior and arbitrary scheduling remain outside acceptance.
 
 ## 3. What it establishes
 
@@ -73,19 +73,7 @@ The [exploration record](Exploration/README.md) distinguishes exact enabled-edge
 | Quiet IG and caller residue | Under the finished-outer-run premises, IG is exited/inactive with no pending inbound-release or remote CM call. With `O.initial`, any remaining acquire/release frame is foreign to peer jobs and monitors and has no result. This explains residue rather than certifying arbitrary external callers. |
 | Process semantics | Model correspondence relates dispatcher executions to raw process traces and equates stable refusal with disabled actions at every state, without initialization or finite-alphabet premises. It is not source refinement. |
 
-The shutdown results are conditional on reaching their endpoints. They neither claim that every handler appears in the live map nor prove eventual return. The design variants in section 5 deliberately strengthen ownership and historical coverage beyond this source-derived snapshot certificate.
-
-### Deadlock and livelock in the supervised model
-
-The local CM shutdown coordinator has a well-founded step relation. After snapshot capture, at most `3n + 2` coordinator steps remain for `n` captured entries. Under the ready-input contract, every maximal coordinator run reaches closure. [Coordinator proof](Properties/CMShutdownProgress.agda).
-
-The raw supervised renderer is divergence-free and renders the finished shutdown state as stuck. The full supervised behavioral view offers a completion tick after the outer relays scope finishes, including under behavioral hiding. The initialized successful shutdown control checks that tick. [Raw progress proof](CSP/SupervisedProgress.agda), [behavioral view](CSP/README.md#full-supervised-behavior), [completion control](Negative/ServerShutdownComplete.agda).
-
-- **Responder-mode deadlock.** A checked 78-step run starts from empty initialization with zero peer targets and no relays thread. A second inbound call overwrites the first call's connection entry and then fails to fork. Restoring the saved map leaves that overwrite visible. The CM coordinator reads the entry during shutdown and waits to deliver cancellation to a handler that was never created. The original handler publishes its result independently. Agda proves that every outer action is disabled before completion, under every hiding policy. [Initialized execution](Negative/SupervisedFailedForkWait.agda), [deadlock proof](Negative/SupervisedFailedForkDeadlock.agda).
-- **Initiator-only deadlock.** The unrestricted initializer accepts `noResponderMode` with a live Server IG scope. A checked 39-step run reaches `igCancelRequested` after cancellation receipt. The CM mode refuses deactivation, and every outer action is disabled under every hiding policy. The same schedule in `responderMode` enables deactivation. [Counterexample and responder control](Negative/SupervisedInitiatorOnlyDeadlock.agda).
-- **Livelock under behavioral hiding.** A checked 112-step run reaches Cold while the monitor's close follow-up is waiting at `awaitCold`. Repeating `pollResults` leaves the entire state unchanged even though `observeCold` is enabled. Any policy that hides this poll admits an infinite silent run. [Poll-loop proof](Negative/SupervisedPollLoop.agda).
-
-For the pinned Haskell responder path, the source audit leaves open whether accepted sockets can reach the same full-key branch and how `mfix` supplies `connThread` after the failed fork. [Pinned-source audit](../review/connection-management-increment58-coverage-2026-11-05.md#source-fidelity-and-profile-limits).
+The shutdown results are conditional on reaching their endpoints. They neither claim that every handler appears in the live map nor prove eventual return. The design variants in [section 6](#6-shutdown-design-recommendation-and-prototype) deliberately strengthen ownership and historical coverage beyond this source-derived snapshot certificate.
 
 ## 4. What it found
 
@@ -129,7 +117,43 @@ The unrestricted model lets an external worker retain a CM handle, begin an outb
 
 Fidelity work corrected primitive restoration/cancellation, timeout continuations, source policy inputs and protocol start modes. Inbound release originally lacked physical cancellation receipt: the corrected model separates send, target receipt, release return, protected cleanup and result publication. The [source inbound-release path][release-in] masks the sender, captures the handler and sends cancellation; the target can receive it during the [explicitly unmasked TIME_WAIT delay][timewait]. Receipt is not completion. Increment 82 supplies the initialized clean lifecycle. The issues summary also tracks earlier A1–A9 and SI4-F1 mapping limitations; extending these model rules is not a Haskell bug fix.
 
-## 5. Shutdown design recommendation and prototype
+<a id="deadlock-and-livelock-in-the-supervised-model"></a>
+
+## 5. Timeout, deadlock, and livelock
+
+The implementation comparisons refer to the Leios pin `2f1c154f`, the four-fix Leios fork `5d6444bfc`, and the main-based fork at `fdf855cd5`. The later inbound fork-ordering fix is local to the main-based fork at `4d4f32372`. The baseline Agda witnesses retain their original model and initializer.
+
+### 1. Handshake receive timeout
+
+The deadline behaved as configured in all three Haskell replays. In IOSim a responder starting at 9 seconds negotiated successfully, and one starting at 11 seconds caused `ExceededTimeLimit SingConfirm` at 10 seconds. Over loopback TCP a silent peer led to `Disconnected` with the same typed timeout after about 10.01 seconds on each revision. The caller observed an empty connection map in each run. No timer change is indicated. The 40-step Agda witness starts its failure suffix with a supplied expiry and follows it through promise publication, caller return, socket cleanup and physical handler result. [Haskell replay and fork comparison](SourceReplay/README.md#handshake-receive-deadline) · [Agda witness](Negative/SupervisedHandshakeFailure.agda).
+
+The governor demotion witness follows a separate timeout through mux shutdown, handler cleanup and Cold. The source-configured activation fixture uses a 120-second failure-clearing delay and stores deadline 123 at time 3. The model checks these observations and state updates along the named executions. [Demotion timeout witness](Negative/TimeoutCoolingOwned.agda) · [Activation deadline fixture](Negative/SourceSelectionActivate.agda).
+
+### 2. Handler exits before publishing a handshake result
+
+On the Leios pin, injected failures between negotiation and publication can leave a caller waiting on the promise after the handler has exited. Both four-fix forks let the caller observe the handler's exit and return `Disconnected`. A published result retains priority when both observations are ready. [Pinned caller replay](SourceReplay/README.md#actual-cm-caller-and-cleanup-replay-for-cm-pub1) · [Fork's result wait][fork-promise-wait].
+
+### 3. Responder shutdown after a failed replacement fork
+
+The 78-step Agda witness starts from empty initialization with zero peer targets and no relays thread. The second inbound admission overwrites the first call's entry, then fails to fork. Restoring the map binding leaves the overwrite visible. Shutdown reads the unborn handler reference and waits for cancellation delivery. The original handler publishes its result independently, and Agda proves that all outer actions are disabled before completion under every behavioral hiding policy. [Initialized execution](Negative/SupervisedFailedForkWait.agda) · [Deadlock proof](Negative/SupervisedFailedForkDeadlock.agda).
+
+The pin and the earlier forks update the reused entry before the replacement fork succeeds. Separate controls observed successive TCP accepts with the same full key and `FixIOException` when GHC forced an abandoned recursive `Async`. Neither control exercised a natural fork failure in the full Server. On the earlier forks the registry sweep runs if an exception unwinds the preceding map traversal. A permanent Haskell Server deadlock remains unconfirmed. [Pinned admission path][inbound] · [Source and control evidence](MainPropertiesPlan.md#stage-1b-result) · [Registry sweep](MainPropertiesPlan.md#stage-2-result).
+
+Local main-based fork commit `4d4f32372` repairs the ordering. It forks and registers the handler first, then updates the entry and releases the waiting child in one STM transaction. A failed fork leaves the original handler reference intact. The framework simulations and the separate inbound-governor race check passed. The test coverage includes admission, rollback and shutdown, and excludes actual thread-creation failure. The 78-step certificate still describes the baseline model.
+
+### 4. Initiator-only shutdown deadlock
+
+The unrestricted Agda initializer accepts `noResponderMode` with a live Server inbound governor. In the 39-step witness, cancellation is received but the mode guard refuses deactivation. Every outer action is disabled under every behavioral hiding policy. The same schedule in responder mode permits deactivation. On the pin and both forks, initiator-only node-to-node startup runs peer selection without a Server or inbound governor. The standard Haskell Server and inbound governor APIs require a responder-capable mux mode. The witness therefore identifies a model-initializer configuration gap. [Agda counterexample and responder control](Negative/SupervisedInitiatorOnlyDeadlock.agda) · [Pinned mode dispatch][pinned-n2n-mode] · [Pinned Server type][pinned-server-mode].
+
+### 5. Cold monitor livelock under behavioral hiding
+
+The baseline model's 112-step run reaches Cold while a close follow-up is waiting at `awaitCold`. Repeating `pollResults` leaves the entire state unchanged even though `observeCold` is enabled. Hiding the repeat permits an infinite silent run. The revised dispatcher requires each hidden poll to discharge an outstanding observation. It refuses the repeated Cold poll, retains the enabled follow-up, and is divergence-free from any outer state under the `monitorPolls` policy. The revised wait follows the Haskell STM wait and loop exit. Its formal result concerns the revised Agda process. [Baseline poll-loop proof](Negative/SupervisedPollLoop.agda) · [Revised proof and source mapping](MainPropertiesPlan.md#stage-4-result).
+
+### Shutdown completion controls
+
+After capturing `n` entries, the local CM coordinator has at most `3n + 2` steps remaining. Every maximal coordinator run closes under the ready-input contract. The raw renderer has no silent divergence and represents completed shutdown as a stuck state. The behavioral view offers a completion tick after the outer relays finish, including under behavioral hiding. The initialized successful shutdown control checks that tick. [Coordinator proof](Properties/CMShutdownProgress.agda) · [Raw progress proof](CSP/SupervisedProgress.agda) · [Behavioral view](CSP/README.md#full-supervised-behavior) · [Completion control](Negative/ServerShutdownComplete.agda).
+
+## 6. Shutdown design recommendation and prototype
 
 Adopt the ownership/registry design in [DesignContract](DesignContract.md):
 
@@ -159,15 +183,15 @@ prototype. [Model and prototype ordering](DesignContract.md#model-and-prototype-
 
 All eleven original defect/control properties reproduce on pristine production code; four positive quiescence assertions fail there. The prototype passes eighteen IOSim checks, including full Server self-purge, rollback, five teardown routes, and POR at 20,000/20 bounds with 597 schedules per property. Four checks deliberately confirm failed progress. Existing coverage passes 37 properties at 100 cases and IG-race at 10; IG-race at 100 hits the same 60-second limit on baseline and prototype. These are recorded results, not checks rerun for this documentation update. [DesignContract](DesignContract.md#prototype-result) and the [prototype replay record](SourceReplay/README.md#quiescent-shutdown-prototype-increment-100) give the exact scope.
 
-Progress still requires terminal handshake publication or recovery, terminating notification after IG exit, scheduled workers, released map leases, and terminating callbacks/handler cleanup. The prototype deadlocks with permanently blocked cleanup, an unpublished promise, or 101 late producers filling IG's [capacity-100 queue][queue] after its exit. Normal placement lets IG consume during joins; it does not solve IG-first teardown. A watchdog must report failure, not bypass waits and declare quiescence. Publication and notification progress obligations therefore remain unsatisfied.
+The 16 November prototype deadlocks in replay with permanently blocked cleanup, an unpublished promise, or 101 late producers filling IG's [capacity-100 queue][queue] after it exits. The later forks add handler-exit recovery and drain the queue as they join admissions after IG exit. Shutdown still depends on scheduled workers, released map leases, and terminating callbacks and handler cleanup. [Prototype progress controls](SourceReplay/README.md#progress-findings-and-limits) · [Later shutdown join and drain evidence](MainPropertiesPlan.md#stage-2-result).
 
-## 6. Next steps
+## 7. Next steps
 
-Discuss the prototype upstream as a concrete ownership fix with conditional progress. Decide terminal-promise recovery and IG notification/drain policy first, then add positive progress controls and check shutdown ordering against the model. Agree callback termination contracts and historical-handle reclamation requirements.
+Review the fork's handler-exit recovery, post-IG admission drain and inbound fork ordering alongside the prototype. Add positive progress controls and check the resulting shutdown ordering against the model. Agree callback termination contracts and historical-handle reclamation requirements.
 
 Complete dedicated physical-result tests for remaining detachments: outbound failure/query/alias paths, pruning/replacement, TIME_WAIT tails, fork failures and multiple listeners. Preserve unpatched controls and the unconfirmed classification of the combined late-admission race. Revalidate the historical IG wedge separately before extending its source-version claim. Broader application coverage, full source refinement and universal progress remain distinct obligations beyond the accepted finite gates.
 
-## 7. Pointers
+## 8. Pointers
 
 - [Verified properties summary](../review/connection-management-verified-properties-summary.md): positive results, exact evidence kinds and premises.
 - [Identified issues summary](../review/connection-management-identified-issues-summary.md): every finding, revision and classification.
@@ -188,6 +212,9 @@ Complete dedicated physical-result tests for remaining detachments: outbound fai
 [publication-old]: https://github.com/IntersectMBO/ouroboros-network/blob/96ee6e0e689770b5a3d664c59f2d13b05c5d9c4d/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionHandler.hs#L324-L455
 [publication-current]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionHandler.hs#L379-L518
 [promise-read]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionManager/Core.hs#L895-L897
+[fork-promise-wait]: https://github.com/RandallYe/ouroboros-network/blob/fdf855cd50807bde9dd3cfcfb70f2445be6476ce/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionManager/Core.hs#L577-L591
+[pinned-n2n-mode]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/lib/Ouroboros/Network/Diffusion.hs#L889-L927
+[pinned-server-mode]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/Server.hs#L101-L128
 [wedge-callback]: https://github.com/IntersectMBO/ouroboros-network/blob/4b3ab7664f609a1aee0f0c24dcfcfd0ab899fc42/ouroboros-network/framework/lib/Ouroboros/Network/InboundGovernor.hs#L692-L699
 [wedge-wait]: https://github.com/IntersectMBO/ouroboros-network/blob/4b3ab7664f609a1aee0f0c24dcfcfd0ab899fc42/ouroboros-network/framework/lib/Ouroboros/Network/InboundGovernor.hs#L397-L397
 [owned-calls]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/lib/Ouroboros/Network/PeerSelection/PeerStateActions.hs#L777-L1107
