@@ -56,9 +56,9 @@ root in Ubuntu/WSL Bash:
 
 ```sh
 /tmp/categorical-replay-build/CategoricalReplay --txsubmission2 \
-  src/CategoricalReplay/examples/txsubmission2-server.txt
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/txsubmission2-server.txt
 
-python3 -I -B src/CategoricalReplay/tools/check_log.py test.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
   --protocol txsubmission2 --binary /tmp/categorical-replay-build/CategoricalReplay
 ```
 
@@ -123,7 +123,7 @@ validation.
 
 ## Validation
 
-From `src/CategoricalReplay`:
+From `src/Network_CSP_Model/Cardano_network/CategoricalReplay`:
 
 ```sh
 agda CategoricalReplay/TxSubmission2/Tests.agda +RTS -M2G -RTS
@@ -137,7 +137,7 @@ The endpoint imports earlier BlockFetch, ChainSync and Fetch proof tests.
 From the repository root:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/test_txsubmission2_cli.py \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_txsubmission2_cli.py \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
   --reference /path/to/original/Main
 ```

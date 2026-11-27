@@ -10,15 +10,15 @@ Notify here means the bounded prototype; implementation-lookahead and silenced
 observations are not selected by --notify.
 
 Run the examples below in Ubuntu/WSL Bash. Repository-root commands use
-`src/CategoricalReplay` as the project directory.
+`src/Network_CSP_Model/Cardano_network/CategoricalReplay` as the project directory.
 
 For all-protocol checks with retained inputs, checker identities and structured
 reports, use the batch workflow in [BATCH_USAGE.md](BATCH_USAGE.md):
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/check_capture.py capture.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py capture.log \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --out src/CategoricalReplay/reports/run-001
+  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/run-001
 ```
 
 Each batch needs a fresh output directory. Missing protocols/evidence are
@@ -30,7 +30,7 @@ Notify remains the bounded prototype with default depth 1.
 
 Register the dependencies listed in [README.md](README.md), including the local
 categorical-crypto checkout with `CategoricalCrypto/Machine/Trace.agda`. From
-`src/CategoricalReplay`:
+`src/Network_CSP_Model/Cardano_network/CategoricalReplay`:
 
 ```sh
 REPLAY_BUILD=/tmp/categorical-replay-build
@@ -43,6 +43,13 @@ ghc --make -O -threaded -rtsopts -i"$REPLAY_BUILD" \
   -o "$REPLAY_BUILD/CategoricalReplay" +RTS -M2G -RTS
 ```
 
+Register the relocated standalone library at
+`src/Network_CSP_Model/Cardano_network/CategoricalReplay/cardano-categorical-replay.agda-lib`,
+alongside `src/Network_CSP_Model/cardano-network-csp.agda-lib` and its other
+dependencies. The `.agda-lib` dependency names and `include: .` are unchanged;
+`CategoricalReplay.*` imports resolve from this standalone root.
+Update any existing library-registry entry that still names the former location.
+
 Use `--library-file=/path/to/libraries` on Agda when using an isolated registry.
 Generation and linking are separate to bound peak memory. `-rtsopts` is needed
 for the raw-log wrapper's runtime heap cap. Build output belongs outside the
@@ -53,7 +60,7 @@ repository; run one Agda process at a time.
 From the repository root:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/check_log.py test.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
   --binary /tmp/categorical-replay-build/CategoricalReplay
 ```
 
@@ -86,8 +93,8 @@ the next workflow to retain them.
 A synthetic raw capture is provided for a quick smoke check:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/check_log.py \
-  src/CategoricalReplay/examples/fetch.jsonl \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py \
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/fetch.jsonl \
   --binary /tmp/categorical-replay-build/CategoricalReplay
 ```
 
@@ -124,7 +131,7 @@ CategoricalReplay --help
 A small normalized input is also included:
 
 ```sh
-/tmp/categorical-replay-build/CategoricalReplay src/CategoricalReplay/examples/client.txt
+/tmp/categorical-replay-build/CategoricalReplay src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/client.txt
 ```
 
 Protocol flags precede the filename. The existing parsers are reused without
@@ -181,7 +188,7 @@ library's IO/environment/exit bindings. All earlier proof-test modules remain
 With a compiled original `Cardano_network.Replay.Main` for comparison:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/test_cli.py \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_cli.py \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
   --reference /path/to/original/Main
 ```
@@ -205,7 +212,7 @@ but the wrapper and recommended build now use the unified executable.
 Unified argument/default regressions:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/test_unified_cli.py \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_unified_cli.py \
   --binary /tmp/categorical-replay-build/CategoricalReplay
 ```
 

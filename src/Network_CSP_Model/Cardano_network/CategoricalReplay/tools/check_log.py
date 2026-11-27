@@ -52,7 +52,7 @@ def main(argv=None):
     depth = args.depth if args.depth is not None else {"fetch": 150, "chainsync": 300, "blockfetch": 100, "txsubmission2": 4, "notify": 1}[args.protocol]
     label = {"fetch": "Fetch", "chainsync": "ChainSync", "blockfetch": "BlockFetch", "txsubmission2": "TxSubmission2", "notify": "Notify"}[args.protocol]
     normalizer = (Path(__file__).resolve().parents[2] /
-                  "Network_CSP_Model/Cardano_network/Replay/LogProcessing/normalize_logs.py")
+                  "Replay/LogProcessing/normalize_logs.py")
     if not binary.is_file():
         print("inconclusive: checker binary is missing: " + str(binary), file=sys.stderr)
         return 3

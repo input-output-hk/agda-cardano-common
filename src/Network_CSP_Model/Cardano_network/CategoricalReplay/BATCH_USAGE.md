@@ -14,10 +14,10 @@ documented in [USAGE.md](USAGE.md).
 From the repository root in Ubuntu/WSL Bash, after building the executable:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/check_capture.py \
-  src/CategoricalReplay/examples/niten-capture.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py \
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/niten-capture.log \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --out src/CategoricalReplay/reports/niten-run-001 \
+  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/niten-run-001 \
   --notify-depth 1000 --boundaries mux --copy-capture
 ```
 
@@ -30,9 +30,9 @@ By default all five protocols are selected. Restrict the batch by repeating
 `--protocol`:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/check_capture.py node.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py node.log \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
-  --out src/CategoricalReplay/reports/client-run-001 \
+  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/client-run-001 \
   --protocol chainsync --protocol blockfetch --boundaries lifecycle
 ```
 
@@ -153,7 +153,7 @@ To recheck one preserved normalized session, use the retained checker, bound and
 source map, for example:
 
 ```sh
-BUNDLE=src/CategoricalReplay/reports/niten-run-001
+BUNDLE=src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/niten-run-001
 "$BUNDLE/artifacts/checker" --chainsync \
   "$BUNDLE/protocols/chainsync/normalized/s0001-chainsync-client.txt" \
   300 --source-map \
@@ -233,10 +233,10 @@ Add `--reference /path/to/original/Main` to compare each normalized session
 against the legacy replay executable:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/check_capture.py capture.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py capture.log \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
   --reference /tmp/categorical-replay-reference-build/Main \
-  --out src/CategoricalReplay/reports/compared-run-001
+  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/compared-run-001
 ```
 
 This option expects original Replay/Main conventions: Fetch has no protocol
@@ -252,7 +252,7 @@ the original search is not required for categorical verification.
 
 ```sh
 python3 -I -B -W error::ResourceWarning \
-  src/CategoricalReplay/tools/test_capture_batch.py \
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_capture_batch.py \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
   --reference /tmp/categorical-replay-reference-build/Main
 ```

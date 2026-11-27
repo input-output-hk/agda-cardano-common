@@ -129,11 +129,11 @@ From the repository root:
 
 ```sh
 /tmp/categorical-replay-build/CategoricalReplay \
-  src/CategoricalReplay/examples/regressions/leiosfetch-empty-reply/client.txt \
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/regressions/leiosfetch-empty-reply/client.txt \
   150 --source-map \
-  src/CategoricalReplay/examples/regressions/leiosfetch-empty-reply/client.src
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/regressions/leiosfetch-empty-reply/client.src
 
-python3 -I -B src/CategoricalReplay/tools/test_cli.py \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_cli.py \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
   --reference /tmp/categorical-replay-reference-build/Main
 ```

@@ -62,7 +62,7 @@ a boundary immediately after an accepted draining prefix.
 From the repository root, with GNU time at `/usr/bin/time`:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/benchmark.py \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/benchmark.py \
   --binary /tmp/categorical-replay-build/FetchReplay \
   --cycles 100 500 1000 --repeat 3 > /tmp/fetch-profile.json
 ```

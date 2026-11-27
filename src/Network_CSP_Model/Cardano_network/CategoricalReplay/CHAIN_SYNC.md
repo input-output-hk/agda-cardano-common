@@ -35,14 +35,14 @@ in Ubuntu/WSL Bash:
 
 ```sh
 /tmp/categorical-replay-build/CategoricalReplay --chainsync \
-  src/CategoricalReplay/examples/chainsync-client.txt
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/chainsync-client.txt
 
-python3 -I -B src/CategoricalReplay/tools/check_log.py test.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
   --protocol chainsync --binary /tmp/categorical-replay-build/CategoricalReplay
 ```
 
 For the synthetic capture, replace `test.log` with
-`src/CategoricalReplay/examples/chainsync.jsonl`. It yields one accepted
+`src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/chainsync.jsonl`. It yields one accepted
 four-event session. Override the raw wrapper's depth with `--depth N`.
 
 The same executable checks Fetch by default or with `--fetch`:
@@ -100,11 +100,11 @@ The model adapters, proof tests, argument parser, file helpers and pure reports
 are `--safe`. IO entry points use stdlib IO and guardedness.
 
 ```sh
-# From src/CategoricalReplay:
+# From src/Network_CSP_Model/Cardano_network/CategoricalReplay:
 agda CategoricalReplay/ChainSync/Tests.agda +RTS -M2G -RTS
 
 # From the repository root:
-python3 -I -B src/CategoricalReplay/tools/test_chainsync_cli.py \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_chainsync_cli.py \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
   --reference /path/to/original/Main
 ```

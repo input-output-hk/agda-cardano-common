@@ -6,6 +6,12 @@ ChainSync, BlockFetch, TxSubmission2 and bounded LeiosNotify. All new source,
 tests and development notes live here. The existing CSP replay implementation,
 its CLI, and the neighboring categorical-crypto library are unchanged.
 
+The library lives under `Network_CSP_Model/Cardano_network/CategoricalReplay/`
+but remains independent: this directory is its Agda include root and
+`cardano-categorical-replay.agda-lib` keeps the `CategoricalReplay.*` namespace.
+It depends on `cardano-network-csp`; the parent library does not depend on it.
+Register both library files when checking the categorical modules.
+
 ## Current milestone
 
 The machine adapter, explicit-hint checker, witness reconstruction, and typed-log
@@ -189,7 +195,7 @@ These generated bundles are local artifacts, not tracked source.
 From the repository root, after building `CategoricalReplay`:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/check_log.py test.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
   --binary /tmp/categorical-replay-build/CategoricalReplay
 ```
 
@@ -217,7 +223,7 @@ Requires Agda 2.8.0 and these libraries registered in an Agda libraries file:
 - `standard-library` (validated with 2.3);
 - `standard-library-classes`, `standard-library-meta`, and `agda-categories`;
 - `csp-ptree`;
-- `cardano-network-csp` at `../Network_CSP_Model/cardano-network-csp.agda-lib`;
+- `cardano-network-csp` at `../../cardano-network-csp.agda-lib`;
 - the neighboring `categorical-crypto` checkout, including `Machine/Trace.agda`.
 
 From this directory:

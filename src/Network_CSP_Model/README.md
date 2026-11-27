@@ -28,6 +28,7 @@ library. It does not depend on `cardano-common`.
 | `Parametric/` | The topology-generic N-node layer: arbitrary topologies, announcement safety and block provenance, plus the Leios prototype (`Leios/`, with its own [README](Cardano_network/Parametric/Leios/README.md)). |
 | `Priority/` | BlockFetch (Praos) prioritised over LeiosFetch (Leios) at each link's send arbiter ([README](Cardano_network/Priority/README.md)). |
 | `Terminable/` | Experimental: a medium with graceful shutdown. |
+| `CategoricalReplay/` | Separate `cardano-categorical-replay` library for categorical mini-protocol log checking ([README](Cardano_network/CategoricalReplay/README.md)). Its modules keep the `CategoricalReplay.*` namespace; it depends on this network library, not vice versa. |
 
 See [`Cardano_network/README.md`](Cardano_network/README.md) for a reading order
 and per-module descriptions, and

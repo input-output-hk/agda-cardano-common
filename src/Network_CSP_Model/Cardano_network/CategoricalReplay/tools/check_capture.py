@@ -27,7 +27,7 @@ TAGS = {0: "accepted-prefix", 1: "protocol-rejected", 2: "invalid-input"}
 EXIT_CODES = {"accepted-prefix": 0, "protocol-rejected": 1, "invalid-input": 2,
               "inconclusive": 3, "incomplete": 4}
 NORMALIZER = (Path(__file__).resolve().parents[2] /
-              "Network_CSP_Model/Cardano_network/Replay/LogProcessing/normalize_logs.py")
+              "Replay/LogProcessing/normalize_logs.py")
 
 
 class MissingEvidence(ValueError):

@@ -4,6 +4,10 @@ A formalisation of the Cardano/Ouroboros **node-to-node (N2N) mini-protocols** a
 Each mini-protocol (KeepAlive, ChainSync, BlockFetch, TxSubmission2, LeiosNotify, LeiosFetch) is written as a pair of **API-driven peer processes** (`PTree`) over a small per-protocol event type, then *renamed* into one shared alphabet `Net_Api Payload`. Peers talk to each other only through a **network medium** — either the faithful multiplexer `Network` (or its link-indexed rendering `NetworkLink`) or its behavioural specification `CopySpec` (a per-`(link, direction, protocol)` `input.l.d.id → output.l.d.id` copy), which are `≈FD`-equivalent. On top of this, whole-node and whole-network **systems** are assembled by parallel-composing peers with the medium and hiding the wire traffic, and several **behavioural properties** (deadlock-freedom, divergence-freedom, trace/failures-divergences refinement against specs) are
 proved.
 
+The nested [CategoricalReplay](CategoricalReplay/README.md) directory is a separate
+Agda library for categorical log checking. Its include root and module namespace
+are `CategoricalReplay.*`, and its dependency on this network model is one-way.
+
 ## Reading order (newcomer path)
 
 `Params` → `Base` → `Data` → `Net` → `Network` → a peer module (e.g. `ChainSync`) → `NetCommon` → `NetworkPar` → `FourNode/FourNodeDiamond`, then `Parametric/Topology` → `Parametric/Node` for the N-node generalisation. The large `*Refinement*` files are self-contained proof developments and can be read last.

@@ -342,11 +342,11 @@ workspace artifact rather than a temporary hand-written script/report.
 Command from the repository root:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/check_capture.py \
-  src/CategoricalReplay/examples/niten-capture.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_capture.py \
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/niten-capture.log \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
   --reference /tmp/categorical-replay-reference-build/Main \
-  --out src/CategoricalReplay/reports/niten-2026-11-20 \
+  --out src/Network_CSP_Model/Cardano_network/CategoricalReplay/reports/niten-2026-11-20 \
   --notify-depth 1000 --boundaries mux --copy-capture
 ```
 
@@ -385,7 +385,48 @@ This workflow adds no automatic process segmentation or lookahead Notify
 verification. No success, completion, payload-validity or deployed-conformance
 claim follows from prefix acceptance.
 
+## Completed: standalone-library relocation (2026-11-27)
+
+- Moved the complete standalone library into
+  `src/Network_CSP_Model/Cardano_network/CategoricalReplay/`. The former
+  `src/CategoricalReplay/` root no longer exists.
+- Preserved the `CategoricalReplay.*` namespace, named Agda dependencies and
+  `include: .`. The dependency remains categorical checker -> network replay
+  library. The parent network library has no reverse dependency.
+- Updated both Python runners to find the sibling
+  `Replay/LogProcessing/normalize_logs.py`, all current documentation commands,
+  parent README links and scope guidance. Tests already locate their sibling
+  tools/fixtures relatively and required no source changes.
+- Moved all 3,891 source/local-artifact files atomically; their sizes and inode
+  identities matched immediately before/after the move. Captures, ignored report
+  bundles and generated interfaces moved with the directory.
+- Kept archived report manifests, hashes and copied historical sources unchanged.
+  Their recorded absolute command/source paths are historical; relative artifact,
+  normalized-input and source-map paths still locate the moved bundle contents.
+- All 57 CLI methods passed from the relocated tools directory: 16 Fetch,
+  5 unified, 7 TxSubmission2, 5 BlockFetch, 5 ChainSync, 6 Notify and 13 batch.
+  They used the retained compiled checker/reference in the moved Niten bundle;
+  this was not a fresh executable rebuild or a repeat of the full Niten batch.
+- Agda 2.8.0 freshly checked `CategoricalReplay/Main.agda` and
+  `CategoricalReplay/LeiosNotify/Tests.agda` from the new standalone root,
+  with 2 GiB RTS caps and no warnings. Only those endpoints' own interfaces
+  were invalidated; their imports used valid caches as applicable.
+- Restored the prior CSP dependency revision
+  `bca6fd5927b6cf4728f91555b46bb54c94b8ab9d` and temporary dependency copies
+  under `/tmp/categorical-relocation-validation/`. Its `libraries` registry
+  points to the relocated standalone library; dependency interfaces stay outside
+  the original checkouts. No global WSL Agda registry was present or modified.
+  Update an old registration path on other installations as described in USAGE.
+- Agda sources, protocol rules and library dependency declarations are byte-for-byte
+  unchanged by this relocation. The move and path/documentation updates form a
+  dedicated relocation change.
+
 ## Validation
+
+Reproduction paths below use the current relocated layout. Checks predating
+2026-11-27 originally ran before the move; immutable report bundles retain their
+original absolute-path metadata.
+
 
 On 2026-11-17, the original adapter endpoint and then the following verifier
 endpoint were freshly checked with Agda 2.8.0 and a
@@ -396,7 +437,7 @@ agda --library-file=/tmp/categorical-replay-validation/libraries \
   CategoricalReplay/LeiosFetch/VerifierTests.agda +RTS -M2G -RTS
 ```
 
-Working directory: `src/CategoricalReplay`. The adapter run's `Checking`
+Working directory: `src/Network_CSP_Model/Cardano_network/CategoricalReplay`. The adapter run's `Checking`
 output included its tests, Fetch instance, and generic adapter. The new checker
 and verifier tests were checked after their creation; the final revised
 `VerifierTests` endpoint printed its own `Checking` line and exited 0.

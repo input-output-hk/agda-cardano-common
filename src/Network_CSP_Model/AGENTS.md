@@ -6,6 +6,11 @@ This guidance applies to this directory and its descendants. This is the standal
 Agda library `cardano-network-csp`, nested inside `agda-cardano-common` but independent
 of the enclosing `cardano-common` library. Its library root is this directory;
 module names start with `Cardano_network` or `GovernorWedge`.
+The nested `Cardano_network/CategoricalReplay/` directory is a separate standalone
+library, `cardano-categorical-replay`, with its own include root and
+`CategoricalReplay.*` module namespace. Check its modules from that root and
+register both libraries. It depends on this library; do not add the reverse
+dependency. Its continuation state is in its own `PROJECT_STATE.md`.
 
 The project models Cardano node-to-node networking as coinductive process trees
 (`PTree`) and proves properties using traces, stable failures, failures-divergences,

@@ -52,9 +52,9 @@ in Ubuntu/WSL Bash:
 
 ```sh
 /tmp/categorical-replay-build/CategoricalReplay --blockfetch \
-  src/CategoricalReplay/examples/blockfetch-client.txt
+  src/Network_CSP_Model/Cardano_network/CategoricalReplay/examples/blockfetch-client.txt
 
-python3 -I -B src/CategoricalReplay/tools/check_log.py test.log \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/check_log.py test.log \
   --protocol blockfetch --binary /tmp/categorical-replay-build/CategoricalReplay
 ```
 
@@ -93,7 +93,7 @@ independently; paired or heterogeneous communication checking is not added.
 
 ## Validation
 
-From `src/CategoricalReplay`:
+From `src/Network_CSP_Model/Cardano_network/CategoricalReplay`:
 
 ```sh
 agda CategoricalReplay/BlockFetch/Tests.agda +RTS -M2G -RTS
@@ -107,7 +107,7 @@ rejection-derived impossibility of an original execution.
 From the repository root:
 
 ```sh
-python3 -I -B src/CategoricalReplay/tools/test_blockfetch_cli.py \
+python3 -I -B src/Network_CSP_Model/Cardano_network/CategoricalReplay/tools/test_blockfetch_cli.py \
   --binary /tmp/categorical-replay-build/CategoricalReplay \
   --reference /path/to/original/Main
 ```
