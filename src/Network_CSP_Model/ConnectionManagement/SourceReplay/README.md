@@ -85,7 +85,7 @@ remains unconfirmed.
 [Main fork CM](https://github.com/RandallYe/ouroboros-network/blob/fdf855cd50807bde9dd3cfcfb70f2445be6476ce/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionManager/Core.hs#L527-L591) ·
 [Failed-fork evidence and scope](../docs/design/MainPropertiesPlan.md#stage-1b-result).
 
-[CM-TD-03](../CM_Summary.md#cm-td-03) records the later fork-ordering repair at local commit `4d4f32372`.
+[CM-TD-03](../CM_Summary.md#cm-td-03) records the fork-ordering repair in commit `4d4f32372` of [PR #5481](https://github.com/IntersectMBO/ouroboros-network/pull/5481).
 
 ## M6 revalidation at network `2f1c154` (9 November 2026)
 

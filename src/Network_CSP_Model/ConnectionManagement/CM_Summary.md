@@ -127,21 +127,21 @@ Fidelity work corrected primitive restoration/cancellation, timeout continuation
 
 ## 5. Timeout, deadlock, and livelock
 
-The implementation comparisons refer to the Leios pin `2f1c154f`, the four-fix Leios fork `5d6444bfc`, and the main-based fork at `fdf855cd5`. The later inbound fork-ordering fix is local to the main-based fork at `4d4f32372`. The baseline Agda witnesses retain their original model and initializer.
+The implementation replays compare the Leios pin `2f1c154f` with revisions `5d6444bfc` and `fdf855cd5`. The fix statuses below reflect the 27 November 2026 check of [PR #5481][cm-fixes-pr]. The baseline Agda witnesses retain their original model and initializer.
 
 <a id="1-handshake-receive-timeout"></a>
 <a id="cm-td-01"></a>
 
 ### CM-TD-01 Handshake receive timeout ([CM-P-19](reviews/connection-management-csp-guarantees.md#cm-p-19))
 
-The deadline behaved as configured in all three Haskell replays. In IOSim a responder starting at 9 seconds negotiated successfully, and one starting at 11 seconds caused `ExceededTimeLimit SingConfirm` at 10 seconds. Over loopback TCP a silent peer led to `Disconnected` with the same typed timeout after about 10.01 seconds on each revision. The caller observed an empty connection map in each run. No timer change is indicated. The 40-step Agda witness starts its failure suffix with a supplied expiry and follows it through promise publication, caller return, socket cleanup and physical handler result. [Haskell replay and fork comparison](SourceReplay/README.md#handshake-receive-deadline) · [Agda witness](Negative/SupervisedHandshakeFailure.agda).
+**Expected behaviour.** The deadline behaved as configured in all three Haskell replays, so no fix is needed for this timeout. In IOSim a responder starting at 9 seconds negotiated successfully, and one starting at 11 seconds caused `ExceededTimeLimit SingConfirm` at 10 seconds. Over loopback TCP a silent peer led to `Disconnected` with the same typed timeout after about 10.01 seconds on each revision. The caller observed an empty connection map in each run. The 40-step Agda witness starts its failure suffix with a supplied expiry and follows it through promise publication, caller return, socket cleanup and physical handler result. [Haskell replays](SourceReplay/README.md#handshake-receive-deadline) · [Agda witness](Negative/SupervisedHandshakeFailure.agda).
 
 <a id="2-handler-exits-before-publishing-a-handshake-result"></a>
 <a id="cm-td-02"></a>
 
 ### CM-TD-02 Handler exits before publishing a handshake result ([CM-I-03](reviews/connection-management-identified-issues-summary.md#cm-i-03), [CM-P-14](reviews/connection-management-csp-guarantees.md#cm-p-14))
 
-On the Leios pin, injected failures between negotiation and publication can leave a caller waiting on the promise after the handler has exited. Both four-fix forks let the caller observe the handler's exit and return `Disconnected`. A published result retains priority when both observations are ready. [Pinned caller replay](SourceReplay/README.md#actual-cm-caller-and-cleanup-replay-for-cm-pub1) · [Fork's result wait][fork-promise-wait].
+**Fix included in PR #5481.** On the Leios pin, injected failures between negotiation and publication can leave a caller waiting on the promise after the handler has exited. The PR lets the caller observe the handler's exit and return `Disconnected`. A published result retains priority when both observations are ready. [Pinned caller replay](SourceReplay/README.md#actual-cm-caller-and-cleanup-replay-for-cm-pub1) · [PR #5481][cm-fixes-pr].
 
 <a id="3-responder-shutdown-after-a-failed-replacement-fork"></a>
 <a id="cm-td-03"></a>
@@ -152,14 +152,14 @@ The 78-step Agda witness starts from empty initialization with zero peer targets
 
 The pin and the earlier forks update the reused entry before the replacement fork succeeds. Separate controls observed successive TCP accepts with the same full key and `FixIOException` when GHC forced an abandoned recursive `Async`. Neither control exercised a natural fork failure in the full Server. On the earlier forks the registry sweep runs if an exception unwinds the preceding map traversal. A permanent Haskell Server deadlock remains unconfirmed. [Pinned admission path][inbound] · [Source and control evidence](docs/design/MainPropertiesPlan.md#stage-1b-result) · [Registry sweep](docs/design/MainPropertiesPlan.md#stage-2-result).
 
-Local main-based fork commit `4d4f32372` repairs the ordering. It forks and registers the handler first, then updates the entry and releases the waiting child in one STM transaction. A failed fork leaves the original handler reference intact. The framework simulations and the separate inbound-governor race check passed. The test coverage includes admission, rollback and shutdown, and excludes actual thread-creation failure. The 78-step certificate still describes the baseline model.
+**Fix included in PR #5481.** Commit `4d4f32372` forks and registers the handler first, then updates the entry and releases the waiting child in one STM transaction. A failed fork leaves the original handler reference intact. The framework simulations and the separate inbound-governor race check passed. The test coverage includes admission, rollback and shutdown, and excludes actual thread-creation failure. The 78-step certificate still describes the baseline model. [PR #5481][cm-fixes-pr].
 
 <a id="4-initiator-only-shutdown-deadlock"></a>
 <a id="cm-td-04"></a>
 
 ### CM-TD-04 Initiator-only shutdown deadlock ([CM-P-27](reviews/connection-management-csp-guarantees.md#cm-p-27))
 
-The unrestricted Agda initializer accepts `noResponderMode` with a live Server inbound governor. In the 39-step witness, cancellation is received but the mode guard refuses deactivation. Every outer action is disabled under every behavioral hiding policy. The same schedule in responder mode permits deactivation. On the pin and both forks, initiator-only node-to-node startup runs peer selection without a Server or inbound governor. The standard Haskell Server and inbound governor APIs require a responder-capable mux mode. The witness therefore identifies a model-initializer configuration gap. [Agda counterexample and responder control](Negative/SupervisedInitiatorOnlyDeadlock.agda) · [Pinned mode dispatch][pinned-n2n-mode] · [Pinned Server type][pinned-server-mode].
+**No Haskell fix needed for this configuration.** Haskell supports initiator-only connection managers. In that mode, node-to-node startup runs peer selection without a Server or inbound governor. Both Haskell APIs require a responder-capable mux mode. The unrestricted Agda initializer admits the incompatible pairing of `noResponderMode` with a live Server inbound governor. In the 39-step witness, cancellation is received but the mode guard refuses deactivation. Every outer action is disabled under every behavioral hiding policy. The same schedule in responder mode permits deactivation. [Agda counterexample and responder control](Negative/SupervisedInitiatorOnlyDeadlock.agda) · [Pinned mode dispatch][pinned-n2n-mode] · [Pinned Server type][pinned-server-mode].
 
 <a id="5-cold-monitor-livelock-under-behavioral-hiding"></a>
 <a id="cm-td-05"></a>
@@ -261,7 +261,7 @@ Complete dedicated physical-result tests for remaining detachments: outbound fai
 [publication-old]: https://github.com/IntersectMBO/ouroboros-network/blob/96ee6e0e689770b5a3d664c59f2d13b05c5d9c4d/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionHandler.hs#L324-L455
 [publication-current]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionHandler.hs#L379-L518
 [promise-read]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionManager/Core.hs#L895-L897
-[fork-promise-wait]: https://github.com/RandallYe/ouroboros-network/blob/fdf855cd50807bde9dd3cfcfb70f2445be6476ce/ouroboros-network/framework/lib/Ouroboros/Network/ConnectionManager/Core.hs#L577-L591
+[cm-fixes-pr]: https://github.com/IntersectMBO/ouroboros-network/pull/5481
 [pinned-n2n-mode]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/lib/Ouroboros/Network/Diffusion.hs#L889-L927
 [pinned-server-mode]: https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/Server.hs#L101-L128
 [wedge-callback]: https://github.com/IntersectMBO/ouroboros-network/blob/4b3ab7664f609a1aee0f0c24dcfcfd0ab899fc42/ouroboros-network/framework/lib/Ouroboros/Network/InboundGovernor.hs#L692-L699
