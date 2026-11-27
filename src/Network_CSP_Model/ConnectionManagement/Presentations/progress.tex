@@ -34,7 +34,7 @@
 \setbeamertemplate{frametitle}{\par\vspace{3mm}\insertframetitle\par\par\vspace{1.5mm}\textcolor{Teal}{\rule{\textwidth}{0.6pt}}}
 \setbeamertemplate{footline}{%
  \hbox{\begin{beamercolorbox}[wd=.81\paperwidth,ht=3.3ex,dp=1.2ex,leftskip=8mm]{normal text}
- \color{Muted}\tiny CONNECTION MANAGEMENT\quad /\quad 23 NOV 2026
+ \color{Muted}\tiny CONNECTION MANAGEMENT\quad /\quad 27 NOV 2026
  \end{beamercolorbox}%
  \begin{beamercolorbox}[wd=.19\paperwidth,ht=3.3ex,dp=1.2ex,rightskip=8mm plus 1fil]{normal text}
  \hfill\color{Muted}\tiny\insertframenumber\ /\ \inserttotalframenumber
@@ -42,6 +42,7 @@
 \newcommand{\evidence}[1]{\vfill{\fontsize{7}{8}\selectfont\color{Muted}Evidence: #1\par}}
 \newcommand{\status}[2]{\textcolor{#1}{\textbf{#2}}}
 \newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\cmpr}{\href{https://github.com/IntersectMBO/ouroboros-network/pull/5481}{\textcolor{Teal}{PR~\#5481}}}
 \pdfstringdefDisableCommands{\def\translate#1{#1}}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -53,9 +54,9 @@
 }
 \lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,backgroundcolor=\color{Pale},frame=none,xleftmargin=2mm,xrightmargin=2mm}
 \title{Source-aligned\ connection management}
-\subtitle{Shutdown progress, deadlock and livelock}
+\subtitle{Proof results, source findings and upstream fixes}
 \author{Project progress briefing}
-\date{23 November 2026}
+\date{27 November 2026}
 
 \begin{document}
 
@@ -63,12 +64,12 @@
 \par\vspace{5mm}
 {\color{Teal}\small AGDA / CARDANO NETWORK / CONNECTION MANAGEMENT}\par\vspace{6mm}
 {\usebeamerfont{title}\color{Navy}Source-aligned\par connection management}\par\vspace{4mm}
-{\large Shutdown progress, deadlock and livelock}\par\vspace{6mm}
+{\large Proof results, source findings and upstream fixes}\par\vspace{6mm}
 \begin{beamercolorbox}[sep=3mm,wd=\textwidth]{block body}
-\textbf{Agda model checkpoint \texttt{ea16f57}}\par
-\small Whole-system counterexamples, endpoint quiescence and the pinned Haskell prototype.
+\textbf{Agda results and Haskell validation}\par
+\small The Leios pin, the patched-main proofs and the fixes in \cmpr.
 \end{beamercolorbox}
-\vfill\small 23 November 2026\hfill Standalone \texttt{ConnectionManagement/} model
+\vfill\small 27 November 2026\hfill Standalone \texttt{ConnectionManagement/} model
 \end{frame}
 
 \begin{frame}{Two objectives now have equal standing}
@@ -80,33 +81,48 @@ State intended guarantees, prove reachable-state properties and compare proposed
 \evidence{DESIGN, section 1; DesignContract, sections 1--2.}
 \end{frame}
 
-\begin{frame}{Findings and design status}
-\small\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{@{}P{27mm}Y@{}}
+\begin{frame}{Connection-manager findings in PR \#5481}
+\small\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{}P{17mm}P{35mm}Y@{}}
 \toprule
-Topic & 23 November status \\ \midrule
-Source findings & The seven classifications still stand. A pristine full-Server control adds evidence that shutdown did not wait for a self-purged handler. \\[2mm]
-Agda proof & SI5 certifies the collected-handler wait. The registry variant certifies historical results and worker joins at reached endpoints. \\[2mm]
-Model progress & Both modes can deadlock before completion. Hiding the Cold monitor poll permits livelock. \\[2mm]
-Haskell prototype & Increment 100 tests both joins and the sweep at the pin. Ordering differs from Agda, and progress failures remain. \\[2mm]
-Gates & G0--G5 are met within their model, contract and finite exploration scopes. \\[2mm]
+Finding & Behaviour at the pin & Change in the PR \\ \midrule
+\code{CM-I-01} & Failed socket open leaves a reservation. & Roll back the matching reservation so a later attempt can proceed. \\[1.6mm]
+\code{CM-I-02} & The survivor of an over-limit release keeps its old state. & Commit the survivor's inbound-idle state with the pruning decision. \\[1.6mm]
+\code{CM-I-03} & Handler exit can strand the handshake caller. & Wait for promise publication or handler exit in one STM transaction. \\[1.6mm]
+\code{CM-I-08} & A reused entry can point to an unborn handler. & Register the fork before updating the entry. \\[1.6mm]
 \bottomrule
 \end{tabularx}
-\evidence{CM\_Summary, sections 3--5. November architecture review, section 11. Supervision increment 100.}
+\evidence{CM-I findings catalogue and \cmpr. The ordering fix is commit \texttt{4d4f32372}, verified at the PR head on 27 November.}
 \end{frame}
 
-\begin{frame}{The source baseline advanced on 9 November}
+\begin{frame}{Timeout, deadlock and livelock findings}
+\small\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}P{19mm}P{38mm}Y@{}}
+\toprule
+ID & Finding & Disposition \\ \midrule
+\code{CM-TD-01} & Handshake receive deadline & Expected 10-second timeout. No timer fix needed. \\[1.1mm]
+\code{CM-TD-02} & Exit before publication & Caller recovery included in \cmpr. \\[1.1mm]
+\code{CM-TD-03} & Failed replacement fork & Entry ordering fixed in \cmpr. Full Server deadlock remains unconfirmed in Haskell. \\[1.1mm]
+\code{CM-TD-04} & Initiator-only shutdown & Model-only pairing. The Haskell inbound governor requires responder capability. \\[1.1mm]
+\code{CM-TD-05} & Hidden Cold poll & The revised Agda dispatcher rules out the repeat under \texttt{monitorPolls}. \\[1.1mm]
+\bottomrule
+\end{tabularx}
+\evidence{CM\_Summary, section 5. The numbered catalogue also records supporting controls CM-TD-06 through CM-TD-10.}
+\end{frame}
+
+\begin{frame}{Source revisions and proof checkpoints}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{@{}P{28mm}Y@{}}
 \toprule
 Authority & Current role \\ \midrule
 Network \code{2f1c154f2486} & Promoted implementation baseline after the M0--M6 migration. \\[2mm]
 Consensus \code{2e44d98a8431} & Pins that network revision and supplies the reviewed application bundle. \\[2mm]
-Earlier results & Retain their original network \code{96ee6e0} / consensus \code{585a861} pins. \\[2mm]
-Model checkpoints & The 17 November review used \code{687463c}. The behavioral proofs and counterexamples are in \code{ea16f57}. \\[2mm]
+Proof checkpoints & Baseline behavioral proofs at \code{ea16f57}. Patched-main slices at \code{c24daa7} study the implementation at \code{2faf2f765}. \\[2mm]
+Upstream review & \cmpr\ targets main. \\[2mm]
+\code{CM-I-04} & A stale callback can wait on a newer mux in the historical IG wedge study at \code{4b3ab76}. The Leios pin has yet to be retested. \\[2mm]
 \bottomrule
 \end{tabularx}
-\evidence{SourceLedger. SourceReplay M6 and increment 100. November architecture review, section 11.}
+\evidence{SourceLedger, MainPropertiesPlan and the CM-I findings catalogue. Each Haskell replay records its own revision.}
 \end{frame}
 
 \begin{frame}{Three kinds of evidence stay separate}
@@ -166,10 +182,26 @@ After capturing $n$ entries, at most $3n+2$ coordinator steps remain. Every maxi
 \item The full dispatcher depends on physical cancellation receipt and handler results.
 \item The behavioral view offers the completion tick after the outer relays scope finishes.
 \end{itemize}
-\evidence{Properties/CMShutdownProgress. CSP/SupervisedBehavior. Negative/ServerShutdownComplete checks the tick on an initialized successful run.}
+\evidence{CM-P-24--26. Properties/CMShutdownProgress. CSP/SupervisedBehavior. Negative/ServerShutdownComplete.}
 \end{frame}
 
-\begin{frame}{Responder-mode deadlock at CM delivery}
+\begin{frame}{Handshake timeout and handler-exit recovery}
+\small\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\textwidth}{@{}P{38mm}Y@{}}
+\toprule
+Replay on the Leios pin & Observed result \\ \midrule
+IOSim, responder starts at 9 s & Negotiation succeeds at 9 s. \\[1mm]
+IOSim, responder starts at 11 s & \texttt{ExceededTimeLimit SingConfirm} at 10 s. \\[1mm]
+IPv4 loopback, silent peer & \texttt{Disconnected} after 10.0115 s. The caller observes an empty connection map. \\[1mm]
+\bottomrule
+\end{tabularx}
+\begin{block}{CM-TD-02 recovers callers when the handler exits}
+If the promise is still empty at handler exit, \cmpr\ returns \texttt{Disconnected}. A published result takes priority when both observations are ready.
+\end{block}
+\evidence{CM-TD-01, CM-TD-02 and CM-I-03. SourceReplay, Handshake receive deadline. Both four-fix revisions reproduced the same timeout outcome.}
+\end{frame}
+
+\begin{frame}{CM-TD-03 Responder shutdown after a failed fork}
 \centering
 \begin{tikzpicture}[node distance=4mm and 5mm]
 \node[box,text width=26mm] (overwrite) {Second admission overwrites the same entry};
@@ -180,26 +212,26 @@ After capturing $n$ entries, at most $3n+2$ coordinator steps remain. Every maxi
 \end{tikzpicture}
 \par\vspace{4mm}
 \begin{itemize}\setlength\itemsep{2mm}
-\item The original handler publishes its result. The coordinator retains its cancellation target.
-\item The 78-step run reaches a state with every outer action disabled under any hiding policy.
+\item In the 78-step Agda witness the original handler finishes, and every outer action is disabled under any behavioral hiding policy.
+\item An isolated GHC control raised \texttt{FixIOException}. Permanent Server deadlock remains unconfirmed in Haskell.
 \end{itemize}
-{\raggedright\small The pinned-source audit leaves same-key socket reachability and \texttt{mfix}'s \texttt{connThread} after fork failure open.\par}
-\evidence{Negative/SupervisedFailedForkWait and Negative/SupervisedFailedForkDeadlock. Same-entry source audit, 5 November.}
+{\raggedright\small \textbf{\cmpr} registers the child before updating the entry and releases it in the same STM transaction as the update.\par}
+\evidence{CM-P-28, CM-P-34 and CM-I-08. Negative/SupervisedFailedForkDeadlock and MainPropertiesPlan, stage 1B. PR commit \texttt{4d4f32372}.}
 \end{frame}
 
-\begin{frame}{Initiator-only deadlock at IG cancellation}
+\begin{frame}{CM-TD-04 Initiator-only shutdown in the model}
 \begin{itemize}\setlength\itemsep{2.5mm}
-\item The initializer accepts \texttt{noResponderMode} with a live Server IG scope.
-\item A 39-step run closes peer scopes, seals the DB writer and reaches \texttt{igCancelRequested} after the IG receives cancellation.
-\item The mode guard refuses \texttt{deactivateIG}. Every outer action is disabled under any hiding policy.
+\item The model initializer accepts \texttt{noResponderMode} with a live inbound governor.
+\item The 39-step witness reaches IG cancellation. The mode guard refuses deactivation and all outer actions are disabled.
+\item The same schedule enables deactivation in \texttt{responderMode}.
 \end{itemize}
-\begin{block}{Responder-mode control}
-The same schedule enables deactivation when initialized in \texttt{responderMode}.
+\begin{block}{Haskell startup and API types}
+Initiator-only CM can run independently. The node-to-node Server and inbound governor require a responder-capable mux mode.
 \end{block}
-\evidence{ServerAdmission.initial. Rules/IGRegistration. Negative/SupervisedInitiatorOnlyDeadlock includes the paired control.}
+\evidence{CM-P-27. Negative/SupervisedInitiatorOnlyDeadlock. Pinned Diffusion.hs and the Server and inbound governor types.}
 \end{frame}
 
-\begin{frame}{The Cold monitor poll can livelock under hiding}
+\begin{frame}{CM-TD-05 Cold monitor polling under hiding}
 \centering
 \begin{tikzpicture}[node distance=9mm and 10mm]
 \node[box,text width=28mm] (close) {Monitor-owned close reaches Cold};
@@ -212,10 +244,10 @@ The same schedule enables deactivation when initialized in \texttt{responderMode
 \end{tikzpicture}
 \par\vspace{4mm}
 \begin{itemize}\setlength\itemsep{2.5mm}
-\item A checked 112-step run reaches \texttt{awaitCold} with \texttt{observeCold} enabled.
-\item Each poll returns the entire state unchanged. A policy that hides this poll admits infinite silent polling.
+\item The baseline 112-step run reaches Cold. Repeating the hidden poll leaves the state unchanged.
+\item The revised dispatcher refuses the repeat, keeps \texttt{observeCold} enabled and is divergence-free under \texttt{monitorPolls} from any outer state.
 \end{itemize}
-\evidence{Negative/SupervisedPollLoop, repeat-poll and poll-refutes-livelock-freedom. The dotted arrow is an enabled action.}
+\evidence{CM-P-29 and CM-P-38. Negative/SupervisedPollLoop. CSP/MainMonitorWait and Scenarios/MainMonitorWait.}
 \end{frame}
 
 \begin{frame}{Residue c1: the IG leaves no pending CM call}
@@ -229,7 +261,7 @@ The IG is exited and deactivated. Both its pending inbound-release call and its 
 \evidence{Supervision increment 74; Properties/IGPendingQuiet, Protocols.ig-quiet. Same initialized outer shutdown profile as SI5.}
 \end{frame}
 
-\begin{frame}{Residue c2 exposed foreign callers in the model}
+\begin{frame}{CM-I-07 Foreign callers in the model}
 \begin{block}{Original statement fails}
 An externally owned acquire frame can survive peer shutdown and finished relays while SI5 and c1 both hold.
 \end{block}\begin{block}{Restated source-model theorem}
@@ -256,7 +288,7 @@ Every residual acquire/release frame belongs to a worker owned by neither a gove
 \evidence{Supervision increment 73; Negative/ServerLateAdmission; Server.hs:239--254 and Core.hs:524--550 at the promoted pin.}
 \end{frame}
 
-\begin{frame}{Late-admission replay leaves one link unconfirmed}
+\begin{frame}{CM-I-06 Late admission after shutdown}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{@{}P{28mm}Y@{}}
 \toprule
@@ -271,7 +303,7 @@ The pristine POR run exhausted 628 schedules within its declared bounds. The com
 \evidence{SourceReplay, late admission (10 November); Supervision increments 73 and 99. The reduced direct-API test retains this classification.}
 \end{frame}
 
-\begin{frame}{Self-purge can precede the handler result}
+\begin{frame}{CM-I-05 Self-purge can precede the handler result}
 \centering
 \begin{tikzpicture}[node distance=5mm and 5mm]
 \node[box,text width=26mm] (admit) {Connected admission\\worker joined};
@@ -356,23 +388,37 @@ Overwrite / pruning & Same-entry overwrite, fresh replacement and Terminated pru
 \item \texttt{quiescence}: at finished relays, every worker is joined and every registered/physical handler has a result.
 \item \texttt{historical-quiescence}: earlier registered handlers also have endpoint results.
 \end{itemize}\small Erasure relates variant steps to source-model steps, with registry bookkeeping stuttering and cancellation using existing delivery sites.
-\evidence{Properties/ServerOwnedHandlers; DesignContract, section 2. Explicit initialize (O.initial core) profile. Safety conditional on reaching the endpoint.}
+\evidence{CM-P-32. Properties/ServerOwnedHandlers. DesignContract, section 2. Explicit initialize (O.initial core) profile.}
 \end{frame}
 
-\begin{frame}{Shutdown ordering in Agda and Haskell}
+\begin{frame}{Shutdown ordering in Agda and PR \#5481}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{@{}P{23mm}YY@{}}
 \toprule
-Boundary & Agda variant & Haskell prototype \\ \midrule
-Admission joins & CM entry requires joined admissions and a joined IG. & Join inside the IG callback. A live IG can still consume notifications. \\[2mm]
+Boundary & Agda ownership variant & Haskell in the PR \\ \midrule
+Admission joins & CM entry requires joined admissions and a joined IG. & Join after accept stops. If IG exits first, drain notifications while joining. \\[2mm]
 Handler history & Sweep can interleave with map shutdown. CM closure requires all results. & Sweep starts when the map finalizer exits. Pending handlers are cancelled and joined concurrently. \\[2mm]
-Caller scope & Variant guards foreign starts and late admission forks. & Scope ownership is a premise. An escaped handle can still include after return. \\[2mm]
+Caller scope & Variant guards foreign starts and late admission forks. & Caller ownership is a progress premise. \\[2mm]
 \bottomrule
 \end{tabularx}
-\evidence{DesignContract, Model and prototype ordering. SourceReplay, increment 100. A correspondence proof for these orderings remains open.}
+\evidence{CM-P-32, CM-I-05 and CM-I-06. DesignContract and MainPropertiesPlan, stage 2. \cmpr. Full ordering correspondence remains open.}
 \end{frame}
 
-\begin{frame}{CM-I4c reference validity is complete}
+\begin{frame}{Agda results for the patched-main design}
+\small\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}P{23mm}Y@{}}
+\toprule
+ID & Checked result \\ \midrule
+\code{CM-P-33}\newline\code{CM-P-34} & A masked parent or the registry holds each pending physical handler. A separate witness shows that the earlier shutdown map can name an unborn handler. \\[1.4mm]
+\code{CM-P-35}\newline\code{CM-P-36} & After IG exits, productive schedules drain a finite list of writes. Shutdown completion requires cancellation, cleanup and callbacks to finish. \\[1.4mm]
+\code{CM-P-37} & Projected admission, promotion and release commits preserve the inbound limit when the policy picks enough distinct eligible victims. \\[1.4mm]
+\code{CM-P-38} & The revised dispatcher is divergence-free under \texttt{monitorPolls}. \\[1.4mm]
+\bottomrule
+\end{tabularx}
+\evidence{MainPropertiesPlan, stages 1A--4. Model checkpoint \texttt{c24daa7}. The earlier map witness predates the ordering fix in \cmpr.}
+\end{frame}
+
+\begin{frame}{CM-P-11 Initialized handler and reference validity}
 \begin{block}{Initialized theorem}
 From \texttt{initialize (O.initial core) settings} and any \texttt{Runs} history, derive \texttt{FullValidity} without an extra invariant or history premise.
 \end{block}\begin{itemize}\setlength\itemsep{2.5mm}
@@ -431,7 +477,7 @@ These are enabled finite paths from the supervised initializer under supplied ou
 \evidence{Supervision increment 83; Negative/OutboundCleanLifecycle and SupervisedHandshakeFailure. Full configured clean outbound follows in increment 92.}
 \end{frame}
 
-\begin{frame}{G2: production timeout cooling needs no foreign release}
+\begin{frame}{CM-TD-07 Peer close timeout and cleanup}
 \centering
 \begin{tikzpicture}[node distance=5mm and 4mm]
 \node[box,text width=25mm] (timeout) {PSA operation timeout};
@@ -442,11 +488,10 @@ These are enabled finite paths from the supervised initializer under supplied ou
 \end{tikzpicture}
 \par\vspace{4mm}
 \begin{itemize}\setlength\itemsep{2.5mm}
-\item The complete initialized schedule executes under OwnedCallers.
-\item No raw begin, invented CM release or TIME\_WAIT is needed on this route.
-\item The separate foreign-caller TIME\_WAIT history remains a different example.
+\item The initialized schedule executes under OwnedCallers. The CM finally terminates and purges the connection directly.
+\item A separate timeout at the later Cold wait reports \texttt{demotionTimedOut} and leaves the peer Cooling.
 \end{itemize}
-\evidence{Supervision increment 84, production-only witness; Negative/TimeoutCoolingOwned and TimeoutCoolingOwnedCallers. Supplied timeout observation, no elapsed-time theorem.}
+\evidence{CM-P-20. Negative/TimeoutCoolingOwned and TimeoutCoolingOwnedCallers. Timeout expiry is supplied to the model.}
 \end{frame}
 
 \begin{frame}{G3: real multi-peer and overlap histories}
@@ -516,11 +561,11 @@ Inbound & All six responders, including demand-triggered Any KeepAlive, finish c
 \begin{frame}{G0/G2: source instantiation closes the selected profile}
 \begin{itemize}\setlength\itemsep{2.5mm}
 \item Selected V15/version data, flows and independent Tx V2 caller input are checked.
-\item Full inbound/outbound runs use source policy constants: five retries and a 120-second failure-clear setting.
+\item Full runs use five retries and a 120-second failure-clearing delay. \textbf{CM-TD-08} checks deadline 123 after activation at model time 3.
 \item At the reached all-of-two and singleton decisions, picks are independent of seed/ranking for every finite commit/rollback/restart history.
-\item Diffusion splits and the independent policy seed stay distinct; empty CM-bucket acquisition retains the source generator update.
-\end{itemize}\small Topology, ready alternatives, clocks/order and operation outcomes are fixed. Other random readers, distributions and infinite retries remain outside the theorem.
-\evidence{Supervision increments 93--96; SourceInputs/Negotiation, PolicyHistory, DiffusionSeeds, SeededConfigured and SourcePolicyInbound. Old reduced60 fixtures remain separately valid.}
+\item The empty CM-bucket acquisition retains the source generator update independently of the policy seed.
+\end{itemize}\small The theorem fixes topology, ready alternatives, clocks, event order and operation outcomes.
+\evidence{CM-P-18. SourceInputs/Policy, SourcePolicyBoundaries and SeededConfigured. Negative/SourceSelectionActivate checks the stored deadline.}
 \end{frame}
 
 \begin{frame}{G5: bounded enumeration has explicit completeness}
@@ -571,7 +616,7 @@ Foreign caller & Externally forked caller survives CM return. Joining it first r
 \evidence{SourceReplay, reduced cleanup candidates; Supervision increment 99. Synthetic sockets/handshake, explicit watchdogs and completed harness joins. No exhaustive schedule search.}
 \end{frame}
 
-\begin{frame}{Pinned Haskell prototype results}
+\begin{frame}{Pinned Haskell prototype validation on 16 November}
 \small\renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{@{}P{31mm}Y@{}}
 \toprule
@@ -587,15 +632,17 @@ Existing suite & 37 properties passed at 100 cases. IG-race timed out at 100 on 
 
 \begin{frame}{Open shutdown obligations}
 \begin{itemize}\setlength\itemsep{2.5mm}
-\item Guarantee terminal handshake publication or define recovery for an empty promise.
-\item Define how admission notifications finish after IG exits, when the bounded queue has no consumer.
-\item Establish cleanup and callback progress and reconcile the Haskell join/sweep ordering with Agda.
-\item Extend physical-result coverage to the remaining detachments and listener configurations.
+\item Establish the cleanup and callback progress assumptions used by the shutdown proofs.
+\item Extend physical-result coverage across detachments and listener configurations, including actual thread-creation failure.
+\item Relate the Haskell join and sweep ordering to the Agda executions.
 \end{itemize}
-\begin{alertblock}{Pristine source investigation}
-The delayed Server worker and post-return direct include have been observed separately. Confirmation of the combined race requires a single source trace.
+\begin{block}{PR validation at \texttt{4d4f32372}}
+The framework simulation selection passed with two existing checks ignored. The inbound-governor race property passed 10 cases.
+\end{block}
+\begin{alertblock}{Late-admission candidate at the pin}
+The delayed Server worker and a direct include after return were observed separately.
 \end{alertblock}
-\evidence{DesignContract, sections 3--5 and ordering comparison. GateAudit, second objective. SourceReplay, increment 100.}
+\evidence{\cmpr. CM-I-06 and CM-I-08. CM\_Summary sections 4--7. MainPropertiesPlan, stage 2.}
 \end{frame}
 
 \appendix
@@ -607,12 +654,12 @@ The delayed Server worker and post-return direct include have been observed sepa
 \textbf{Consensus}\par
 \texttt{2e44d98a843168ba3b189e305820b79943ac7d1e}\par\vspace{3mm}
 \begin{itemize}\setlength\itemsep{2.5mm}
-\item Supervision: dated increments and recorded check outcomes.
-\item GateAudit: current acceptance scope, superseding historical open statements.
-\item BranchMatrix / PrimitiveMatrix / ProtocolContracts: source and contract boundaries.
-\item CM\_Summary and November architecture review: findings, proof scope and prototype differences.
+\item \texttt{ConnectionManagement/CM\_Summary.md} includes the CM-TD catalogue and design scope.
+\item \texttt{ConnectionManagement/reviews/README.md} links the CM-P proofs, CM-I findings and dated audits.
+\item \texttt{ConnectionManagement/docs/source/} holds source mappings, contracts and gate scope.
+\item \texttt{ConnectionManagement/docs/design/MainPropertiesPlan.md} records the patched-main proof slices.
 \end{itemize}
-\evidence{SourceLedger and GateAudit. November architecture review, section 11.}
+\evidence{CM documentation map. Implementation review at \cmpr.}
 \end{frame}
 
 \begin{frame}{Appendix: shutdown and residue proof endpoints}
@@ -658,18 +705,19 @@ Foreign frame & Full initialized run, depth bound 1000. Exact finite alphabet, w
 \evidence{Exploration/README stages 1--2; Supervision increments 97--98. Bounds are not witness lengths or global unreachability results.}
 \end{frame}
 
-\begin{frame}{Appendix: prototype progress failures}
-\small\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{@{}P{28mm}Y@{}}
+\begin{frame}{Appendix: supporting progress evidence}
+\small\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}P{20mm}P{31mm}Y@{}}
 \toprule
-Controlled failure & IOSim observation \\ \midrule
-Blocked cleanup & A permanently closed cleanup-tracer gate prevents the physical result and blocks both CM and Server teardown. \\[2mm]
-Empty promise & The handler finishes and purges its map entry. Server still waits for admission, before CM shutdown starts. \\[2mm]
-IG queue pressure & After IG exits, 100 notifications commit. The 101st producer blocks admission and Server cannot begin CM shutdown. \\[2mm]
+ID & Model or replay & Observed result \\ \midrule
+\code{CM-TD-02} & Prototype, empty promise & Handler exit leaves the Server join waiting before CM begins. \\[1.2mm]
+\code{CM-TD-06} & Legacy bare Agda model & The egress setup repeats silently under the legacy hiding policy. \\[1.2mm]
+\code{CM-TD-09} & Prototype, blocked cleanup & The physical handler result stays pending, blocking CM and Server teardown. \\[1.2mm]
+\code{CM-TD-10} & Prototype, IG queue pressure & After IG exits, the 101st notification blocks on a full capacity-100 queue. \\[1.2mm]
 \bottomrule
 \end{tabularx}\par\vspace{2mm}
-The empty-promise and queue cases stall before the historical sweep can run.
-\evidence{SourceReplay, increment 100, Progress findings and limits. DesignContract, section 3.}
+\cmpr\ adds handler-exit recovery and post-IG queue draining.
+\evidence{CSP/HiddenProgress. SourceReplay, increment 100, Progress findings and limits. CM\_Summary, section 5.}
 \end{frame}
 
 \begin{frame}[fragile]{Appendix: build the editable deck}

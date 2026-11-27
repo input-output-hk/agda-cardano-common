@@ -5,12 +5,14 @@ stable path. Keep the briefing date on the title slide.
 
 - [Editable Beamer source](progress.tex)
 - [Built PDF](../../output/pdf/connection-management-progress.pdf)
-- [Deadlock and livelock workflows](../reviews/connection-management-findings-workflows.md#deadlock-and-livelock-in-the-supervised-model)
+- [Numbered proof, finding and progress catalogues](../reviews/README.md)
+- [Timeout, deadlock, and livelock findings](../CM_Summary.md#5-timeout-deadlock-and-livelock)
 
-The 23 November 2026 briefing covers the supervised-model results at
-`ea16f57`. It has 43 main slides and six appendix slides, including the
-conditional CM coordinator termination theorem, both pre-completion
-deadlocks, and the Cold monitor livelock under behavioral hiding.
+The 27 November 2026 briefing has 46 main slides and six appendix slides.
+It covers the numbered findings, the handshake deadline replays and the
+patched-main Agda results. It records the handler-exit recovery and inbound
+fork-ordering repair in [PR #5481](https://github.com/IntersectMBO/ouroboros-network/pull/5481)
+at commit `4d4f32372`.
 
 Build and check from the library root.
 
