@@ -55,8 +55,8 @@ CategoricalReplay --help
 
 The protocol flag precedes the filename. The raw wrapper supplies it based on
 `--protocol`; both modes use the same binary. Source-map and verdict conventions
-are in [USAGE.md](USAGE.md). The older `ChainSync.Main` standalone entry point
-remains available for compatibility, but is not required for normal use.
+are in [USAGE.md](USAGE.md). ChainSync uses the unified
+`CategoricalReplay/Main.agda` entry point.
 
 The unchanged normalizer's control mode selects Fetch, BlockFetch and ChainSync.
 The wrapper then checks only ChainSync sessions. Malformed records selected by

@@ -66,8 +66,9 @@ categorical library's opaque interface convention.
   and preserves original checked-history and draining diagnostics.
 - Optional `.src` maps must have one positive, increasing raw coordinate per
   event. Rejection positions count visible rows, never inferred silent entries.
-- Separate `Main.agda` exposes `FetchReplay FILE [DEPTH] [--source-map MAP]`,
-  defaults to depth 150, and emits status-derived tags and exit codes.
+- The initial standalone Fetch entry point emitted status-derived tags and exit
+  codes with default depth 150. It was later replaced by the unified executable
+  and removed after protocol selection became mandatory.
 - `tools/check_log.py` normalizes raw captures with the existing Fetch-only
   adapter and checks every extracted session with its source map. Empty
   captures are invalid; timeout/runtime/tag mismatches are inconclusive.
@@ -96,9 +97,10 @@ categorical library's opaque interface convention.
 - `ChainSync.Checker k role` instantiates the unchanged control-only source model.
   The generic verifier is the runtime decision procedure; no old search precedes it.
 - Shared `Files` helpers were extracted without changing Fetch framing/map
-  behavior; shared `Cli.runCli` supports the separate ChainSync executable.
+  behavior. A shared CLI helper initially supported a separate ChainSync
+  executable; both were later removed in favor of the unified entry point.
 - `check_log.py --protocol chainsync` selects ChainSync sessions from the
-  existing normalizer's control mode. Default Fetch selection is unchanged.
+  existing normalizer's control mode. Protocol selection is now explicit.
 - Synthetic normalized/raw ChainSync examples and a separate CLI suite were added.
 - `CHAIN_SYNC.md` records control-only scope, build/use commands and assumptions.
 
@@ -110,7 +112,7 @@ categorical library's opaque interface convention.
 - `CategoricalReplay/Main.agda` is the single recommended IO entry point and
   routes to the unchanged Fetch or ChainSync pure report.
 - The raw wrapper supplies the appropriate protocol flag to that same binary.
-  The older standalone entry-point sources remain as compatibility options.
+  The older standalone entry points were subsequently removed.
 - `test_unified_cli.py` checks dispatch, grammar separation, defaults beyond
   the other protocol's bound, explicit overrides, source maps and argument errors.
   The ChainSync suite now invokes the unified binary with its protocol flag.
@@ -449,6 +451,23 @@ claim follows from prefix acceptance.
 - Both small synthetic benchmark outcomes passed. Documented shell syntax,
   explicit selection in all 18 checker commands, tracked Markdown links and
   git diff --check passed. No full real-capture rerun was needed.
+
+## Completed: remove superseded CLI entry points (2026-11-28)
+
+- Removed the standalone Fetch and ChainSync Main modules and their unused
+  shared Cli helper. The unified CategoricalReplay.Main is the categorical
+  executable entry point for all five protocol modes.
+- Updated the module map, usage and ChainSync guide; historical validation
+  records remain historical rather than advertising compatibility entry points.
+- Checked every local Agda import: all 25 remaining modules are reachable from
+  the unified CLI or proof-test roots, with no imports of deleted modules.
+- Agda 2.8.0 freshly checked Main after invalidating only its own interface;
+  imported interfaces were reused where valid. Code generation and incremental
+  GHC 9.10.3 compilation/linking passed without warnings.
+- All 58 CLI methods passed across seven suites, with ResourceWarnings treated
+  as errors. Documentation links, shell syntax and git diff --check passed.
+  No protocol model, checker proof, generic verifier or original replay source
+  changed; no full capture rerun was needed.
 
 ## Validation
 

@@ -225,8 +225,8 @@ Notify sessions at depth 1000. All 626 reference comparisons agreed. TxSubmissio
 wire records were absent. See [BATCH_USAGE.md](BATCH_USAGE.md) and
 [PROJECT_STATE.md](PROJECT_STATE.md) for recorded results and boundary limits.
 
-The older standalone Fetch and ChainSync entry-point sources remain available,
-but the wrapper and recommended build now use the unified executable.
+All categorical protocol modes use the unified `CategoricalReplay/Main.agda`
+entry point and executable.
 
 Unified argument/default regressions:
 

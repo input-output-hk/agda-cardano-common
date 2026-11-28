@@ -41,8 +41,8 @@ distinction from implementation-lookahead Notify and capture coverage.
 | `CategoricalReplay.BlockFetch.Checker` | Certified singleton-successor adapters for the original client and server control models. |
 | `CategoricalReplay.BlockFetch.Report` | Role-selected control reports with visible/raw rejection coordinates. |
 | `CategoricalReplay.ChainSync.Checker k role` | Unit-hint ChainSync control verification against the unchanged original rules. |
-| `CategoricalReplay.ChainSync.Report` / `Main` / `Tests` | ChainSync file workflow and proof/computation checks. |
-| `CategoricalReplay.Files` / `Cli` | Shared file framing, source maps, verdicts and IO dispatch. |
+| `CategoricalReplay.ChainSync.Report` / `Tests` | ChainSync file workflow and proof/computation checks. |
+| `CategoricalReplay.Files` | Shared file framing, source maps and verdicts. |
 | `CategoricalReplay.LeiosFetch.Machine k` | Instantiate the adapter at the existing Fetch specification and client depth `k`. |
 | `CategoricalReplay.LeiosFetch.Tests` | Client exchange, silent server service, client draining, and a rejected server trace. |
 | `CategoricalReplay.LeiosFetch.Checkable k` | Data-only hints, checked transition derivations, error refutations, successor uniqueness, and verification soundness. |
@@ -51,7 +51,6 @@ distinction from implementation-lookahead Notify and capture coverage.
 | `CategoricalReplay.LeiosFetch.Decide k` | Decide unhinted typed logs using exhaustive reconstruction and generic validation. |
 | `CategoricalReplay.LeiosFetch.ReconstructionTests` | End-to-end typed-log checks, EOF suffixes, target preservation, and exhaustive rejection. |
 | `CategoricalReplay.LeiosFetch.Report` | Parse normalized Fetch input and source maps; report categorical decisions at visible-row coordinates. |
-| `CategoricalReplay.LeiosFetch.Main` | Optional standalone Fetch entry point; normal use is through CategoricalReplay.Main. |
 | `tools/check_capture.py` / `test_capture_batch.py` | Durable all-protocol batches, provenance, coverage and runtime checks. |
 | `tools/check_log.py` | Reuse raw normalization and check selected Fetch, ChainSync, BlockFetch, TxSubmission2 or bounded Notify sessions. |
 | `tools/test_cli.py` | Compiled CLI regressions and comparison against the original checker. |
