@@ -17,8 +17,7 @@ import subprocess
 import time
 
 HERE = Path(__file__).resolve().parent
-ROOT = next(parent for parent in HERE.parents if (parent / 'src/csp-ptree.agda-lib').is_file())
-LEGACY = ROOT / 'src/Cardano_network/Replay/Main.agda'
+LEGACY = HERE.parent.parent / 'Main.agda'
 STATUS_CODES = {'accepted-prefix': 0, 'protocol-rejected': 1, 'invalid-input': 2, 'undetermined': 3}
 SILENCED = 'driver-log-no-request-votes'
 RTS = ['+RTS', '-M512M', '-RTS']
@@ -290,10 +289,11 @@ def execute_manifest(binary, case, out, timeout):
             'seconds': round(time.monotonic() - start, 3), 'report': str(out / (case['name'] + '.json'))}
 
 
-def legacy_hashes():
+def legacy_hashes(root):
     """Record HEAD and working-tree hashes without compiling or changing Main."""
-    result = subprocess.run(['git', 'show', 'HEAD:src/Cardano_network/Replay/Main.agda'],
-                            cwd=ROOT, capture_output=True, timeout=10, check=True)
+    relative = LEGACY.relative_to(root).as_posix()
+    result = subprocess.run(['git', 'show', 'HEAD:' + relative],
+                            cwd=root, capture_output=True, timeout=10, check=True)
     return {'path': str(LEGACY), 'head_sha256': hashlib.sha256(result.stdout).hexdigest(),
             'before_sha256': sha256(LEGACY)}
 
@@ -344,11 +344,14 @@ def main():
     binary, out = args.binary.resolve(), args.out.resolve()
     if not binary.is_file() or not os.access(binary, os.X_OK):
         parser.error('--binary must name an existing executable supplied by the caller')
-    if out.is_relative_to(ROOT) or out.exists():
+    root = Path(subprocess.check_output(
+        ['git', 'rev-parse', '--show-toplevel'], cwd=HERE, timeout=10, text=True,
+    ).strip()).resolve()
+    if out.is_relative_to(root) or out.exists():
         parser.error('--out must be a new/nonexistent directory outside the repository')
     out.mkdir(parents=True)
     (out / 'fixtures').mkdir()
-    legacy = legacy_hashes()
+    legacy = legacy_hashes(root)
     report = {'schema': 'lookahead-compiled-cli-regressions-v1',
               'started_at_utc': datetime.now(timezone.utc).isoformat(),
               'binary': str(binary), 'binary_sha256': sha256(binary),
