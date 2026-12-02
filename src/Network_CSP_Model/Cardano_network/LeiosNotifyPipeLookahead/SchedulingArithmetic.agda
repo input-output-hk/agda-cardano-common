@@ -118,3 +118,4 @@ send-reply = solve-∀
 -- Done Send trades reader credits for its empty Send slot.
 send-done : ∀ c cs sc pc rc → ((c + ((0 + (14 * 0 + (0 + 0))) + (cs + (8 * sc + (pc + (9 + rc)))))) + 1) ≡ (c + ((10 + (14 * 0 + (0 + 0))) + (cs + (8 * sc + (pc + (0 + rc))))))
 send-done = solve-∀
+

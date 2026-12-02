@@ -262,7 +262,7 @@ data KAcPos : Set where
   kcWmsg   : Cookie → KAcPos            -- wire-send of MsgKeepAlive c
   kcAwait  : Cookie → KAcPos            -- awaiting the response to c
   kcWdone  : KAcPos                     -- wire-send of MsgKADone
-  kcDdone  : KAcPos                     -- the client-local done event
+  kcDdone  : KAcPos                     -- legacy position, unreachable from the initial table state
   kcErr    : Cookie → Cookie → KAcPos   -- errCookie api emit (req , rsp)
   kcTerm   : KAcPos                     -- √ after the done handshake
   kcTermE  : KAcPos                     -- √ after errCookie
@@ -291,7 +291,7 @@ kaCnxt l d (kcWmsg c) (_ , input l′ d′ N2N_KeepAlive) pl | _ | _ = nothing
 kaCnxt l d kcWdone (_ , input l′ d′ N2N_KeepAlive) pl with l′ ≟ l | d′ ≟ d
 ... | yes refl | yes refl
       with pl ≟ (time₀ , FromInitiator , length₀ , keepAlive MsgKADone)
-...     | yes _ = just kcDdone
+...     | yes _ = just kcTerm
 ...     | no  _ = nothing
 kaCnxt l d kcWdone (_ , input l′ d′ N2N_KeepAlive) pl | _ | _ = nothing
 kaCnxt l d kcDdone (_ , done l′ d′ N2N_KeepAlive) _ with l′ ≟ l | d′ ≟ d
@@ -323,6 +323,7 @@ kaClientSpec l d = tableSpec (record { isFin = kaCfin ; nxt = kaCnxt l d }) kcCl
 -- KA server positions
 data KAsPos : Set where
   ksClient : KAsPos            -- awaiting a request from the wire
+  ksRecv   : Cookie → KAsPos   -- report the received cookie to the application
   ksResp   : Cookie → KAsPos   -- wire-send of the response to c
   ksDdone  : KAsPos            -- the server-local done event
   ksTerm   : KAsPos            -- √ after the done handshake
@@ -337,8 +338,13 @@ kaSnxt : Link → Dir → KAsPos
        → (at : AnyTypes (Net_Api Payload)) → ContinueType at (Maybe KAsPos)
 kaSnxt l d ksClient (_ , output l′ d′ N2N_KeepAlive)
       (t , m , len , keepAlive (MsgKeepAlive c)) with l′ ≟ l | d′ ≟ d
-... | yes refl | yes refl = just (ksResp c)
+... | yes refl | yes refl = just (ksRecv c)
 ... | _        | _        = nothing
+kaSnxt l d (ksRecv c) (_ , apiKA l′ d′ recvKACookie) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with x ≟ c
+...   | yes _ = just (ksResp c)
+...   | no  _ = nothing
+kaSnxt l d (ksRecv c) (_ , apiKA l′ d′ recvKACookie) x | _ | _ = nothing
 kaSnxt l d ksClient (_ , output l′ d′ N2N_KeepAlive)
       (t , m , len , keepAlive MsgKADone) with l′ ≟ l | d′ ≟ d
 ... | yes refl | yes refl = just ksDdone
@@ -370,7 +376,7 @@ data CScPos : Set where
   ccWfi   : List Point → CScPos     -- wire-send of MsgCSFindIntersect pts
   ccInt   : CScPos                  -- stIntersect: awaiting the intersect reply
   ccWdone : CScPos                  -- wire-send of MsgCSDone
-  ccDdone : CScPos                  -- the client-local done event
+  ccDdone : CScPos                  -- legacy position, unreachable from the initial table state
   ccMust  : CScPos                  -- stMustReply (after AwaitReply)
   ccArf   : Header × Tip → CScPos   -- api emit of recvCSRollforward
   ccArb   : Point × Tip → CScPos    -- api emit of recvCSRollback
@@ -410,7 +416,7 @@ csCnxt l d (ccWfi pts) (_ , input l′ d′ N2N_ChainSync) pl | _ | _ = nothing
 csCnxt l d ccWdone (_ , input l′ d′ N2N_ChainSync) pl with l′ ≟ l | d′ ≟ d
 ... | yes refl | yes refl
       with pl ≟ (time₀ , FromInitiator , length₀ , chainSync MsgCSDone)
-...     | yes _ = just ccDdone
+...     | yes _ = just ccTerm
 ...     | no  _ = nothing
 csCnxt l d ccWdone (_ , input l′ d′ N2N_ChainSync) pl | _ | _ = nothing
 csCnxt l d ccDdone (_ , done l′ d′ N2N_ChainSync) _ with l′ ≟ l | d′ ≟ d
@@ -589,7 +595,7 @@ data BFcPos : Set where
   bcWrr    : ChainRange → BFcPos  -- wire-send of MsgRequestRange r
   bcBusy   : BFcPos               -- awaiting StartBatch / NoBlocks
   bcWcd    : BFcPos               -- wire-send of MsgClientDone
-  bcDdone  : BFcPos               -- the client-local done event
+  bcDdone  : BFcPos               -- legacy position, unreachable from the initial table state
   bcStream : BFcPos               -- streaming: awaiting blocks / BatchDone
   bcAblk   : Block → BFcPos       -- api emit of recvBFBlock b
   bcTerm   : BFcPos               -- √ after the done handshake
@@ -617,7 +623,7 @@ bfCnxt l d (bcWrr r) (_ , input l′ d′ N2N_BlockFetch) pl | _ | _ = nothing
 bfCnxt l d bcWcd (_ , input l′ d′ N2N_BlockFetch) pl with l′ ≟ l | d′ ≟ d
 ... | yes refl | yes refl
       with pl ≟ (time₀ , FromInitiator , length₀ , blockFetch MsgClientDone)
-...     | yes _ = just bcDdone
+...     | yes _ = just bcTerm
 ...     | no  _ = nothing
 bfCnxt l d bcWcd (_ , input l′ d′ N2N_BlockFetch) pl | _ | _ = nothing
 bfCnxt l d bcDdone (_ , done l′ d′ N2N_BlockFetch) _ with l′ ≟ l | d′ ≟ d
@@ -748,7 +754,7 @@ data TScPos : Set where
   tcTxs   : TScPos                             -- txs request outstanding
   tcWri   : List Txid → TScPos                 -- wire-send of MsgTSReplyTxIds
   tcWdone : TScPos                             -- wire-send of MsgTSDone
-  tcDdone : TScPos                             -- the client-local done event
+  tcDdone : TScPos                             -- legacy position, unreachable from the initial table state
   tcWrt   : List Tx → TScPos                   -- wire-send of MsgTSReplyTxs
   tcTerm  : TScPos                             -- √ after the done handshake
 
@@ -814,7 +820,7 @@ tsCnxt l d (tcWri ids) (_ , input l′ d′ N2N_TxSubmission) pl | _ | _ = nothi
 tsCnxt l d tcWdone (_ , input l′ d′ N2N_TxSubmission) pl with l′ ≟ l | d′ ≟ d
 ... | yes refl | yes refl
       with pl ≟ (time₀ , FromInitiator , length₀ , txSubmission MsgTSDone)
-...     | yes _ = just tcDdone
+...     | yes _ = just tcTerm
 ...     | no  _ = nothing
 tsCnxt l d tcWdone (_ , input l′ d′ N2N_TxSubmission) pl | _ | _ = nothing
 tsCnxt l d tcDdone (_ , done l′ d′ N2N_TxSubmission) _ with l′ ≟ l | d′ ≟ d
@@ -1367,6 +1373,29 @@ ka-s-edge l d ksClient (_ , apiLN _ _ _) a ()
 ka-s-edge l d ksClient (_ , apiLF _ _ _) a ()
 ka-s-edge l d ksClient (_ , apiLP _ _ _) a ()
 ka-s-edge l d ksClient (_ , break _) a ()
+ka-s-edge l d (ksRecv c) (_ , input _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , output _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , sndmsg _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , rcvmsg _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , tx _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , sndack _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , rcvack _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , ack _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , done _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , apiCS _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , apiBF _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , apiTS _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , apiLN _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , apiLF _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , apiLP _ _ _) a ()
+ka-s-edge l d (ksRecv c) (_ , break _) a ()
+ka-s-edge l d (ksRecv c) (_ , apiKA _ _ sendKAMsg) a ()
+ka-s-edge l d (ksRecv c) (_ , apiKA _ _ sendKADone) a ()
+ka-s-edge l d (ksRecv c) (_ , apiKA _ _ errCookie) a ()
+ka-s-edge l d (ksRecv c) (_ , apiKA l′ d′ recvKACookie) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _    = case eq of λ ()
 ka-s-edge l d (ksResp c) (_ , input _ _ N2N_ChainSync) a ()
 ka-s-edge l d (ksResp c) (_ , input _ _ N2N_BlockFetch) a ()
 ka-s-edge l d (ksResp c) (_ , input _ _ N2N_TxSubmission) a ()

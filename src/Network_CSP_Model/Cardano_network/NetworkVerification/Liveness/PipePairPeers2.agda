@@ -878,7 +878,7 @@ csClientSrc-OO F.zero = SrcCS.OffersOnly-iter {k = CS.clientStep F.zero hi} {a =
     -- api sendCSDone: fires only on (F.zero , hi)
     mc (_ , CS.apiCSev F.zero lo sendCSDone) a ()
     mc (_ , CS.apiCSev F.zero hi sendCSDone) a refl =
-      refl , SrcCS.OffersOnly-Output refl (SrcCS.OffersOnly-Prefix₀ (λ _ → refl) SrcCS.OffersOnly-Ret)
+      refl , SrcCS.OffersOnly-Output refl SrcCS.OffersOnly-Ret
     mc (_ , CS.apiCSev (F.suc F.zero) lo sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc F.zero) hi sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc (F.suc F.zero)) lo sendCSDone) a ()
@@ -1051,7 +1051,7 @@ csClientSrc-OO (F.suc F.zero) = SrcCS.OffersOnly-iter {k = CS.clientStep (F.suc 
     mc (_ , CS.apiCSev F.zero hi sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc F.zero) lo sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc F.zero) hi sendCSDone) a refl =
-      refl , SrcCS.OffersOnly-Output refl (SrcCS.OffersOnly-Prefix₀ (λ _ → refl) SrcCS.OffersOnly-Ret)
+      refl , SrcCS.OffersOnly-Output refl SrcCS.OffersOnly-Ret
     mc (_ , CS.apiCSev (F.suc (F.suc F.zero)) lo sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc (F.suc F.zero)) hi sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc (F.suc (F.suc F.zero))) lo sendCSDone) a ()
@@ -1224,7 +1224,7 @@ csClientSrc-OO (F.suc (F.suc F.zero)) = SrcCS.OffersOnly-iter {k = CS.clientStep
     mc (_ , CS.apiCSev (F.suc F.zero) hi sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc (F.suc F.zero)) lo sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc (F.suc F.zero)) hi sendCSDone) a refl =
-      refl , SrcCS.OffersOnly-Output refl (SrcCS.OffersOnly-Prefix₀ (λ _ → refl) SrcCS.OffersOnly-Ret)
+      refl , SrcCS.OffersOnly-Output refl SrcCS.OffersOnly-Ret
     mc (_ , CS.apiCSev (F.suc (F.suc (F.suc F.zero))) lo sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc (F.suc (F.suc F.zero))) hi sendCSDone) a ()
     mc (_ , CS.apiCSev _ _ sendCSAwaitReply) a eq = case eq of λ ()
@@ -1397,7 +1397,7 @@ csClientSrc-OO (F.suc (F.suc (F.suc F.zero))) = SrcCS.OffersOnly-iter {k = CS.cl
     mc (_ , CS.apiCSev (F.suc (F.suc F.zero)) hi sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc (F.suc (F.suc F.zero))) lo sendCSDone) a ()
     mc (_ , CS.apiCSev (F.suc (F.suc (F.suc F.zero))) hi sendCSDone) a refl =
-      refl , SrcCS.OffersOnly-Output refl (SrcCS.OffersOnly-Prefix₀ (λ _ → refl) SrcCS.OffersOnly-Ret)
+      refl , SrcCS.OffersOnly-Output refl SrcCS.OffersOnly-Ret
     mc (_ , CS.apiCSev _ _ sendCSAwaitReply) a eq = case eq of λ ()
     mc (_ , CS.apiCSev _ _ sendCSRollForward) a eq = case eq of λ ()
     mc (_ , CS.apiCSev _ _ sendCSRollBackward) a eq = case eq of λ ()
@@ -2324,7 +2324,7 @@ tsClientSrc-OO F.zero = SrcTS.OffersOnly-iter {k = TS.clientStep F.zero hi} {a =
     -- api sendTSDone: fires only on (F.zero , hi)
     mc (_ , TS.apiTSev F.zero lo sendTSDone) a ()
     mc (_ , TS.apiTSev F.zero hi sendTSDone) a refl =
-      refl , SrcTS.OffersOnly-Output refl (SrcTS.OffersOnly-Prefix₀ (λ _ → refl) SrcTS.OffersOnly-Ret)
+      refl , SrcTS.OffersOnly-Output refl SrcTS.OffersOnly-Ret
     mc (_ , TS.apiTSev (F.suc F.zero) lo sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc F.zero) hi sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc (F.suc F.zero)) lo sendTSDone) a ()
@@ -2463,7 +2463,7 @@ tsClientSrc-OO (F.suc F.zero) = SrcTS.OffersOnly-iter {k = TS.clientStep (F.suc 
     mc (_ , TS.apiTSev F.zero hi sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc F.zero) lo sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc F.zero) hi sendTSDone) a refl =
-      refl , SrcTS.OffersOnly-Output refl (SrcTS.OffersOnly-Prefix₀ (λ _ → refl) SrcTS.OffersOnly-Ret)
+      refl , SrcTS.OffersOnly-Output refl SrcTS.OffersOnly-Ret
     mc (_ , TS.apiTSev (F.suc (F.suc F.zero)) lo sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc (F.suc F.zero)) hi sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc (F.suc (F.suc F.zero))) lo sendTSDone) a ()
@@ -2602,7 +2602,7 @@ tsClientSrc-OO (F.suc (F.suc F.zero)) = SrcTS.OffersOnly-iter {k = TS.clientStep
     mc (_ , TS.apiTSev (F.suc F.zero) hi sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc (F.suc F.zero)) lo sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc (F.suc F.zero)) hi sendTSDone) a refl =
-      refl , SrcTS.OffersOnly-Output refl (SrcTS.OffersOnly-Prefix₀ (λ _ → refl) SrcTS.OffersOnly-Ret)
+      refl , SrcTS.OffersOnly-Output refl SrcTS.OffersOnly-Ret
     mc (_ , TS.apiTSev (F.suc (F.suc (F.suc F.zero))) lo sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc (F.suc (F.suc F.zero))) hi sendTSDone) a ()
     mc (_ , TS.apiTSev _ _ sendTSRequestTxIdsBlocking) a eq = case eq of λ ()
@@ -2741,7 +2741,7 @@ tsClientSrc-OO (F.suc (F.suc (F.suc F.zero))) = SrcTS.OffersOnly-iter {k = TS.cl
     mc (_ , TS.apiTSev (F.suc (F.suc F.zero)) hi sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc (F.suc (F.suc F.zero))) lo sendTSDone) a ()
     mc (_ , TS.apiTSev (F.suc (F.suc (F.suc F.zero))) hi sendTSDone) a refl =
-      refl , SrcTS.OffersOnly-Output refl (SrcTS.OffersOnly-Prefix₀ (λ _ → refl) SrcTS.OffersOnly-Ret)
+      refl , SrcTS.OffersOnly-Output refl SrcTS.OffersOnly-Ret
     mc (_ , TS.apiTSev _ _ sendTSRequestTxIdsBlocking) a eq = case eq of λ ()
     -- the two new TS request/reply-reporting tags are not offered here either
     mc (_ , TS.apiTSev _ _ recvTSReplyTxIds) a eq = case eq of λ ()

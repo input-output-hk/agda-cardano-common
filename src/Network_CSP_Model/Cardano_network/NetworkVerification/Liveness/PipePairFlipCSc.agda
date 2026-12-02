@@ -118,7 +118,7 @@ data CSCRel (l : Link) : NetTree → NetTree → Set₁ where
   mDone : CSCRel l (cscIB l (SrcOpC.Ret (inj₁ CS.stDone))) (tableSpec (Tcc l) ccTerm)
   iWreq : CSCRel l (cscIB l (SrcOpC.Output (CS.sendCS l lo) valReq (SrcOpC.Ret (inj₁ CS.stCanAwait)))) (tableSpec (Tcc l) ccWreq)
   iWfi : (pts : List Point) → CSCRel l (cscIB l (SrcOpC.Output (CS.sendCS l lo) (valFi pts) (SrcOpC.Ret (inj₁ CS.stIntersect)))) (tableSpec (Tcc l) (ccWfi pts))
-  iWdone : CSCRel l (cscIB l (SrcOpC.Output (CS.sendCS l lo) valDone (SrcOpC.Prefix₀ (CS.doneCS l lo) (SrcOpC.Ret (inj₁ CS.stDone))))) (tableSpec (Tcc l) ccWdone)
+  iWdone : CSCRel l (cscIB l (SrcOpC.Output (CS.sendCS l lo) valDone (SrcOpC.Ret (inj₁ CS.stDone)))) (tableSpec (Tcc l) ccWdone)
   iDdone : CSCRel l (cscIB l (SrcOpC.Prefix₀ (CS.doneCS l lo) (SrcOpC.Ret (inj₁ CS.stDone)))) (tableSpec (Tcc l) ccDdone)
   iArf : (ht : Header × Tip) → CSCRel l (cscIB l (SrcOpC.Output ⦃ DecEqI.DecEq-× ⦄ (CS.apiCSev l lo recvCSRollforward) ht (SrcOpC.Ret (inj₁ CS.stIdle)))) (tableSpec (Tcc l) (ccArf ht))
   iArb : (pt : Point × Tip) → CSCRel l (cscIB l (SrcOpC.Output ⦃ DecEqI.DecEq-× ⦄ (CS.apiCSev l lo recvCSRollback) pt (SrcOpC.Ret (inj₁ CS.stIdle)))) (tableSpec (Tcc l) (ccArb pt))
@@ -194,12 +194,12 @@ csWfiSpec F.zero pts rewrite ≟-diagP (valFi pts) = refl
 csWfiSpec (F.suc F.zero) pts rewrite ≟-diagP (valFi pts) = refl
 csWfiSpec (F.suc (F.suc F.zero)) pts rewrite ≟-diagP (valFi pts) = refl
 csWfiSpec (F.suc (F.suc (F.suc F.zero))) pts rewrite ≟-diagP (valFi pts) = refl
-csWdoneImpl : (l : Link) → visOf (cscIB l (SrcOpC.Output (CS.sendCS l lo) valDone (SrcOpC.Prefix₀ (CS.doneCS l lo) (SrcOpC.Ret (inj₁ CS.stDone))))) (Payload , input l lo N2N_ChainSync) valDone ≡ just (cscIB l (SrcOpC.Prefix₀ (CS.doneCS l lo) (SrcOpC.Ret (inj₁ CS.stDone))))
+csWdoneImpl : (l : Link) → visOf (cscIB l (SrcOpC.Output (CS.sendCS l lo) valDone (SrcOpC.Ret (inj₁ CS.stDone)))) (Payload , input l lo N2N_ChainSync) valDone ≡ just (cscIB l (SrcOpC.Ret (inj₁ CS.stDone)))
 csWdoneImpl F.zero rewrite ≟-diagP valDone = refl
 csWdoneImpl (F.suc F.zero) rewrite ≟-diagP valDone = refl
 csWdoneImpl (F.suc (F.suc F.zero)) rewrite ≟-diagP valDone = refl
 csWdoneImpl (F.suc (F.suc (F.suc F.zero))) rewrite ≟-diagP valDone = refl
-csWdoneSpec : (l : Link) → tMenu (Tcc l) ccWdone (Payload , input l lo N2N_ChainSync) valDone ≡ just (tableSpec (Tcc l) ccDdone)
+csWdoneSpec : (l : Link) → tMenu (Tcc l) ccWdone (Payload , input l lo N2N_ChainSync) valDone ≡ just (tableSpec (Tcc l) ccTerm)
 csWdoneSpec F.zero rewrite ≟-diagP valDone = refl
 csWdoneSpec (F.suc F.zero) rewrite ≟-diagP valDone = refl
 csWdoneSpec (F.suc (F.suc F.zero)) rewrite ≟-diagP valDone = refl
@@ -604,7 +604,7 @@ ccFwdE F.zero (iWfi pts) (sVis {at = _ , break _} refl ())
 ccFwdE F.zero iWdone (sRet ())
 ccFwdE F.zero iWdone (sVis {at = _ , input F.zero lo N2N_ChainSync} {a = a} refl br)
   with a ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneSpec F.zero)) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneSpec F.zero)) τ*-refl , mDone
 ... | no _     | ()
 ccFwdE F.zero iWdone (sVis {at = _ , input F.zero hi N2N_ChainSync} refl ())
 ccFwdE F.zero iWdone (sVis {at = _ , input (F.suc F.zero) lo N2N_ChainSync} refl ())
@@ -1645,7 +1645,7 @@ ccFwdE (F.suc F.zero) iWdone (sVis {at = _ , input F.zero lo N2N_ChainSync} refl
 ccFwdE (F.suc F.zero) iWdone (sVis {at = _ , input F.zero hi N2N_ChainSync} refl ())
 ccFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc F.zero) lo N2N_ChainSync} {a = a} refl br)
   with a ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneSpec (F.suc F.zero))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneSpec (F.suc F.zero))) τ*-refl , mDone
 ... | no _     | ()
 ccFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc F.zero) hi N2N_ChainSync} refl ())
 ccFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_ChainSync} refl ())
@@ -2686,7 +2686,7 @@ ccFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc F.zero) lo N2N
 ccFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc F.zero) hi N2N_ChainSync} refl ())
 ccFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_ChainSync} {a = a} refl br)
   with a ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneSpec (F.suc (F.suc F.zero)))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneSpec (F.suc (F.suc F.zero)))) τ*-refl , mDone
 ... | no _     | ()
 ccFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) hi N2N_ChainSync} refl ())
 ccFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_ChainSync} refl ())
@@ -3727,7 +3727,7 @@ ccFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc
 ccFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) hi N2N_ChainSync} refl ())
 ccFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_ChainSync} {a = a} refl br)
   with a ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneSpec (F.suc (F.suc (F.suc F.zero))))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneSpec (F.suc (F.suc (F.suc F.zero))))) τ*-refl , mDone
 ... | no _     | ()
 ccFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_ChainSync} refl ())
 ccFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input _ _ N2N_BlockFetch} refl ())
@@ -4425,7 +4425,7 @@ ccFwdT l mDone (sSil refl) = _ , wτ τ*-refl , cDone
 ccFwdT l mDone (sTau () _)
 ccFwdT l iWreq st = ⊥-elim (noτ-ibCS l (SrcOpC.Output (CS.sendCS l lo) valReq (SrcOpC.Ret (inj₁ CS.stCanAwait))) refl st)
 ccFwdT l (iWfi pts) st = ⊥-elim (noτ-ibCS l (SrcOpC.Output (CS.sendCS l lo) (valFi pts) (SrcOpC.Ret (inj₁ CS.stIntersect))) refl st)
-ccFwdT l iWdone st = ⊥-elim (noτ-ibCS l (SrcOpC.Output (CS.sendCS l lo) valDone (SrcOpC.Prefix₀ (CS.doneCS l lo) (SrcOpC.Ret (inj₁ CS.stDone)))) refl st)
+ccFwdT l iWdone st = ⊥-elim (noτ-ibCS l (SrcOpC.Output (CS.sendCS l lo) valDone (SrcOpC.Ret (inj₁ CS.stDone))) refl st)
 ccFwdT l iDdone st = ⊥-elim (noτ-ibCS l (SrcOpC.Prefix₀ (CS.doneCS l lo) (SrcOpC.Ret (inj₁ CS.stDone))) refl st)
 ccFwdT l (iArf ht) st = ⊥-elim (noτ-ibCS l (SrcOpC.Output ⦃ DecEqI.DecEq-× ⦄ (CS.apiCSev l lo recvCSRollforward) ht (SrcOpC.Ret (inj₁ CS.stIdle))) refl st)
 ccFwdT l (iArb pt) st = ⊥-elim (noτ-ibCS l (SrcOpC.Output ⦃ DecEqI.DecEq-× ⦄ (CS.apiCSev l lo recvCSRollback) pt (SrcOpC.Ret (inj₁ CS.stIdle))) refl st)
@@ -4976,7 +4976,7 @@ ccBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} {a = pl} ref
   with l′ ≟ F.zero | d′ ≟ lo
 ccBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneImpl F.zero)) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneImpl F.zero)) τ*-refl , mDone
 ... | no _     | ()
 ccBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} refl br) | yes refl | no _ = case br of λ ()
 ccBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} refl br) | no _     | _    = case br of λ ()
@@ -5805,7 +5805,7 @@ ccBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} {a =
   with l′ ≟ (F.suc F.zero) | d′ ≟ lo
 ccBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneImpl (F.suc F.zero))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneImpl (F.suc F.zero))) τ*-refl , mDone
 ... | no _     | ()
 ccBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} refl br) | yes refl | no _ = case br of λ ()
 ccBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} refl br) | no _     | _    = case br of λ ()
@@ -6634,7 +6634,7 @@ ccBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSy
   with l′ ≟ (F.suc (F.suc F.zero)) | d′ ≟ lo
 ccBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneImpl (F.suc (F.suc F.zero)))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneImpl (F.suc (F.suc F.zero)))) τ*-refl , mDone
 ... | no _     | ()
 ccBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} refl br) | yes refl | no _ = case br of λ ()
 ccBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} refl br) | no _     | _    = case br of λ ()
@@ -7463,7 +7463,7 @@ ccBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N
   with l′ ≟ (F.suc (F.suc (F.suc F.zero))) | d′ ≟ lo
 ccBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneImpl (F.suc (F.suc (F.suc F.zero))))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (csWdoneImpl (F.suc (F.suc (F.suc F.zero))))) τ*-refl , mDone
 ... | no _     | ()
 ccBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} refl br) | yes refl | no _ = case br of λ ()
 ccBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_ChainSync} refl br) | no _     | _    = case br of λ ()
@@ -7802,7 +7802,7 @@ ccNdivL l mDone dv with dv .Diverges.next | dv .Diverges.step | dv .Diverges.res
 ... | _ | sTau () _ | _
 ccNdivL l iWreq dv = noτ-ibCS l (SrcOpC.Output (CS.sendCS l lo) valReq (SrcOpC.Ret (inj₁ CS.stCanAwait))) refl (dv .Diverges.step)
 ccNdivL l (iWfi pts) dv = noτ-ibCS l (SrcOpC.Output (CS.sendCS l lo) (valFi pts) (SrcOpC.Ret (inj₁ CS.stIntersect))) refl (dv .Diverges.step)
-ccNdivL l iWdone dv = noτ-ibCS l (SrcOpC.Output (CS.sendCS l lo) valDone (SrcOpC.Prefix₀ (CS.doneCS l lo) (SrcOpC.Ret (inj₁ CS.stDone)))) refl (dv .Diverges.step)
+ccNdivL l iWdone dv = noτ-ibCS l (SrcOpC.Output (CS.sendCS l lo) valDone (SrcOpC.Ret (inj₁ CS.stDone))) refl (dv .Diverges.step)
 ccNdivL l iDdone dv = noτ-ibCS l (SrcOpC.Prefix₀ (CS.doneCS l lo) (SrcOpC.Ret (inj₁ CS.stDone))) refl (dv .Diverges.step)
 ccNdivL l (iArf ht) dv = noτ-ibCS l (SrcOpC.Output ⦃ DecEqI.DecEq-× ⦄ (CS.apiCSev l lo recvCSRollforward) ht (SrcOpC.Ret (inj₁ CS.stIdle))) refl (dv .Diverges.step)
 ccNdivL l (iArb pt) dv = noτ-ibCS l (SrcOpC.Output ⦃ DecEqI.DecEq-× ⦄ (CS.apiCSev l lo recvCSRollback) pt (SrcOpC.Ret (inj₁ CS.stIdle))) refl (dv .Diverges.step)

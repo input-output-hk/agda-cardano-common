@@ -124,7 +124,7 @@ data TSCRel (l : Link) : NetTree → NetTree → Set₁ where
   iAriN : (a r : ℕ) → TSCRel l (tcIB l (SrcOpT.Output ⦃ DecEqI.DecEq-× ⦄ (TS.apiTSev l hi recvTSRequestTxIds) (NonBlocking , a , r) (SrcOpT.Ret (inj₁ TS.stTxIdsNonBlocking)))) (tableSpec (Ttc l) (tcAri (NonBlocking , a , r)))
   iArt : (ids : List Txid) → TSCRel l (tcIB l (SrcOpT.Output ⦃ DecEqI.DecEq-List ⦄ (TS.apiTSev l hi recvTSRequestTxs) ids (SrcOpT.Ret (inj₁ TS.stTxs)))) (tableSpec (Ttc l) (tcArt ids))
   iWri : (ids : List Txid) → TSCRel l (tcIB l (SrcOpT.Output (TS.sendTS l hi) (valRepIds ids) (SrcOpT.Ret (inj₁ TS.stIdle)))) (tableSpec (Ttc l) (tcWri ids))
-  iWdone : TSCRel l (tcIB l (SrcOpT.Output (TS.sendTS l hi) valDone (SrcOpT.Prefix₀ (TS.doneTS l hi) (SrcOpT.Ret (inj₁ TS.stDone))))) (tableSpec (Ttc l) tcWdone)
+  iWdone : TSCRel l (tcIB l (SrcOpT.Output (TS.sendTS l hi) valDone (SrcOpT.Ret (inj₁ TS.stDone)))) (tableSpec (Ttc l) tcWdone)
   iDdone : TSCRel l (tcIB l (SrcOpT.Prefix₀ (TS.doneTS l hi) (SrcOpT.Ret (inj₁ TS.stDone)))) (tableSpec (Ttc l) tcDdone)
   iWrt : (txs : List Tx) → TSCRel l (tcIB l (SrcOpT.Output (TS.sendTS l hi) (valRepTxs txs) (SrcOpT.Ret (inj₁ TS.stIdle)))) (tableSpec (Ttc l) (tcWrt txs))
   sDead : TSCRel l (deadlock {E = Net_Api Payload} {I = ExtI (Net_Api Payload)} {R = ⊤ {0ℓ}}) deadlock
@@ -195,12 +195,12 @@ tcWriSpec F.zero ids rewrite ≟-diagP (valRepIds ids) = refl
 tcWriSpec (F.suc F.zero) ids rewrite ≟-diagP (valRepIds ids) = refl
 tcWriSpec (F.suc (F.suc F.zero)) ids rewrite ≟-diagP (valRepIds ids) = refl
 tcWriSpec (F.suc (F.suc (F.suc F.zero))) ids rewrite ≟-diagP (valRepIds ids) = refl
-tcWdoneImpl : (l : Link) → visOf (tcIB l (SrcOpT.Output (TS.sendTS l hi) valDone (SrcOpT.Prefix₀ (TS.doneTS l hi) (SrcOpT.Ret (inj₁ TS.stDone))))) (Payload , input l hi N2N_TxSubmission) valDone ≡ just (tcIB l (SrcOpT.Prefix₀ (TS.doneTS l hi) (SrcOpT.Ret (inj₁ TS.stDone))))
+tcWdoneImpl : (l : Link) → visOf (tcIB l (SrcOpT.Output (TS.sendTS l hi) valDone (SrcOpT.Ret (inj₁ TS.stDone)))) (Payload , input l hi N2N_TxSubmission) valDone ≡ just (tcIB l (SrcOpT.Ret (inj₁ TS.stDone)))
 tcWdoneImpl F.zero rewrite ≟-diagP valDone = refl
 tcWdoneImpl (F.suc F.zero) rewrite ≟-diagP valDone = refl
 tcWdoneImpl (F.suc (F.suc F.zero)) rewrite ≟-diagP valDone = refl
 tcWdoneImpl (F.suc (F.suc (F.suc F.zero))) rewrite ≟-diagP valDone = refl
-tcWdoneSpec : (l : Link) → tMenu (Ttc l) tcWdone (Payload , input l hi N2N_TxSubmission) valDone ≡ just (tableSpec (Ttc l) tcDdone)
+tcWdoneSpec : (l : Link) → tMenu (Ttc l) tcWdone (Payload , input l hi N2N_TxSubmission) valDone ≡ just (tableSpec (Ttc l) tcTerm)
 tcWdoneSpec F.zero rewrite ≟-diagP valDone = refl
 tcWdoneSpec (F.suc F.zero) rewrite ≟-diagP valDone = refl
 tcWdoneSpec (F.suc (F.suc F.zero)) rewrite ≟-diagP valDone = refl
@@ -869,7 +869,7 @@ tcFwdE F.zero iWdone (sVis {at = _ , input _ _ N2N_BlockFetch} refl ())
 tcFwdE F.zero iWdone (sVis {at = _ , input F.zero lo N2N_TxSubmission} refl ())
 tcFwdE F.zero iWdone (sVis {at = _ , input F.zero hi N2N_TxSubmission} {a = a} refl br)
   with a ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneSpec F.zero)) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneSpec F.zero)) τ*-refl , mDone
 ... | no _     | ()
 tcFwdE F.zero iWdone (sVis {at = _ , input (F.suc F.zero) lo N2N_TxSubmission} refl ())
 tcFwdE F.zero iWdone (sVis {at = _ , input (F.suc F.zero) hi N2N_TxSubmission} refl ())
@@ -1626,7 +1626,7 @@ tcFwdE (F.suc F.zero) iWdone (sVis {at = _ , input F.zero hi N2N_TxSubmission} r
 tcFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc F.zero) lo N2N_TxSubmission} refl ())
 tcFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc F.zero) hi N2N_TxSubmission} {a = a} refl br)
   with a ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneSpec (F.suc F.zero))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneSpec (F.suc F.zero))) τ*-refl , mDone
 ... | no _     | ()
 tcFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_TxSubmission} refl ())
 tcFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) hi N2N_TxSubmission} refl ())
@@ -2383,7 +2383,7 @@ tcFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc F.zero) hi N2N
 tcFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_TxSubmission} refl ())
 tcFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) hi N2N_TxSubmission} {a = a} refl br)
   with a ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneSpec (F.suc (F.suc F.zero)))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneSpec (F.suc (F.suc F.zero)))) τ*-refl , mDone
 ... | no _     | ()
 tcFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_TxSubmission} refl ())
 tcFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_TxSubmission} refl ())
@@ -3140,7 +3140,7 @@ tcFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc
 tcFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_TxSubmission} refl ())
 tcFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_TxSubmission} {a = a} refl br)
   with a ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneSpec (F.suc (F.suc (F.suc F.zero))))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneSpec (F.suc (F.suc (F.suc F.zero))))) τ*-refl , mDone
 ... | no _     | ()
 tcFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input _ _ N2N_KeepAlive} refl ())
 tcFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input _ _ N2N_LeiosNotify} refl ())
@@ -3293,7 +3293,7 @@ tcFwdT l (iAriB a r) st = ⊥-elim (noτ-ibTS l (SrcOpT.Output ⦃ DecEqI.DecEq-
 tcFwdT l (iAriN a r) st = ⊥-elim (noτ-ibTS l (SrcOpT.Output ⦃ DecEqI.DecEq-× ⦄ (TS.apiTSev l hi recvTSRequestTxIds) (NonBlocking , a , r) (SrcOpT.Ret (inj₁ TS.stTxIdsNonBlocking))) refl st)
 tcFwdT l (iArt ids) st = ⊥-elim (noτ-ibTS l (SrcOpT.Output ⦃ DecEqI.DecEq-List ⦄ (TS.apiTSev l hi recvTSRequestTxs) ids (SrcOpT.Ret (inj₁ TS.stTxs))) refl st)
 tcFwdT l (iWri ids) st = ⊥-elim (noτ-ibTS l (SrcOpT.Output (TS.sendTS l hi) (valRepIds ids) (SrcOpT.Ret (inj₁ TS.stIdle))) refl st)
-tcFwdT l iWdone st = ⊥-elim (noτ-ibTS l (SrcOpT.Output (TS.sendTS l hi) valDone (SrcOpT.Prefix₀ (TS.doneTS l hi) (SrcOpT.Ret (inj₁ TS.stDone)))) refl st)
+tcFwdT l iWdone st = ⊥-elim (noτ-ibTS l (SrcOpT.Output (TS.sendTS l hi) valDone (SrcOpT.Ret (inj₁ TS.stDone))) refl st)
 tcFwdT l iDdone st = ⊥-elim (noτ-ibTS l (SrcOpT.Prefix₀ (TS.doneTS l hi) (SrcOpT.Ret (inj₁ TS.stDone))) refl st)
 tcFwdT l (iWrt txs) st = ⊥-elim (noτ-ibTS l (SrcOpT.Output (TS.sendTS l hi) (valRepTxs txs) (SrcOpT.Ret (inj₁ TS.stIdle))) refl st)
 tcFwdT l sDead (sSil ())
@@ -3945,7 +3945,7 @@ tcBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} {a = pl} 
   with l′ ≟ F.zero | d′ ≟ hi
 tcBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneImpl F.zero)) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneImpl F.zero)) τ*-refl , mDone
 ... | no _     | ()
 tcBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} refl br) | yes refl | no _ = case br of λ ()
 tcBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} refl br) | no _     | _    = case br of λ ()
@@ -4704,7 +4704,7 @@ tcBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} {
   with l′ ≟ (F.suc F.zero) | d′ ≟ hi
 tcBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneImpl (F.suc F.zero))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneImpl (F.suc F.zero))) τ*-refl , mDone
 ... | no _     | ()
 tcBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} refl br) | yes refl | no _ = case br of λ ()
 tcBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} refl br) | no _     | _    = case br of λ ()
@@ -5463,7 +5463,7 @@ tcBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmi
   with l′ ≟ (F.suc (F.suc F.zero)) | d′ ≟ hi
 tcBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneImpl (F.suc (F.suc F.zero)))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneImpl (F.suc (F.suc F.zero)))) τ*-refl , mDone
 ... | no _     | ()
 tcBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} refl br) | yes refl | no _ = case br of λ ()
 tcBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} refl br) | no _     | _    = case br of λ ()
@@ -6222,7 +6222,7 @@ tcBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N
   with l′ ≟ (F.suc (F.suc (F.suc F.zero))) | d′ ≟ hi
 tcBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valDone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneImpl (F.suc (F.suc (F.suc F.zero))))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (tcWdoneImpl (F.suc (F.suc (F.suc F.zero))))) τ*-refl , mDone
 ... | no _     | ()
 tcBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} refl br) | yes refl | no _ = case br of λ ()
 tcBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_TxSubmission} refl br) | no _     | _    = case br of λ ()
@@ -6390,7 +6390,7 @@ tcNdivL l (iAriB a r) dv = noτ-ibTS l (SrcOpT.Output ⦃ DecEqI.DecEq-× ⦄ (T
 tcNdivL l (iAriN a r) dv = noτ-ibTS l (SrcOpT.Output ⦃ DecEqI.DecEq-× ⦄ (TS.apiTSev l hi recvTSRequestTxIds) (NonBlocking , a , r) (SrcOpT.Ret (inj₁ TS.stTxIdsNonBlocking))) refl (dv .Diverges.step)
 tcNdivL l (iArt ids) dv = noτ-ibTS l (SrcOpT.Output ⦃ DecEqI.DecEq-List ⦄ (TS.apiTSev l hi recvTSRequestTxs) ids (SrcOpT.Ret (inj₁ TS.stTxs))) refl (dv .Diverges.step)
 tcNdivL l (iWri ids) dv = noτ-ibTS l (SrcOpT.Output (TS.sendTS l hi) (valRepIds ids) (SrcOpT.Ret (inj₁ TS.stIdle))) refl (dv .Diverges.step)
-tcNdivL l iWdone dv = noτ-ibTS l (SrcOpT.Output (TS.sendTS l hi) valDone (SrcOpT.Prefix₀ (TS.doneTS l hi) (SrcOpT.Ret (inj₁ TS.stDone)))) refl (dv .Diverges.step)
+tcNdivL l iWdone dv = noτ-ibTS l (SrcOpT.Output (TS.sendTS l hi) valDone (SrcOpT.Ret (inj₁ TS.stDone))) refl (dv .Diverges.step)
 tcNdivL l iDdone dv = noτ-ibTS l (SrcOpT.Prefix₀ (TS.doneTS l hi) (SrcOpT.Ret (inj₁ TS.stDone))) refl (dv .Diverges.step)
 tcNdivL l (iWrt txs) dv = noτ-ibTS l (SrcOpT.Output (TS.sendTS l hi) (valRepTxs txs) (SrcOpT.Ret (inj₁ TS.stIdle))) refl (dv .Diverges.step)
 tcNdivL l sDead dv = deadlock-no-τ (dv .Diverges.step)

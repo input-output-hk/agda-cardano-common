@@ -17,8 +17,8 @@ import subprocess
 import time
 
 HERE = Path(__file__).resolve().parent
-ROOT = next(parent for parent in HERE.parents if (parent / '.git').exists())
-LEGACY = HERE.parent.parent / 'Main.agda'
+ROOT = next(parent for parent in HERE.parents if (parent / 'src/csp-ptree.agda-lib').is_file())
+LEGACY = ROOT / 'src/Cardano_network/Replay/Main.agda'
 STATUS_CODES = {'accepted-prefix': 0, 'protocol-rejected': 1, 'invalid-input': 2, 'undetermined': 3}
 SILENCED = 'driver-log-no-request-votes'
 RTS = ['+RTS', '-M512M', '-RTS']
@@ -292,16 +292,9 @@ def execute_manifest(binary, case, out, timeout):
 
 def legacy_hashes():
     """Record HEAD and working-tree hashes without compiling or changing Main."""
-    relative = LEGACY.relative_to(ROOT).as_posix()
-    entry = subprocess.run(['git', 'ls-tree', '-z', 'HEAD', '--', relative],
-                           cwd=ROOT, capture_output=True, timeout=10, check=True)
-    # The legacy CLI may first appear in the merge being tested.
-    head_sha256 = None
-    if entry.stdout:
-        result = subprocess.run(['git', 'show', 'HEAD:' + relative],
-                                cwd=ROOT, capture_output=True, timeout=10, check=True)
-        head_sha256 = hashlib.sha256(result.stdout).hexdigest()
-    return {'path': str(LEGACY), 'head_sha256': head_sha256,
+    result = subprocess.run(['git', 'show', 'HEAD:src/Cardano_network/Replay/Main.agda'],
+                            cwd=ROOT, capture_output=True, timeout=10, check=True)
+    return {'path': str(LEGACY), 'head_sha256': hashlib.sha256(result.stdout).hexdigest(),
             'before_sha256': sha256(LEGACY)}
 
 

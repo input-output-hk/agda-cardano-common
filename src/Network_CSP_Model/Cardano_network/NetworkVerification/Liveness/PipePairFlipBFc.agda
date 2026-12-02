@@ -162,7 +162,7 @@ data BFCRel (l : Link) : NetTree → NetTree → Set₁ where
   rS : BFCRel l (bcIB l (SrcOpB.Ret (inj₁ BF.stStreaming))) (tableSpec (Tbc l) bcStream)
   rD : BFCRel l (bcIB l (SrcOpB.Ret (inj₁ BF.stDone))) (tableSpec (Tbc l) bcTerm)
   wRr : (r : ChainRange) → BFCRel l (bcIB l (SrcOpB.Output (BF.sendBF l lo) (valRR r) (SrcOpB.Ret (inj₁ BF.stBusy)))) (tableSpec (Tbc l) (bcWrr r))
-  wCd : BFCRel l (bcIB l (SrcOpB.Output (BF.sendBF l lo) valCD (SrcOpB.Prefix₀ (BF.doneBF l lo) (SrcOpB.Ret (inj₁ BF.stDone))))) (tableSpec (Tbc l) bcWcd)
+  wCd : BFCRel l (bcIB l (SrcOpB.Output (BF.sendBF l lo) valCD (SrcOpB.Ret (inj₁ BF.stDone)))) (tableSpec (Tbc l) bcWcd)
   dD : BFCRel l (bcIB l (SrcOpB.Prefix₀ (BF.doneBF l lo) (SrcOpB.Ret (inj₁ BF.stDone)))) (tableSpec (Tbc l) bcDdone)
   aB : (b : Block) → BFCRel l (bcIB l (SrcOpB.Output (BF.apiBFev l lo recvBFBlock) b (SrcOpB.Ret (inj₁ BF.stStreaming)))) (tableSpec (Tbc l) (bcAblk b))
   xD : BFCRel l (deadlock {E = Net_Api Payload} {I = ExtI (Net_Api Payload)} {R = ⊤ {0ℓ}}) deadlock
@@ -214,12 +214,12 @@ bfcWrrSpec F.zero r rewrite ≟-diagP (valRR r) = refl
 bfcWrrSpec (F.suc F.zero) r rewrite ≟-diagP (valRR r) = refl
 bfcWrrSpec (F.suc (F.suc F.zero)) r rewrite ≟-diagP (valRR r) = refl
 bfcWrrSpec (F.suc (F.suc (F.suc F.zero))) r rewrite ≟-diagP (valRR r) = refl
-bfcWcdImpl : (l : Link) → visOf (bcIB l (SrcOpB.Output (BF.sendBF l lo) valCD (SrcOpB.Prefix₀ (BF.doneBF l lo) (SrcOpB.Ret (inj₁ BF.stDone))))) (Payload , input l lo N2N_BlockFetch) valCD ≡ just (bcIB l (SrcOpB.Prefix₀ (BF.doneBF l lo) (SrcOpB.Ret (inj₁ BF.stDone))))
+bfcWcdImpl : (l : Link) → visOf (bcIB l (SrcOpB.Output (BF.sendBF l lo) valCD (SrcOpB.Ret (inj₁ BF.stDone)))) (Payload , input l lo N2N_BlockFetch) valCD ≡ just (bcIB l (SrcOpB.Ret (inj₁ BF.stDone)))
 bfcWcdImpl F.zero rewrite ≟-diagP valCD = refl
 bfcWcdImpl (F.suc F.zero) rewrite ≟-diagP valCD = refl
 bfcWcdImpl (F.suc (F.suc F.zero)) rewrite ≟-diagP valCD = refl
 bfcWcdImpl (F.suc (F.suc (F.suc F.zero))) rewrite ≟-diagP valCD = refl
-bfcWcdSpec : (l : Link) → tMenu (Tbc l) bcWcd (Payload , input l lo N2N_BlockFetch) valCD ≡ just (tableSpec (Tbc l) bcDdone)
+bfcWcdSpec : (l : Link) → tMenu (Tbc l) bcWcd (Payload , input l lo N2N_BlockFetch) valCD ≡ just (tableSpec (Tbc l) bcTerm)
 bfcWcdSpec F.zero rewrite ≟-diagP valCD = refl
 bfcWcdSpec (F.suc F.zero) rewrite ≟-diagP valCD = refl
 bfcWcdSpec (F.suc (F.suc F.zero)) rewrite ≟-diagP valCD = refl
@@ -468,7 +468,7 @@ bfcFwdE F.zero wCd (sVis {at = _ , input (F.suc F.zero) lo N2N_BlockFetch} refl 
 bfcFwdE F.zero wCd (sVis {at = _ , input F.zero hi N2N_BlockFetch} refl ())
 bfcFwdE F.zero wCd (sVis {at = _ , input F.zero lo N2N_BlockFetch} {a = a} refl br)
   with a ≟ valCD | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdSpec F.zero)) τ*-refl , dD
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdSpec F.zero)) τ*-refl , rD
 ... | no _     | ()
 bfcFwdE F.zero wCd (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_BlockFetch} refl ())
 bfcFwdE F.zero wCd (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_BlockFetch} refl ())
@@ -884,7 +884,7 @@ bfcFwdE (F.suc F.zero) wCd (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_B
 bfcFwdE (F.suc F.zero) wCd (sVis {at = _ , input (F.suc F.zero) hi N2N_BlockFetch} refl ())
 bfcFwdE (F.suc F.zero) wCd (sVis {at = _ , input (F.suc F.zero) lo N2N_BlockFetch} {a = a} refl br)
   with a ≟ valCD | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdSpec (F.suc F.zero))) τ*-refl , dD
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdSpec (F.suc F.zero))) τ*-refl , rD
 ... | no _     | ()
 bfcFwdE (F.suc F.zero) wCd (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_BlockFetch} refl ())
 bfcFwdE (F.suc F.zero) wCd (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_BlockFetch} refl ())
@@ -1300,7 +1300,7 @@ bfcFwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input (F.suc F.zero) lo N2N_B
 bfcFwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input (F.suc (F.suc F.zero)) hi N2N_BlockFetch} refl ())
 bfcFwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_BlockFetch} {a = a} refl br)
   with a ≟ valCD | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdSpec (F.suc (F.suc F.zero)))) τ*-refl , dD
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdSpec (F.suc (F.suc F.zero)))) τ*-refl , rD
 ... | no _     | ()
 bfcFwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_BlockFetch} refl ())
 bfcFwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_BlockFetch} refl ())
@@ -1716,7 +1716,7 @@ bfcFwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input (F.suc F.zero) 
 bfcFwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_BlockFetch} refl ())
 bfcFwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_BlockFetch} {a = a} refl br)
   with a ≟ valCD | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdSpec (F.suc (F.suc (F.suc F.zero))))) τ*-refl , dD
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdSpec (F.suc (F.suc (F.suc F.zero))))) τ*-refl , rD
 ... | no _     | ()
 bfcFwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input (F.suc (F.suc F.zero)) hi N2N_BlockFetch} refl ())
 bfcFwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_BlockFetch} refl ())
@@ -1919,7 +1919,7 @@ bfcFwdT l rS (sTau () _)
 bfcFwdT l rD (sSil refl) = _ , wτ τ*-refl , qT
 bfcFwdT l rD (sTau () _)
 bfcFwdT l (wRr r) st = ⊥-elim (noτ-ibBC l (SrcOpB.Output (BF.sendBF l lo) (valRR r) (SrcOpB.Ret (inj₁ BF.stBusy))) refl st)
-bfcFwdT l wCd st = ⊥-elim (noτ-ibBC l (SrcOpB.Output (BF.sendBF l lo) valCD (SrcOpB.Prefix₀ (BF.doneBF l lo) (SrcOpB.Ret (inj₁ BF.stDone)))) refl st)
+bfcFwdT l wCd st = ⊥-elim (noτ-ibBC l (SrcOpB.Output (BF.sendBF l lo) valCD (SrcOpB.Ret (inj₁ BF.stDone))) refl st)
 bfcFwdT l dD st = ⊥-elim (noτ-ibBC l (SrcOpB.Prefix₀ (BF.doneBF l lo) (SrcOpB.Ret (inj₁ BF.stDone))) refl st)
 bfcFwdT l (aB b) st = ⊥-elim (noτ-ibBC l (SrcOpB.Output (BF.apiBFev l lo recvBFBlock) b (SrcOpB.Ret (inj₁ BF.stStreaming))) refl st)
 bfcFwdT l xD (sSil ())
@@ -2201,7 +2201,7 @@ bfcBwdE F.zero wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} {a = pl} refl
   with l′ ≟ F.zero | d′ ≟ lo
 bfcBwdE F.zero wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valCD | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdImpl F.zero)) τ*-refl , dD
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdImpl F.zero)) τ*-refl , rD
 ... | no _     | ()
 bfcBwdE F.zero wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} refl br) | yes refl | no _ = case br of λ ()
 bfcBwdE F.zero wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} refl br) | no _     | _    = case br of λ ()
@@ -2564,7 +2564,7 @@ bfcBwdE (F.suc F.zero) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} {a = 
   with l′ ≟ (F.suc F.zero) | d′ ≟ lo
 bfcBwdE (F.suc F.zero) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valCD | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdImpl (F.suc F.zero))) τ*-refl , dD
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdImpl (F.suc F.zero))) τ*-refl , rD
 ... | no _     | ()
 bfcBwdE (F.suc F.zero) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} refl br) | yes refl | no _ = case br of λ ()
 bfcBwdE (F.suc F.zero) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} refl br) | no _     | _    = case br of λ ()
@@ -2927,7 +2927,7 @@ bfcBwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetc
   with l′ ≟ (F.suc (F.suc F.zero)) | d′ ≟ lo
 bfcBwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valCD | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdImpl (F.suc (F.suc F.zero)))) τ*-refl , dD
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdImpl (F.suc (F.suc F.zero)))) τ*-refl , rD
 ... | no _     | ()
 bfcBwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} refl br) | yes refl | no _ = case br of λ ()
 bfcBwdE (F.suc (F.suc F.zero)) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} refl br) | no _     | _    = case br of λ ()
@@ -3290,7 +3290,7 @@ bfcBwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input l′ d′ N2N_B
   with l′ ≟ (F.suc (F.suc (F.suc F.zero))) | d′ ≟ lo
 bfcBwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valCD | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdImpl (F.suc (F.suc (F.suc F.zero))))) τ*-refl , dD
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (bfcWcdImpl (F.suc (F.suc (F.suc F.zero))))) τ*-refl , rD
 ... | no _     | ()
 bfcBwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} refl br) | yes refl | no _ = case br of λ ()
 bfcBwdE (F.suc (F.suc (F.suc F.zero))) wCd (sVis {at = _ , input l′ d′ N2N_BlockFetch} refl br) | no _     | _    = case br of λ ()
@@ -3418,7 +3418,7 @@ bfcNdivL l rD dv with dv .Diverges.next | dv .Diverges.step | dv .Diverges.rest
 ... | _ | sSil refl | rest = noτ-retBC l (rest .Diverges.step)
 ... | _ | sTau () _ | _
 bfcNdivL l (wRr r) dv = noτ-ibBC l (SrcOpB.Output (BF.sendBF l lo) (valRR r) (SrcOpB.Ret (inj₁ BF.stBusy))) refl (dv .Diverges.step)
-bfcNdivL l wCd dv = noτ-ibBC l (SrcOpB.Output (BF.sendBF l lo) valCD (SrcOpB.Prefix₀ (BF.doneBF l lo) (SrcOpB.Ret (inj₁ BF.stDone)))) refl (dv .Diverges.step)
+bfcNdivL l wCd dv = noτ-ibBC l (SrcOpB.Output (BF.sendBF l lo) valCD (SrcOpB.Ret (inj₁ BF.stDone))) refl (dv .Diverges.step)
 bfcNdivL l dD dv = noτ-ibBC l (SrcOpB.Prefix₀ (BF.doneBF l lo) (SrcOpB.Ret (inj₁ BF.stDone))) refl (dv .Diverges.step)
 bfcNdivL l (aB b) dv = noτ-ibBC l (SrcOpB.Output (BF.apiBFev l lo recvBFBlock) b (SrcOpB.Ret (inj₁ BF.stStreaming))) refl (dv .Diverges.step)
 bfcNdivL l xD dv = deadlock-no-τ (dv .Diverges.step)

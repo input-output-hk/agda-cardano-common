@@ -70,6 +70,8 @@ apiLinkAlpha l (_ , apiKA  l′ _ _) _ = l′ ≡ l
 apiLinkAlpha l (_ , apiLN  l′ _ _) _ = l′ ≡ l
 apiLinkAlpha l (_ , apiLF  l′ _ _) _ = l′ ≡ l
 apiLinkAlpha l (_ , apiLP  l′ _ _) _ = l′ ≡ l
+apiLinkAlpha l (_ , store  l′ _ _) _ = l′ ≡ l
+apiLinkAlpha l (_ , env    l′ _ _) _ = l′ ≡ l
 apiLinkAlpha l (_ , break  l′)     _ = l′ ≡ l
 
 -- distinct links confine disjoint alphabets (one event has one link)
@@ -90,6 +92,8 @@ apiLinkAlpha-disj l≢l′ (_ , apiKA  _ _ _) _ refl q = l≢l′ q
 apiLinkAlpha-disj l≢l′ (_ , apiLN  _ _ _) _ refl q = l≢l′ q
 apiLinkAlpha-disj l≢l′ (_ , apiLF  _ _ _) _ refl q = l≢l′ q
 apiLinkAlpha-disj l≢l′ (_ , apiLP  _ _ _) _ refl q = l≢l′ q
+apiLinkAlpha-disj l≢l′ (_ , store  _ _ _) _ refl q = l≢l′ q
+apiLinkAlpha-disj l≢l′ (_ , env    _ _ _) _ refl q = l≢l′ q
 apiLinkAlpha-disj l≢l′ (_ , break  _)     _ refl q = l≢l′ q
 
 -- the two consume-side links are distinct (linkBD = #2, linkCD = #3)
@@ -300,7 +304,7 @@ kaClientSpec-onLink : (l : Link) (d : Dir)
 kaClientSpec-onLink l d =
   tableSpec-OffersOnly (apiLinkAlpha l) _ (ka-c-edge-link l d) kcClient
 
--- KA server: every fired edge is a keepAlive wire event on (N2N_KeepAlive , d)
+-- KA server: wire, cookie-report and termination edges stay on the same link.
 ka-s-edge-link : (l : Link) (d : Dir)
           → ∀ q at a {q′} → kaSnxt l d q at a ≡ just q′
           → apiLinkAlpha l at a
@@ -341,6 +345,29 @@ ka-s-edge-link l d ksClient (_ , apiLN _ _ _) a ()
 ka-s-edge-link l d ksClient (_ , apiLF _ _ _) a ()
 ka-s-edge-link l d ksClient (_ , apiLP _ _ _) a ()
 ka-s-edge-link l d ksClient (_ , break _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , input _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , output _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , sndmsg _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , rcvmsg _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , tx _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , sndack _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , rcvack _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , ack _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , done _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiCS _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiBF _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiTS _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiLN _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiLF _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiLP _ _ _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , break _) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiKA _ _ sendKAMsg) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiKA _ _ sendKADone) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiKA _ _ errCookie) a ()
+ka-s-edge-link l d (ksRecv c) (_ , apiKA l′ d′ recvKACookie) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _    = case eq of λ ()
 ka-s-edge-link l d (ksResp c) (_ , input _ _ N2N_ChainSync) a ()
 ka-s-edge-link l d (ksResp c) (_ , input _ _ N2N_BlockFetch) a ()
 ka-s-edge-link l d (ksResp c) (_ , input _ _ N2N_TxSubmission) a ()

@@ -215,7 +215,7 @@ data KACRel (l : Link) : NetTree → NetTree → Set₁ where
   mServer : (c : Cookie) → KACRel l (kacIB l (SrcOp.Ret (inj₁ (stServer c)))) (tableSpec (Tkc l) (kcAwait c))
   mDone : KACRel l (kacIB l (SrcOp.Ret (inj₁ stDone))) (tableSpec (Tkc l) kcTerm)
   iWmsg : (c : Cookie) → KACRel l (kacIB l (SrcOp.Output (sendKA l lo) (valMsg c) (SrcOp.Ret (inj₁ (stServer c))))) (tableSpec (Tkc l) (kcWmsg c))
-  iWdone : KACRel l (kacIB l (SrcOp.Output (sendKA l lo) valKAdone (SrcOp.Prefix₀ (doneKA l lo) (SrcOp.Ret (inj₁ stDone))))) (tableSpec (Tkc l) kcWdone)
+  iWdone : KACRel l (kacIB l (SrcOp.Output (sendKA l lo) valKAdone (SrcOp.Ret (inj₁ stDone)))) (tableSpec (Tkc l) kcWdone)
   iDdone : KACRel l (kacIB l (SrcOp.Prefix₀ (doneKA l lo) (SrcOp.Ret (inj₁ stDone)))) (tableSpec (Tkc l) kcDdone)
   cDead : KACRel l (deadlock {E = Net_Api Payload} {I = ExtI (Net_Api Payload)} {R = ⊤ {0ℓ}}) deadlock
 
@@ -268,12 +268,12 @@ kcWmsgSpec F.zero c rewrite ≟-diagP (valMsg c) = refl
 kcWmsgSpec (F.suc F.zero) c rewrite ≟-diagP (valMsg c) = refl
 kcWmsgSpec (F.suc (F.suc F.zero)) c rewrite ≟-diagP (valMsg c) = refl
 kcWmsgSpec (F.suc (F.suc (F.suc F.zero))) c rewrite ≟-diagP (valMsg c) = refl
-kcWdnImpl : (l : Link) → visOf (kacIB l (SrcOp.Output (sendKA l lo) valKAdone (SrcOp.Prefix₀ (doneKA l lo) (SrcOp.Ret (inj₁ stDone))))) (Payload , input l lo N2N_KeepAlive) valKAdone ≡ just (kacIB l (SrcOp.Prefix₀ (doneKA l lo) (SrcOp.Ret (inj₁ stDone))))
+kcWdnImpl : (l : Link) → visOf (kacIB l (SrcOp.Output (sendKA l lo) valKAdone (SrcOp.Ret (inj₁ stDone)))) (Payload , input l lo N2N_KeepAlive) valKAdone ≡ just (kacIB l (SrcOp.Ret (inj₁ stDone)))
 kcWdnImpl F.zero rewrite ≟-diagP valKAdone = refl
 kcWdnImpl (F.suc F.zero) rewrite ≟-diagP valKAdone = refl
 kcWdnImpl (F.suc (F.suc F.zero)) rewrite ≟-diagP valKAdone = refl
 kcWdnImpl (F.suc (F.suc (F.suc F.zero))) rewrite ≟-diagP valKAdone = refl
-kcWdnSpec : (l : Link) → tMenu (Tkc l) kcWdone (Payload , input l lo N2N_KeepAlive) valKAdone ≡ just (tableSpec (Tkc l) kcDdone)
+kcWdnSpec : (l : Link) → tMenu (Tkc l) kcWdone (Payload , input l lo N2N_KeepAlive) valKAdone ≡ just (tableSpec (Tkc l) kcTerm)
 kcWdnSpec F.zero rewrite ≟-diagP valKAdone = refl
 kcWdnSpec (F.suc F.zero) rewrite ≟-diagP valKAdone = refl
 kcWdnSpec (F.suc (F.suc F.zero)) rewrite ≟-diagP valKAdone = refl
@@ -437,7 +437,7 @@ kacFwdE F.zero iWdone (sVis {at = _ , input (F.suc F.zero) lo N2N_KeepAlive} ref
 kacFwdE F.zero iWdone (sVis {at = _ , input F.zero hi N2N_KeepAlive} refl ())
 kacFwdE F.zero iWdone (sVis {at = _ , input F.zero lo N2N_KeepAlive} {a = a} refl br)
   with a ≟ valKAdone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnSpec F.zero)) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnSpec F.zero)) τ*-refl , mDone
 ... | no _     | ()
 kacFwdE F.zero iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_KeepAlive} refl ())
 kacFwdE F.zero iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_KeepAlive} refl ())
@@ -675,7 +675,7 @@ kacFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2
 kacFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc F.zero) hi N2N_KeepAlive} refl ())
 kacFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc F.zero) lo N2N_KeepAlive} {a = a} refl br)
   with a ≟ valKAdone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnSpec (F.suc F.zero))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnSpec (F.suc F.zero))) τ*-refl , mDone
 ... | no _     | ()
 kacFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_KeepAlive} refl ())
 kacFwdE (F.suc F.zero) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_KeepAlive} refl ())
@@ -913,7 +913,7 @@ kacFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc F.zero) lo N2
 kacFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) hi N2N_KeepAlive} refl ())
 kacFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_KeepAlive} {a = a} refl br)
   with a ≟ valKAdone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnSpec (F.suc (F.suc F.zero)))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnSpec (F.suc (F.suc F.zero)))) τ*-refl , mDone
 ... | no _     | ()
 kacFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_KeepAlive} refl ())
 kacFwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_KeepAlive} refl ())
@@ -1151,7 +1151,7 @@ kacFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc F.zer
 kacFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) hi N2N_KeepAlive} refl ())
 kacFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc (F.suc F.zero))) lo N2N_KeepAlive} {a = a} refl br)
   with a ≟ valKAdone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnSpec (F.suc (F.suc (F.suc F.zero))))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnSpec (F.suc (F.suc (F.suc F.zero))))) τ*-refl , mDone
 ... | no _     | ()
 kacFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) hi N2N_KeepAlive} refl ())
 kacFwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input (F.suc (F.suc F.zero)) lo N2N_KeepAlive} refl ())
@@ -1248,7 +1248,7 @@ kacFwdT l (mServer c) (sTau () _)
 kacFwdT l mDone (sSil refl) = _ , wτ τ*-refl , cTerm
 kacFwdT l mDone (sTau () _)
 kacFwdT l (iWmsg c) st = ⊥-elim (noτ-ibKC l (SrcOp.Output (sendKA l lo) (valMsg c) (SrcOp.Ret (inj₁ (stServer c)))) refl st)
-kacFwdT l iWdone st = ⊥-elim (noτ-ibKC l (SrcOp.Output (sendKA l lo) valKAdone (SrcOp.Prefix₀ (doneKA l lo) (SrcOp.Ret (inj₁ stDone)))) refl st)
+kacFwdT l iWdone st = ⊥-elim (noτ-ibKC l (SrcOp.Output (sendKA l lo) valKAdone (SrcOp.Ret (inj₁ stDone))) refl st)
 kacFwdT l iDdone st = ⊥-elim (noτ-ibKC l (SrcOp.Prefix₀ (doneKA l lo) (SrcOp.Ret (inj₁ stDone))) refl st)
 kacFwdT l cDead (sSil ())
 kacFwdT l cDead (sTau refl ())
@@ -1419,7 +1419,7 @@ kacBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} {a = pl} re
   with l′ ≟ F.zero | d′ ≟ lo
 kacBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valKAdone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnImpl F.zero)) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnImpl F.zero)) τ*-refl , mDone
 ... | no _     | ()
 kacBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} refl br) | yes refl | no _ = case br of λ ()
 kacBwdE F.zero iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} refl br) | no _     | _    = case br of λ ()
@@ -1640,7 +1640,7 @@ kacBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} {a 
   with l′ ≟ (F.suc F.zero) | d′ ≟ lo
 kacBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valKAdone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnImpl (F.suc F.zero))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnImpl (F.suc F.zero))) τ*-refl , mDone
 ... | no _     | ()
 kacBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} refl br) | yes refl | no _ = case br of λ ()
 kacBwdE (F.suc F.zero) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} refl br) | no _     | _    = case br of λ ()
@@ -1861,7 +1861,7 @@ kacBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAl
   with l′ ≟ (F.suc (F.suc F.zero)) | d′ ≟ lo
 kacBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valKAdone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnImpl (F.suc (F.suc F.zero)))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnImpl (F.suc (F.suc F.zero)))) τ*-refl , mDone
 ... | no _     | ()
 kacBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} refl br) | yes refl | no _ = case br of λ ()
 kacBwdE (F.suc (F.suc F.zero)) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} refl br) | no _     | _    = case br of λ ()
@@ -2082,7 +2082,7 @@ kacBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2
   with l′ ≟ (F.suc (F.suc (F.suc F.zero))) | d′ ≟ lo
 kacBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} {a = pl} refl br) | yes refl | yes refl
   with pl ≟ valKAdone | br
-... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnImpl (F.suc (F.suc (F.suc F.zero))))) τ*-refl , iDdone
+... | yes refl | refl = _ , wev τ*-refl (sVis refl (kcWdnImpl (F.suc (F.suc (F.suc F.zero))))) τ*-refl , mDone
 ... | no _     | ()
 kacBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} refl br) | yes refl | no _ = case br of λ ()
 kacBwdE (F.suc (F.suc (F.suc F.zero))) iWdone (sVis {at = _ , input l′ d′ N2N_KeepAlive} refl br) | no _     | _    = case br of λ ()
@@ -2171,7 +2171,7 @@ kacNdivL l mDone dv with dv .Diverges.next | dv .Diverges.step | dv .Diverges.re
 ... | _ | sSil refl | rest = noτ-retKC l (rest .Diverges.step)
 ... | _ | sTau () _ | _
 kacNdivL l (iWmsg c) dv = noτ-ibKC l (SrcOp.Output (sendKA l lo) (valMsg c) (SrcOp.Ret (inj₁ (stServer c)))) refl (dv .Diverges.step)
-kacNdivL l iWdone dv = noτ-ibKC l (SrcOp.Output (sendKA l lo) valKAdone (SrcOp.Prefix₀ (doneKA l lo) (SrcOp.Ret (inj₁ stDone)))) refl (dv .Diverges.step)
+kacNdivL l iWdone dv = noτ-ibKC l (SrcOp.Output (sendKA l lo) valKAdone (SrcOp.Ret (inj₁ stDone))) refl (dv .Diverges.step)
 kacNdivL l iDdone dv = noτ-ibKC l (SrcOp.Prefix₀ (doneKA l lo) (SrcOp.Ret (inj₁ stDone))) refl (dv .Diverges.step)
 kacNdivL l cDead dv = deadlock-no-τ (dv .Diverges.step)
 

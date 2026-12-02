@@ -45,10 +45,8 @@
 -- client `lnpSendRequestNext` / `lnpSendDone` (the application's QUIT command: it now
 -- sends MsgQuit); server `lnpSend{BlockAnnouncement,BlockOffer,BlockTxsOffer,Votes}` and
 -- `lnpSendCanceled` (carrier ⊤); the server's `doneLNP` precedes its MsgDone.  The
--- client fires no `doneLNP`. For these alternating peers,
--- `Parametric/Leios/LeiosNotifyQuit.agda` proves table conformance, deadlock freedom,
--- quit completion, and the non-pipelined stall. The separate `LeiosNotifyPipe`
--- models bounded credits and draining after an early Quit.
+-- client fires no `doneLNP`. These are alternating protocol tables; the separate
+-- `LeiosNotifyPipe` models bounded credits and draining after an early Quit.
 --
 -- "Protocol numbers 18/19" is the PROTOTYPE's numbering: the model's `Base.IDs` is a plain
 -- six-constructor enum (`N2N_LeiosNotify`, `N2N_LeiosFetch`) and carries no numeric tag.
