@@ -4,7 +4,7 @@ This folder is for standalone models of upstream LeiosFetch in the `ouroboros-co
 
 ## Findings
 
-Defects found in upstream LeiosFetch at the pin, with the model that reproduces each and its issue write-up in [docs/](docs/). None has been filed upstream.
+Defects found in upstream LeiosFetch at the pin, with the model that reproduces each, its issue write-up in [docs/](docs/), and the Haskell tests that reproduce it (below). None has been filed upstream.
 
 | ID | Finding | Model | Write-up |
 |---|---|---|---|
@@ -14,6 +14,43 @@ Defects found in upstream LeiosFetch at the pin, with the model that reproduces 
 | F5 | Queued requests are sent for points that have since been pruned or unfocused, and hold the peer's byte budget meanwhile. This includes the budget held after a prune (F4). | `StaleQueue` | [issue-F5-stale-queued-requests.md](docs/issue-F5-stale-queued-requests.md) |
 | F8b | A queued transaction batch is sent after another peer's reply has completed its jobs, while the point stays focused. Efficiency only. Same fix as F5. | not modelled | section "Related" of [issue-F5-stale-queued-requests.md](docs/issue-F5-stale-queued-requests.md) |
 | F10 | For a CertRB offer the size comes from the predecessor's announcement, so a relay serving the correct body is disconnected if the announcing producer misstated the size. A size of 0 is charged 0 bytes against the budget. Partly confirmed: it needs a producer that misstates the size, and upstream already acknowledges it (`Leios/Protocol.hs:51-65`). | not modelled; see ZERO-SIZE below | [issue-F10-certrb-declared-size.md](docs/issue-F10-certrb-declared-size.md) |
+
+### Haskell reproduction tests
+
+Branch [`leiosfetch-repro-tests`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests) of the fork adds tests on top of `a030e37fe`, in commits `62066d981` (F3, F5, F8b) and `b7348a267` (F1, F10, F2). Only test code changes. Each test asserts the intended behaviour, so it fails at the pin. The tests sit in tasty groups whose names start with `Repro`. Each write-up's "Reproduction" section links the tests and quotes their output.
+
+| ID | Tests | Result at `a030e37fe` |
+|---|---|---|
+| F1 | `test_cancelledDuringSettle` (`LeiosFetch/Replies.hs`, IOSim with a fixed schedule) | Fails: both acquisitions are emitted twice, and the point is back in `NoBody` after the cancellation. |
+| F2 | `test_uncertifiedReadableUntilCollected` (`leios-storage-test`, both LeiosDB implementations); `nodeServesAfterPromotion`, `nodeServesOfferAfterPromotion` (`LeiosFetch/Node.hs`) | Fails: the body is unreadable after promotion although its volatile row survives, and the node's server throws `ExnLeiosUnknownBlockRequested`, also at a peer it offered the EB to. The control `test_uncertifiedRowSurvivesPromotion` passes. |
+| F3 | `test_stopAtFullDepth`, `test_stopAfterDequeue` (`LeiosFetch/Client.hs`) | Fails: job 3 is sent at t=10 after a stop at t=5, and `MsgDone` comes at 30 s instead of 20 s. Below depth, a job taken just before the stop is sent at t=1. |
+| F5 | `test_staleBody` (pruned and refocused cases), `test_staleBodyAtFullDepth` (`LeiosFetch/Replies.hs`) | Fails: the slot-5 request goes out before the fresh slot-7 one, and 142 bytes stay charged instead of 71. The control `test_freshBodySent` passes. |
+| F8b | `test_completedBatchStillQueued` (`LeiosFetch/Replies.hs`) | Fails: peer B sends the batch peer A already completed, stays charged 84 bytes, and still lists the job as in flight. |
+| F10 | `nodeTakesCertRbDeclaring`, `nodeChargesCertRb` (`LeiosFetch/Node.hs`); `test_certRbDeclaredSize` (`LeiosFetch/Replies.hs`) | Fails: for a declared size of 0 or one byte too many, the node acquires the body, then its client fails with `ExnLeiosBlockWrongSize` and the closure is never fetched. A declared 0 charges 0 bytes. Controls with the correct size pass. |
+
+Suite totals at the branch tip: `consensus-diffusion-test -p LeiosFetch` has 14 of 109 tests failing, all of them new Repro tests; the 92 earlier tests and 3 new controls pass. `leios-storage-test` has 2 of 81 failing, the F2 test on each implementation; the 77 earlier tests and 2 new controls pass.
+
+Each proposed fix was applied locally, then reverted; with it every new Repro test passes:
+- F1: `modifyMVarMasked` in `settleBody` and `settleTxs`.
+- F2: a volatile fallback in SQLite `readPartition` and in-memory `rowAt`.
+- F3: stop priority as in LeiosNotify.
+- F5 and F8b: a check under `lfcOutstanding` just before sending, with a refund.
+- F10: a stand-in only (offer the ledger bound, skip the size check), because no concrete fix is defined.
+
+Limits:
+- **F10 tests assume a fix direction.** They require keeping the peer and charging at least the body's size, so they are a proposal to upstream.
+- **F5 full-depth test is timing-sensitive.** It uses real time, with a 1 s wait.
+- **F3 below-depth test is strict.** It requires a stop check just before sending.
+- **The tests use the test block type.** They do not exercise the Cardano ledger.
+
+To run them, from the fork's root:
+
+```
+cabal test consensus-diffusion-test --test-options="-p Repro"
+cabal test leios-storage-test --test-options="-p Repro"
+```
+
+Use `-p '/Repro F1 /'` to run F1 alone, since `Repro F1` also matches `Repro F10`.
 
 ## What the models show
 

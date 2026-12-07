@@ -56,6 +56,39 @@ The robust fix checks the point immediately before the request goes on the wire:
 
 The same check at send time can also drop the jobs of a transaction batch that are no longer pending in the point's job pool, and send only the rest, or nothing. That covers the related case above. Covering the cross-point case as well needs the transactions' hashes, as the existing NOTE says.
 
+### Reproduction
+
+Branch [`leiosfetch-repro-tests`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests) adds Haskell tests on top of `a030e37fe`. They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
+
+All tests are in `consensus-diffusion-test`. They call the real decision pass `leiosFetchLogicIteration`, feed its requests to `nextLeiosFetchJob` and the real pipelined client, and observe the first message the client sends with [`firstRequest`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L518-L529).
+
+Group `Repro F5 stale body requests`:
+- [`test_staleBody`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L531-L551) assigns body requests for slot 5 and slot 7. It then prunes to slot 6 (`Pruned` case) or moves the election's focus to a rival EB (`Refocused` case), and starts the client. At `a030e37fe` both cases fail the same way. The stale slot-5 request is sent first, and both requests stay charged:
+
+  ```
+  expected: (SentBody (7, …), Just 71)
+   but got: (SentBody (5, …), Just 142)
+  ```
+
+- [`test_staleBodyAtFullDepth`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L553-L584): the client holds the slot-5 request at full depth while the point is pruned. It sends that request once the earlier reply arrives, with the same result as above. This test uses real time and waits up to one second for the client to take the request.
+- [`test_freshBodySent`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L586-L597) is a control: with nothing stale, the requests go out in order. It passes.
+
+Group `Repro F8b completed transaction jobs` covers the related case above:
+- [`test_completedBatchStillQueued`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L605-L642): one decision pass gives the same transaction job to peers A and B. A's reply settles it while the point stays focused, and B's queue still holds its batch followed by a fresh body request. At `a030e37fe` B sends the completed batch, stays charged for it, and still lists the job as in flight:
+
+  ```
+  expected: (SentBody (7, …), Just 71, Nothing)
+   but got: (SentTxs (5, …) [0,1], Just 84, Just (fromList [((5, …), fromList (0 :| []))]))
+  ```
+
+Run them with:
+
+```
+cabal test consensus-diffusion-test --test-options="-p '/Repro F5/ || /Repro F8b/'"
+```
+
+Checking each request under `lfcOutstanding` just before it is sent, and refunding what is dropped, makes all four failing tests pass.
+
 ### How found
 
 Found by reading the code. A small Agda model (one point, one peer) reproduces the stale send, shows by two traces that filtering the queue on prune misses both cases above, and proves that the check-at-send fix never commits a request after its check has observed the prune. A request committed just before the prune can still be sent, but only within the non-blocking step from the check to the send.

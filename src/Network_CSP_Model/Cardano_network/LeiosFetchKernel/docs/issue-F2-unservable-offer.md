@@ -13,15 +13,15 @@ Node A offers an uncertified endorser block at point P to an honest downstream p
 2. **B keeps P until B's own immutable tip passes it.** B's fetch state drops a point only when B's immutable tip passes P's slot (`pruneOutstandingToImmTip`, `C/MiniProtocol/LeiosFetch/Decision.hs:579-585`). Until then B may request P from A, for example after its byte budget for A frees up.
    - A request already queued for A is sent without re-checking focus. So it can even go out after B's own prune.
 
-3. **A's ChainDB promotes past P.** `copyToImmutableDB` first copies the EBs **certified** by the blocks being copied into the LeiosDB's immutable partition. It then advances the LeiosDB's promoted slot to the newest copied block, and only after that appends the blocks to the ImmutableDB (`C/Storage/ChainDB/Impl/Background.hs:217-222, 245-246, 276-281`). An uncertified P is never copied.
+3. **A's ChainDB promotes past P.** `copyToImmutableDB` first copies the EBs **certified** by the blocks being copied into the LeiosDB's immutable partition. It then advances the LeiosDB's promoted slot to the newest copied block, and only after that appends the blocks to the ImmutableDB (`C/Storage/ChainDB/Impl/Background.hs:215-220, 245-246, 276-281`). An uncertified P is never copied.
 
 4. **A's reads of P now go to the immutable partition.** `readPartition` reads the immutable partition for any point older than the promoted slot, without trying the volatile one first (`C/Storage/LeiosDB/Impl/SQLite/Read.hs:116-140`). So `lookupEbBody` returns `Nothing` for P even while P's volatile row still exists.
 
-5. **A throws on B's request.** `serveEb` throws `ExnLeiosUnknownBlockRequested` on `Nothing` (`D/Network/NodeToNode/LeiosFetch.hs:118-127`), and the exception tears down the connection. `serveTxs` does the same for a `BlockTxsRequest` at P (`D/Network/NodeToNode/LeiosFetch.hs:136-153`).
+5. **A throws on B's request.** `serveEb` throws `ExnLeiosUnknownBlockRequested` on `Nothing` (`D/Network/NodeToNode/LeiosFetch.hs:118-127`), and the exception tears down the connection. `serveTxs` does the same for a `BlockTxsRequest` at P (`D/Network/NodeToNode/LeiosFetch.hs:136-150`).
 
 The code already notes the problem in two places:
 - the `-- TODO Disconnect a client that requests what the node never offered it.` comments at `serveEb` and `serveTxs` say a request should be fatal only for what was never offered;
-- the comment on `settleBody` (`C/MiniProtocol/LeiosFetch/Client/Replies.hs:365-372`) says that keeping fetch state and LeiosDB promotion in step depends only on timing.
+- the comment on `settleBody` (`C/MiniProtocol/LeiosFetch/Client/Replies.hs:368-373`) says that keeping fetch state and LeiosDB promotion in step depends only on timing.
 
 ### Why the configuration does not prevent it
 
@@ -40,6 +40,25 @@ It needs an uncertified EB that B still wants, plus a request that lands between
 - **Serve from the volatile partition while the row survives.** Make `readPartition` try the volatile partition when the immutable one has no row. This narrows the window to "until GC deletes the row" but does not close it.
 - **Answer instead of throwing.** For a point the server offered to this peer but can no longer serve, give a negative answer (a new message) or end the session cleanly. Keep the throw for points never offered, as the existing TODO intends. This needs a per-peer record of offers, which that TODO implies anyway.
 - **Requester side.** B could stop requesting from A points older than A's last announced or offered horizon. B does not know A's promoted slot, so this can only be a heuristic.
+
+### Reproduction
+
+Branch [`leiosfetch-repro-tests`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests) adds Haskell tests on top of `a030e37fe`. They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
+
+- [`test_uncertifiedReadableUntilCollected`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus/test/leios-storage-test/Test/Ouroboros/Storage/LeiosDB.hs#L933-L955) in `leios-storage-test`, group `Repro F2 uncertified EB after promotion`, runs on both the in-memory and the SQLite LeiosDB. It writes an EB at slot 5 and promotes to slot 6 with nothing copied, as `copyToImmutableDB` does for blocks that certify nothing. At `a030e37fe` the body and its transactions no longer read back on either implementation. The control [`test_uncertifiedRowSurvivesPromotion`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus/test/leios-storage-test/Test/Ouroboros/Storage/LeiosDB.hs#L957-L967) shows that the volatile row is still there: moving the promoted slot back to 5 makes the body readable again.
+- [`nodeServesAfterPromotion`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Node.hs#L1795-L1809) in `consensus-diffusion-test`, group `Repro F2 uncertified EB after promotion`, runs the node's own LeiosFetch server after the same promotion. At `a030e37fe` it answers nothing and fails with `ServerFailed "ExnLeiosUnknownBlockRequested (1, …)"`.
+- [`nodeServesOfferAfterPromotion`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Node.hs#L1039-L1090), in the same group, is the full scenario. A holder announces and offers an EB, the node acquires it uncertified and relays the announcement and both offers to a listener. Twelve blocks that certify nothing then run the real `copyToImmutableDB`, and the listener requests the body it was offered. At `a030e37fe` the listener has received `[RelayedAnnouncement, RelayedBlockOffer … 109, RelayedBlockTxsOffer …]` and then gets `ServerFailed "ExnLeiosUnknownBlockRequested (1, …)"`.
+
+Note that the in-memory LeiosDB behaves the same way as SQLite here. The LeiosDB API documents this as the contract: "Neither falls back to the other, unless a promotion overtook the read" (`C/Storage/LeiosDB/API.hs:82-87`). So the first suggested fix changes that contract, and it must change both implementations.
+
+Run them with:
+
+```
+cabal test leios-storage-test --test-options="-p '/Repro F2/'"
+cabal test consensus-diffusion-test --test-options="-p '/Repro F2/'"
+```
+
+A volatile fallback in both the SQLite `readPartition` and the in-memory `rowAt` makes all three tests pass. That fix only narrows the window: after garbage collection the body is gone again. Only the full-scenario test involves a real offer, so it is the one that can check the "answer instead of throwing" fix.
 
 ### How found
 

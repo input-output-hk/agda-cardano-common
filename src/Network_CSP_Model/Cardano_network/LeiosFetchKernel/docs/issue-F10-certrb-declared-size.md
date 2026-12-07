@@ -24,6 +24,34 @@ The comment above `assignBody` says that the announcement’s size has no say an
 
 Keep track of whether a body size came from an explicit offer or was inherited from a header. For a header-derived offer, consider charging a conservative upper bound from the ledger and codec, and reserving the size-mismatch disconnect for a size the serving peer explicitly supplied. Keep the hash, decoding and ledger-limit checks on either path. Clarify where the protocol intends to enforce the announcer’s size commitment, including the voting TODO, and cover a correct body served against an inaccurate CertRB declaration in an integration test.
 
+## Reproduction
+
+Branch [`leiosfetch-repro-tests`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests) adds Haskell tests on top of `a030e37fe`. They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
+
+All tests are in `consensus-diffusion-test`, in groups named `Repro F10 CertRB declared size`.
+
+Node level, through real ChainSync and `recordLeiosCertOffer`:
+- [`nodeTakesCertRbDeclaring`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Node.hs#L549-L567) runs the node against a peer that rolls forward a CertRB, where the predecessor's announcement declares a given size, and then serves the correct body. With a declared size of 0, or of one byte more than the body, at `a030e37fe` the node acquires the body, then its LeiosFetch client fails, and the closure is never fetched:
+
+  ```
+  expected: ([AcquiredBody p, AcquiredClosure p], Nothing)
+   but got: ([AcquiredBody p], Just "ExnLeiosBlockWrongSize (1, …) 0 109")
+  ```
+
+  With the body's own size (the control), it acquires both and keeps the peer.
+- [`nodeChargesCertRb`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Node.hs#L569-L580): with a declared size of 0, the bytes charged to the peer once the body is requested are `[0]`.
+
+Unit level:
+- [`test_certRbDeclaredSize`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L821-L844) builds the CertRB offer by hand, assigns it with one decision pass and serves the correct body. At `a030e37fe` the client disconnects the peer, with `ExnLeiosBlockWrongSize (5, …) 0 71` for size 0 and `… 72 71` for one byte more. The control, with the right size, passes.
+
+Run them with:
+
+```
+cabal test consensus-diffusion-test --test-options="-p '/Repro F10/'"
+```
+
+These tests assume one direction for the fix: keep the peer that serves the correct body, and charge a header-derived offer at least the body's size. If upstream chooses a different fix, the assertions need to change with it. The tests use the test block type, not the Cardano ledger, so they do not exercise the Dijkstra rules.
+
 ## Review scope
 
-This is a static review of `a030e37fe`. The existing reply unit test constructs a request directly and checks that the reply throws a size-mismatch exception and that the body acquisition was emitted. End-to-end reproduction, the independent Dijkstra rules in the pinned `cardano-ledger` dependency, and whether normally produced votes can certify a mis-sized announcement remain to be verified. The 600 kB figure is the protocol ceiling. The maximum aggregate byte discrepancy under a particular network configuration was outside this review. `ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs@a030e37fe:511-527`, `ouroboros-consensus-cardano/src/shelley/Ouroboros/Consensus/Shelley/Ledger/Ledger.hs@a030e37fe:603-628`, `cabal.project@a030e37fe:57-82`.
+This started as a static review of `a030e37fe`; the Reproduction section above adds tests. The existing reply unit test constructs a request directly and checks that the reply throws a size-mismatch exception and that the body acquisition was emitted. A reproduction with the Cardano ledger, the independent Dijkstra rules in the pinned `cardano-ledger` dependency, and whether normally produced votes can certify a mis-sized announcement remain to be verified. The 600 kB figure is the protocol ceiling. The maximum aggregate byte discrepancy under a particular network configuration was outside this review. `ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs@a030e37fe:511-527`, `ouroboros-consensus-cardano/src/shelley/Ouroboros/Consensus/Shelley/Ledger/Ledger.hs@a030e37fe:603-628`, `cabal.project@a030e37fe:57-82`.

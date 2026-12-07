@@ -35,6 +35,35 @@ The impact is small: shutdown is slower and there is one wasted request. Nothing
 - Follow LeiosNotify: give the stop signal priority everywhere. Never take a job at full depth; at full depth wait on `awaitStop` `orElse` "a reply has arrived"; and when holding a job, check `awaitStop` immediately before sending it, dropping the job (its accounting is released when the peer unregisters) if the client is stopping.
 - Collecting before taking a job at full depth alone is not enough: it removes the blind wait but a job taken below full depth is still sent after `Terminate`.
 
+### Reproduction
+
+Branch [`leiosfetch-repro-tests`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests) adds Haskell tests on top of `a030e37fe`. They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
+
+Both tests are in `consensus-diffusion-test`, group `Repro F3 stop priority`. They reuse the pipelined-client harness `runClient` in IOSim.
+
+- [`test_stopAtFullDepth`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Client.hs#L77-L90): depth 2, jobs `[1,2,3]` queued at time 0, each reply delayed by 10, stop at time 5. At `a030e37fe` the client handles reply 1, sends request 3 at time 10 and sends `MsgDone` at 30:
+
+  ```
+  expected: ([(Time 0s,1),(Time 0s,2)], [], [Time 20s])
+   but got: ([(Time 0s,1),(Time 0s,2),(Time 10s,3)], [1], [Time 30s])
+  ```
+
+  (request sends, handled replies, `MsgDone` times).
+- [`test_stopAfterDequeue`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Client.hs#L92-L102): below full depth, the stop is signalled right after the client takes job 2. At `a030e37fe` job 2 is still sent:
+
+  ```
+  expected: [(Time 0s,1)]
+   but got: [(Time 0s,1),(Time 1s,2)]
+  ```
+
+Run them with:
+
+```
+cabal test consensus-diffusion-test --test-options="-p '/Repro F3/'"
+```
+
+Giving the stop signal priority as LeiosNotify does, and checking it again just before a held job is sent, makes both tests pass. The second test is strict: a fix that only makes taking and sending a job one step would still fail it.
+
 ### How found
 
 Found by reading the code. A small Agda model of the client loop (depth 2) reproduces both late-request cases and the blind wait at full depth, and proves that the LeiosNotify-style client never commits a request after its STM decision has observed the stop signal. A request committed just before `Terminate` can still be sent, but only within the non-blocking step from that decision to the send, as in LeiosNotify.

@@ -53,6 +53,27 @@ Run the emit and the install together with asynchronous exceptions masked, for e
 
 Moving the emit to **after** `modifyMVar` returns is not a fix. A cancellation between the install and the emit would then lose the acquisition for good: later replies see `BodyAcquired` and take the "extra" branch. ChainSel would then never learn that the closure is held.
 
+### Reproduction
+
+Branch [`leiosfetch-repro-tests`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests) adds Haskell tests on top of `a030e37fe`. They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
+
+- [`test_cancelledDuringSettle`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L976-L991) in `consensus-diffusion-test`, group `Repro F1 cancelled settle`, runs in IOSim with a fixed schedule. A peer's reply settles the body while the mempool already holds its transactions, so `settleBody` emits both `AcquiredEb` and `AcquiredEbTxs` inside `modifyMVar`. The test cancels the settling thread right after the second emit. Then a second peer's reply for the same body arrives.
+
+At `a030e37fe` both acquisitions are emitted twice, and the point is back in `NoBody` after the cancellation:
+
+```
+expected: ([AcquiredBody p, AcquiredClosure p], True)
+ but got: ([AcquiredBody p, AcquiredClosure p, AcquiredBody p, AcquiredClosure p], False)
+```
+
+Run it with:
+
+```
+cabal test consensus-diffusion-test --test-options="-p '/Repro F1 /'"
+```
+
+(the trailing space keeps the pattern from also matching `Repro F10`). Using `modifyMVarMasked` in `settleBody` and `settleTxs` makes the test pass.
+
 ### How found
 
 Found by reading the code while building a small formal model of the LeiosFetch client.
