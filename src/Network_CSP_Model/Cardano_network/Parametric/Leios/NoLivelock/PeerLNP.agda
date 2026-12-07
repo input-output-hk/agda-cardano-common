@@ -45,7 +45,7 @@ open import Process_Trees using (ExtI; PTree)
 open import Cardano_network.Base
 open import Cardano_network.Net p
 open import Cardano_network.Data p
-open import Cardano_network.LeiosNotifyP p
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p
 open import Cardano_network.Parametric.Leios.PeersP p using (ιLNP; ιLNP⁻¹; ιLNP-linv; LNPclientA; LNPserverA)
 open Params p using (time₀; length₀; Time; Length; VoteBlob)
 import CSP.Rename {E₁ = LNPEv} {E₂ = Net_Api Payload} ιLNP ιLNP⁻¹ ιLNP-linv as RenLNP

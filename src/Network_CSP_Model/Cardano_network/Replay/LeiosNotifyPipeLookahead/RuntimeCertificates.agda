@@ -8,10 +8,10 @@ open import Data.List using (List; []; _∷_; _++_)
 open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Data.Unit using (⊤)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; cong₂; trans)
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as Core
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as Driver
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as Core
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as Driver
 
 -- Independently checked chunks concatenate without weakening their action lists.
 append : ∀ {s t u actions more} → Node.Run s actions t → Node.Run t more u →

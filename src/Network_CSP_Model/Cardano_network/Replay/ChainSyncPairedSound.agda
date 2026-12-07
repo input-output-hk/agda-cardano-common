@@ -16,8 +16,8 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Process_Trees using (PTree; ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.ChainSync p using (CSEv; CSState; stIdle; serverStep)
-import Cardano_network.ChainSyncPipe p as Pipe
+open import Cardano_network.mini-protocols.node2node.ChainSync p using (CSEv; CSState; stIdle; serverStep)
+import Cardano_network.mini-protocols.node2node.ChainSyncPipe p as Pipe
 open import Cardano_network.Replay.Common
 open import Cardano_network.Replay.ChainSyncPairedModel p
 open import Cardano_network.Replay.ChainSyncPairedParts p

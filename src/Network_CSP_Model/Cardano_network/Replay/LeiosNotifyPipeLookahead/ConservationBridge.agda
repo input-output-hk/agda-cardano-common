@@ -11,13 +11,13 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p Return as Native
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Notification Return as Transport
-import Cardano_network.LeiosNotifyPipeLookahead.ServerConservation Notification as Server
-import Cardano_network.LeiosNotifyPipeLookahead.DriverProjections Notification Return as Projection
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p Return as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Notification Return as Transport
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerConservation Notification as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverProjections Notification Return as Projection
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverNetworkBridge p Return as Bridge
 
 -- Each theorem fixes its callback contract and both observed endpoint coordinates.

@@ -16,7 +16,7 @@ open import Class.DecEq using (_≟_)
 open import Process_Trees using (ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Data p
-open import Cardano_network.BlockFetch p using (BFEv; sendBF; receiveBF; apiBFev; doneBF)
+open import Cardano_network.mini-protocols.node2node.BlockFetch p using (BFEv; sendBF; receiveBF; apiBFev; doneBF)
 open import Cardano_network.Replay.BlockFetchPairedModel p
 open import Cardano_network.Replay.BlockFetchPairedTrace p using (ClientQueues; stopC; stepC; ServerQueues; stopS; stepS)
 open import Cardano_network.Replay.Common

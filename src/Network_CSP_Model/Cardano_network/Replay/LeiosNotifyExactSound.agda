@@ -16,9 +16,9 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Process_Trees using (PTree; ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyP p using (LNPEv)
-open import Cardano_network.LeiosNotifyPipe p using (consumer; producer)
-import Cardano_network.LeiosNotifyPipe p as Pipe
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p using (consumer; producer)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p as Pipe
 open import Cardano_network.Replay.Common
 open import Cardano_network.Replay.LeiosNotifyPairedModel p hiding (system)
 open import Cardano_network.Replay.LeiosNotifyPairedParts p

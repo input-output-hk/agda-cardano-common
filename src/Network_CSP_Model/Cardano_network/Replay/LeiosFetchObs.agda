@@ -25,7 +25,7 @@ open import Cardano_network.Net replayParams using (Net_Api; input; output)
 open import Cardano_network.Data replayParams
   using ( Payload; Messages; leiosFetchP; MessageLeiosFetchP
         ; MsgLFPBlockRequest; MsgLFPBlock; MsgLFPBlockTxsRequest; MsgLFPBlockTxs; MsgLFPDone )
-import Cardano_network.LeiosFetchP replayParams as LFP
+import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams as LFP
 import Semantics.LTS {E = Net_Api Payload} {I = ExtI (Net_Api Payload)} as LTSS
 import Semantics.LTS {E = LFP.LFPEv} {I = ExtI LFP.LFPEv} as LTSC
 import Semantics.Replay.Bridge {E = Net_Api Payload} {I = ExtI (Net_Api Payload)} as BrS

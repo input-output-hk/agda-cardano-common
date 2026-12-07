@@ -14,14 +14,14 @@ open import Induction.WellFounded using (Acc; acc)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p using (Notification; notificationEq)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverExecution Notification notificationEq as Exec
-import Cardano_network.LeiosNotifyPipeLookahead.NodeScheduling Notification as Scheduling
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverNetwork p as N
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p ⊤ as NativeWire
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p using (Notification; notificationEq)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverExecution Notification notificationEq as Exec
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeScheduling Notification as Scheduling
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverNetwork p as N
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p ⊤ as NativeWire
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverEventsBridge p ⊤ as WireEncoding
 open N using (module LTS; module Traces)
 

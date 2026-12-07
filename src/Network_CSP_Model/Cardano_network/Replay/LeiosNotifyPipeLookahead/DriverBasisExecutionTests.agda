@@ -14,12 +14,12 @@ open import Data.Maybe using (just; nothing)
 open import Data.Product using (proj₁)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ []) as B
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasisExecution Bool Bool._≟_ (false ∷ []) as Menu
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasisExecutionReplay Bool Bool._≟_ (false ∷ []) as Replay
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ []) as B
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasisExecution Bool Bool._≟_ (false ∷ []) as Menu
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasisExecutionReplay Bool Bool._≟_ (false ∷ []) as Replay
 module Generic = Replay.For S.genericNext
 
 -- Exact source state replacement shortens tests without changing transport or source rules.

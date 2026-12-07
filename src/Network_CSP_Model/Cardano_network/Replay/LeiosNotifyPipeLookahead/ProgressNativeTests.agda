@@ -13,16 +13,16 @@ open import Data.Fin using () renaming (zero to fzero)
 open import Relation.Binary.PropositionalEquality using (refl)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownProgress Notification ⊤ as P
-import Cardano_network.LeiosNotifyPipeLookahead.RuntimeProgress Notification ⊤ as R
-import Cardano_network.LeiosNotifyPipeLookahead.DoneProgress Notification ⊤ as H
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Notification ⊤ as Cost
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Raw
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownProgress Notification ⊤ as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.RuntimeProgress Notification ⊤ as R
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DoneProgress Notification ⊤ as H
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Notification ⊤ as Cost
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Raw
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ProgressBridge exactParams ⊤ as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownNativeTests as Fixture
 open Raw using (module Traces)

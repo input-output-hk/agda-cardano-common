@@ -23,8 +23,8 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.ChainSync p using (CSEv; sendCS; receiveCS; CSEv-≟; Rr)
-import Cardano_network.ChainSyncPipe p as P
+open import Cardano_network.mini-protocols.node2node.ChainSync p using (CSEv; sendCS; receiveCS; CSEv-≟; Rr)
+import Cardano_network.mini-protocols.node2node.ChainSyncPipe p as P
 open P using (send; step)
 open import Cardano_network.Replay.ChainSyncClientParts p hiding (forward; backward; found; notFound)
 open import CSP.Operators CSEv-≟ using (Ret)

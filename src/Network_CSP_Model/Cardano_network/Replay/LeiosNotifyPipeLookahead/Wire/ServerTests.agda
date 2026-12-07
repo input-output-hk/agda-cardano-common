@@ -10,8 +10,8 @@ open import Data.Product using (proj₁; proj₂)
 open import Data.Unit using (tt)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
 open import Relation.Binary.PropositionalEquality using (_≡_)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Bool as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Bool as Q
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerQuotient Bool as Proof
 
 -- An exact normal value may remain pending across the Quit Receive boundary.

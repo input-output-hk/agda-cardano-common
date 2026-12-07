@@ -11,8 +11,8 @@ open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Data replayParams using (header)
-open import Cardano_network.LeiosNotifyP replayParams using (LNPEv; stIdle)
-open import Cardano_network.LeiosNotifyPipe replayParams using (Peer; consumer; producer; client; server)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP replayParams using (LNPEv; stIdle)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe replayParams using (Peer; consumer; producer; client; server)
 import Cardano_network.Replay.LeiosNotifyPipeBridge replayParams 1 zero hi as New
 import Cardano_network.Replay.LeiosNotifyBridge as Old
 import Cardano_network.Replay.LeiosNotifyPipeline as N

@@ -11,11 +11,11 @@ open import Data.Product using (Σ-syntax; _×_; _,_; proj₁)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverExecution Notification Return notificationEq as Exec
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p Return as N
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverExecution Notification Return notificationEq as Exec
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p Return as N
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverEventsBridge p Return as Encoding
 open N using (module LTS; module Traces)
 

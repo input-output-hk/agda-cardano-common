@@ -11,11 +11,11 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Process_Trees using (ExtI)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyP p using (LNPEv)
-import Cardano_network.LeiosNotifyPipe p as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead p as Native
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as Source
-import Cardano_network.LeiosNotifyPipeLookahead.ServerEvents p as Events
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead p as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as Source
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerEvents p as Events
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ServerBridge p as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ServerEventsBridge p as Encoding
 import Semantics.LTS {E = LNPEv} {I = ExtI LNPEv} as LTS

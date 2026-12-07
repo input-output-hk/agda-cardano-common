@@ -21,8 +21,8 @@ import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.PairedAdapter as Pai
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.SilencedAdapter as Silenced
 open Silenced public using (showRole; serverReason; clientReason)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as Source
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as Source
 module PairFile = PairedParse Log.E "LeiosNotifyP" Parse.parseEvent
 
 -- Protocol rejection and malformed input have separate stable machine statuses.

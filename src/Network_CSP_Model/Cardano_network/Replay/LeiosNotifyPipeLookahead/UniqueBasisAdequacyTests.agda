@@ -17,8 +17,8 @@ open import Data.Nat using (ℕ)
 import Data.Nat.Properties as Nat
 open import Data.Product using (_,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.UniqueBasisAdequacy Bool Bool as Wrapper
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverTests as Existing
 
@@ -89,8 +89,8 @@ fresh-source-adequacy = _ , Fresh.adequate Existing.delayed-send-records
 fresh-source-roundtrip : Fresh.SourceTrace S.nodeNext
 fresh-source-roundtrip = Fresh.basis→source fresh-source-adequacy
 
-import Cardano_network.LeiosNotifyPipeLookahead.Model (List ℕ) as Lists
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel (List ℕ) ⊥ as ListDriver
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model (List ℕ) as Lists
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel (List ℕ) ⊥ as ListDriver
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.UniqueBasisAdequacy (List ℕ) ⊥ as ListWrapper
 
 -- The opaque normal payload may itself contain ordered duplicate entries.

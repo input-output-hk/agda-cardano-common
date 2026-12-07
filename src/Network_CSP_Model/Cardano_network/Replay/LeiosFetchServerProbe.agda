@@ -32,7 +32,7 @@ open import Class.DecEq using (DecEq)
 open import Class.DecEq.Instances using (DecEq-List)
 open import Cardano_network.Net replayParams using (Net_Api; Net_Api-≟; output)
 open import Cardano_network.Data replayParams using (Payload)
-open import Cardano_network.LeiosFetchP replayParams
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams
   using (LFPEv; LFPEv-≟; receiveLFP; serverStepP; stIdle; LFPserverStClient)
 open import Cardano_network.Parametric.Leios.PeersP replayParams using (ιLFP; ιLFP⁻¹; ιLFP-linv)
 open import Cardano_network.Parametric.Leios.NoLivelock.PeerLFP replayParams

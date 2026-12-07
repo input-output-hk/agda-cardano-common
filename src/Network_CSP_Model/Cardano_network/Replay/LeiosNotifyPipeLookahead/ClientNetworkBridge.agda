@@ -13,12 +13,12 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Process_Trees using (PTree; ret; react)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.ClientTree Notification Return notificationEq as Source
-import Cardano_network.LeiosNotifyPipeLookahead.ClientExecution Notification Return notificationEq as Exec
-import Cardano_network.LeiosNotifyPipeLookahead.ClientNetwork p Return as N
-import Cardano_network.LeiosNotifyPipeLookahead.ClientEvents p Return N.Branches as E
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientTree Notification Return notificationEq as Source
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientExecution Notification Return notificationEq as Exec
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientNetwork p Return as N
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientEvents p Return N.Branches as E
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientEventsBridge p Return as Encoding
 open N using (module LTS; module Traces)
 

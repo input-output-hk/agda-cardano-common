@@ -25,8 +25,8 @@ open import Process_Trees using (ExtI)
 open import Cardano_network.Base using (FromInitiator; FromResponder)
 open import Cardano_network.Data p
 open import Cardano_network.Net p
-open import Cardano_network.LeiosNotifyP p using (LNPEv; sendLNP; receiveLNP; apiLPev; doneLNP)
-open import Cardano_network.LeiosNotifyPipe p
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv; sendLNP; receiveLNP; apiLPev; doneLNP)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p
 open Machine k l d
 open import Cardano_network.Replay.LeiosNotifyPipeParts p k l d
 import Cardano_network.Replay.LeiosNotifyPipeline as N

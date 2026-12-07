@@ -210,7 +210,7 @@ open import Cardano_network.Net p
   using ( Net_Api; Net_Api-≟; Link; apiBF; recvBFBlock )
 open import Cardano_network.Data p using ( Payload )
 open import Cardano_network.NetCommon p using ( ioES )
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 
 import CSP.Operators {E = Net_Api Payload} (Net_Api-≟ {Payload}) as Op
 open Op using ( Stop; Skip; ∅v; ∅t; _∖_; _⦀_; _∥⇘_⇙_; Output-cont; viewV; EventSet )

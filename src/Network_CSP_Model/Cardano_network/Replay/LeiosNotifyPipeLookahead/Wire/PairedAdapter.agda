@@ -14,14 +14,14 @@ open import Data.Unit using (⊤)
 open import Relation.Nullary using (Dec; yes; no)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams using (notificationEq)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams using (notificationEq)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Payloads.Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Payloads.Notification ⊤ as R
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Payloads.Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Payloads.Notification ⊤ as R
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientAdapter as C
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerAdapter as Srv
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverDecide Payloads.Notification notificationEq (Payloads.votes []) as Source

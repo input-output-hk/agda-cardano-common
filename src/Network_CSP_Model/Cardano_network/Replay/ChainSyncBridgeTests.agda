@@ -13,10 +13,10 @@ open import Cardano_network.Base using (lo; hi)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Replay.ChainSyncSession
 import Cardano_network.Replay.ChainSyncTests as T
-import Cardano_network.ChainSyncPipe replayParams as P
+import Cardano_network.mini-protocols.node2node.ChainSyncPipe replayParams as P
 import Cardano_network.Replay.ChainSyncClientBridge replayParams as C
 import Cardano_network.Replay.ChainSyncServerBridge replayParams as S
-open import Cardano_network.ChainSync replayParams using (CSEv)
+open import Cardano_network.mini-protocols.node2node.ChainSync replayParams using (CSEv)
 open import Process_Trees using (ExtI)
 open import Semantics.Deadlock {E = CSEv} {I = ExtI CSEv} using (_⟹∖√⟨_⟩_)
 

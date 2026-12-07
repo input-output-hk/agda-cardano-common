@@ -12,10 +12,10 @@ open import Data.Product using (_,_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary.Decidable using (does; toWitness; toWitnessFalse)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Bool ⊤ as Conservation
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Bool ⊤ as Conservation
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.LocalPrecheck Bool ⊤ as Local
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketPrecheck Bool ⊤ as Packet
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketCountPrecheck Bool ⊤ as Count

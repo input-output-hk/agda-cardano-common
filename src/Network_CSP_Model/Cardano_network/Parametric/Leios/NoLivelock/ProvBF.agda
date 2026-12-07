@@ -30,7 +30,7 @@ open import Process_Trees using (ExtI; PTree)
 open import Cardano_network.Base
 open import Cardano_network.Net p
 open import Cardano_network.Data p
-open import Cardano_network.BlockFetch p
+open import Cardano_network.mini-protocols.node2node.BlockFetch p
 open import Cardano_network.NetworkPar p using (ιBF)
 open Params p using (Block; time₀; length₀)
 import Semantics.LTS {E = Net_Api Payload} {I = ExtI (Net_Api Payload)} as L

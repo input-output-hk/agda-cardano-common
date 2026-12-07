@@ -12,9 +12,9 @@ open import Process_Trees using (PTree; ExtI)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
 open import Cardano_network.Data p using (Payload; DecEq-Payload)
-open import Cardano_network.LeiosFetchP p
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP p
   using (LFPEv; sendLFP; receiveLFP; Rr; LFPclientStClient; LFPserverStClient)
-import Cardano_network.LeiosFetchPipe p as Pipe
+import Cardano_network.mini-protocols.node2node.LeiosFetchPipe p as Pipe
 open import CSP.AsyncPair.Flow using (Flow; application; send; receive)
 import Semantics.LTS {E = LFPEv} {I = ExtI LFPEv} as Local
 

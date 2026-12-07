@@ -14,7 +14,7 @@ open import Cardano_network.Base using (hi; FromInitiator; FromResponder)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Data replayParams
 open import Cardano_network.Net replayParams using (lnpSendRequestNext; lnpSendBlockOffer; lnpRecvBlockOffer)
-open import Cardano_network.LeiosNotifyP replayParams using (LNPEv; sendLNP; receiveLNP; apiLPev; LNPclientStClient; LNPserverStClient)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP replayParams using (LNPEv; sendLNP; receiveLNP; apiLPev; LNPclientStClient; LNPserverStClient)
 import Cardano_network.Replay.LeiosNotifyPairedModel replayParams as M
 import Cardano_network.Replay.LeiosNotifyPairedTrace replayParams as T
 import Semantics.LTS {E = LNPEv} {I = ExtI LNPEv} as Local

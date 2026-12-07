@@ -10,9 +10,9 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Relation.Nullary using (Dec; yes; no)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-import Cardano_network.LeiosNotifyPipe p as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as W
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerQuotient Payloads.Notification as Quotient
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.WireNative p as Transport
 

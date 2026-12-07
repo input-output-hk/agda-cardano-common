@@ -59,7 +59,7 @@ open import Cardano_network.Base using ( Dir; hi; IDs )
 -- (T10) §5b's two coarse/fine bridges dispatch on the peer's BF STATE at the loop
 -- head and the loop re-entry, where `coarsenBFs` is stuck until the state is a
 -- constructor (measured: `[UnsolvedConstraints] Is empty: coarsenBFs (bsHead st) …`)
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 
 open import Cardano_network.FourNode.Liveness.R2_Bisim.SysDecode blkA
   -- (T12 close) `med` was a SECOND `open import` of this module at the header's §6 group;

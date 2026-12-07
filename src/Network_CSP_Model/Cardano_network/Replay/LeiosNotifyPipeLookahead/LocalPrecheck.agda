@@ -9,13 +9,13 @@ open import Data.Maybe using (Maybe; just; nothing)
 open import Data.Product using (_×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong)
 open import Relation.Nullary using (Dec; yes; no)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverProjections Notification Return as Projection
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Notification as CW
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverProjections Notification Return as Projection
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Notification as CW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Notification as SW
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientQuotient Notification Return as Client
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerQuotient Notification as Server
 module ClientObservation = CW.Observation Return

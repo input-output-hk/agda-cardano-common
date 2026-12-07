@@ -11,11 +11,11 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Data.Unit using (⊤)
 open import Relation.Nullary using (Dec; yes; no)
 open import Relation.Nullary.Decidable using (_×-dec_)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Notification ⊤ as Basis
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasisExecutionReplay Notification notificationEq as Engine
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Notification ⊤ as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasisExecutionReplay Notification notificationEq as Engine
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ReadyGateOrder Notification notificationEq as Ordering
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.UniqueBasisAdequacy Notification ⊤ as Adequacy
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.LocalPrecheck Notification ⊤ as Local

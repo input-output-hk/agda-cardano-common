@@ -15,7 +15,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Base using (lo; hi; FromInitiator)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Data exactParams
-open import Cardano_network.LeiosNotifyP exactParams using (LNPEv; sendLNP; receiveLNP; apiLPev)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP exactParams using (LNPEv; sendLNP; receiveLNP; apiLPev)
 open import Cardano_network.Net exactParams using (lnpSendRequestNext)
 open import Process_Trees using (ExtI)
 import Cardano_network.Replay.LeiosNotifySession as Log

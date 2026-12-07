@@ -30,14 +30,14 @@ open import Induction.WellFounded using (Acc; acc)
 open import Relation.Binary.Definitions using (DecidableEquality)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; subst; cong; cong₂)
 open import Relation.Nullary using (Dec; yes; no)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as N
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientExecution Notification ⊤ notificationEq as NX
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Notification ⊤ as Cost
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingRank Notification ⊤ as Rank
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Notification as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as N
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientExecution Notification ⊤ notificationEq as NX
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Notification ⊤ as Cost
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingRank Notification ⊤ as Rank
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Notification as W
 import Semantics.Replay as R
 import Semantics.Replay.Decide as Decide
 import Semantics.Replay.Frontier as Frontier

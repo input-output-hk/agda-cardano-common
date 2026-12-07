@@ -11,15 +11,15 @@ open import Data.Nat.Properties using (m≤m+n; m≤n+m; ≤-refl; ≤-trans; +-
 open import Data.Product using (_,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; sym; trans; subst)
 open import Relation.Nullary using (Dec)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverProjections Notification Return as Projection
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Notification Return as Conservation
-import Cardano_network.LeiosNotifyPipeLookahead.ServerConservation Notification as Server
-import Cardano_network.LeiosNotifyPipeLookahead.ServerSendSlot Notification Return as Slot
-import Cardano_network.LeiosNotifyPipeLookahead.ReplyLedger Notification Return as Ledger
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Notification as Wire
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverProjections Notification Return as Projection
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Notification Return as Conservation
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerConservation Notification as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerSendSlot Notification Return as Slot
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ReplyLedger Notification Return as Ledger
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Notification as Wire
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.LocalPrecheck Notification Return as Local
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketPrecheck Notification Return as Packet
 

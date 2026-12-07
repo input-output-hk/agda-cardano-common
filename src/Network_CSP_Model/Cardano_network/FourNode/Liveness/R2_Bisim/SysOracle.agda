@@ -85,12 +85,12 @@ open import Cardano_network.Base using
 open import Cardano_network.Net p using ( Link )
 open import Cardano_network.NetworkPar p
   using ( ιCS; ιCS⁻¹; ιCS-linv; ιBF; ιBF⁻¹; ιBF-linv )
-import Cardano_network.ChainSync    p as CS
-import Cardano_network.BlockFetch   p as BF
-import Cardano_network.TxSubmission p as TS
-import Cardano_network.KeepAlive    p as KA
-import Cardano_network.LeiosNotify  p as LNp
-import Cardano_network.LeiosFetch   p as LFp
+import Cardano_network.mini-protocols.node2node.ChainSync    p as CS
+import Cardano_network.mini-protocols.node2node.BlockFetch   p as BF
+import Cardano_network.mini-protocols.node2node.TxSubmission p as TS
+import Cardano_network.mini-protocols.node2node.KeepAlive    p as KA
+import Cardano_network.mini-protocols.node2node.LeiosNotify  p as LNp
+import Cardano_network.mini-protocols.node2node.LeiosFetch   p as LFp
 open SN
   using ( CScPos; csHead; csReqNext1; csFindInt1; csDone1
         ; csRF1; csRB1; csIF1; csINF1; csSil
@@ -121,10 +121,10 @@ open import Cardano_network.NetworkPar p
         ; ιLN; ιLN⁻¹; ιLN-linv; ιLF; ιLF⁻¹; ιLF-linv
         ; KAclientA; KAserverA; TSclientA; TSserverA
         ; LNclientA; LNserverA; LFclientA; LFserverA )
-open import Cardano_network.KeepAlive p using ( KAclientStClient; KAserverStClient )
-open import Cardano_network.TxSubmission p using ( TSclientStClient; TSserverStClient )
-open import Cardano_network.LeiosNotify p using ( LNclientStClient; LNserverStClient )
-open import Cardano_network.LeiosFetch p using ( LFclientStClient; LFserverStClient )
+open import Cardano_network.mini-protocols.node2node.KeepAlive p using ( KAclientStClient; KAserverStClient )
+open import Cardano_network.mini-protocols.node2node.TxSubmission p using ( TSclientStClient; TSserverStClient )
+open import Cardano_network.mini-protocols.node2node.LeiosNotify p using ( LNclientStClient; LNserverStClient )
+open import Cardano_network.mini-protocols.node2node.LeiosFetch p using ( LFclientStClient; LFserverStClient )
 open import CSP.Rename {E₁ = Net Payload} {E₂ = Net_Api Payload} ιNet ιNet⁻¹ ιNet-linv using ( renameMap )
 import CSP.Laws.Traces.PrefixInversion (Net_Api-≟ {Payload}) as PInv
 open PInv using ( ⟶₀-ev-inv; Prefix-cont-fires )

@@ -9,14 +9,14 @@ open import Data.List using (List; map)
 open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p Return as Native
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Notification Return as Cost
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownWork Notification Return as Work
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownProgress Notification Return as Model
-import Cardano_network.LeiosNotifyPipeLookahead.RuntimeProgress Notification Return as Runtime
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p Return as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Notification Return as Cost
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownWork Notification Return as Work
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownProgress Notification Return as Model
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.RuntimeProgress Notification Return as Runtime
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverNetworkBridge p Return as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.SchedulingBridge p Return as Scheduling
 

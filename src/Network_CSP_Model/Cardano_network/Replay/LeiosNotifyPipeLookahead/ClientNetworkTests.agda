@@ -17,12 +17,12 @@ open import Process_Trees using (PTree; ret)
 open import Cardano_network.Base using (hi; FromInitiator; FromResponder)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Data exactParams
-open import Cardano_network.LeiosNotifyP exactParams using (apiLPev; receiveLNP)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP exactParams using (apiLPev; receiveLNP)
 open import Cardano_network.Net exactParams using (lnpSendRequestNext; lnpRecvBlockOffer)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ℕ as C
-import Cardano_network.LeiosNotifyPipeLookahead.ClientNetwork exactParams ℕ as N
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ℕ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientNetwork exactParams ℕ as N
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientNetworkBridge exactParams ℕ as Bridge
 module B = Bridge.At fzero hi
 open N.At fzero hi

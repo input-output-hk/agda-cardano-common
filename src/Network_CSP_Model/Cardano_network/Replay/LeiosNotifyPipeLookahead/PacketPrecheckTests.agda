@@ -12,11 +12,11 @@ open import Data.Product using (_,_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ []) as Basis
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Bool ⊤ as Conservation
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ []) as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Bool ⊤ as Conservation
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketPrecheck Bool ⊤ as Packet
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverBasisExecutionTests as Fixture
 
@@ -121,9 +121,9 @@ merge-independent-history = Packet.merge-history {client = client} {server = ser
   (Rows.server (Rows.client (Rows.server (Rows.client Rows.empty)))) Conservation.empty
 
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketPrecheck (List Bool) ⊤ as Nested
-import Cardano_network.LeiosNotifyPipeLookahead.Model (List Bool) as ListsS
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel (List Bool) ⊤ as ListsD
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows (List Bool) ⊤ as ListsRows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model (List Bool) as ListsS
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel (List Bool) ⊤ as ListsD
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows (List Bool) ⊤ as ListsRows
 
 -- Notification equality retains an internal list's final duplicate rather than treating it as a set.
 inner-duplicate-preserved : Nested.Pass
@@ -141,8 +141,8 @@ inner-order-preserved = toWitnessFalse {a? = Nested.decide (List.≡-dec Bool._�
   (ListsRows.receiveResponse (ListsD.reply (ListsS.normal (false ∷ true ∷ true ∷ []))) ∷ [])
   (ListsRows.sendResponse (ListsD.reply (ListsS.normal (true ∷ false ∷ true ∷ []))) ∷ [])} tt
 
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as EmptyDriver
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊥ as EmptyRows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as EmptyDriver
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊥ as EmptyRows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketPrecheck Bool ⊥ as EmptyPacket
 
 -- Packet necessity does not assume an inhabited Return type or a successful terminating execution.

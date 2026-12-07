@@ -30,7 +30,7 @@ open import Class.DecEq using (_≟_)
 open import Process_Trees using (ExtI; PTree)
 open import Cardano_network.Base
 open import Cardano_network.Net p
-open import Cardano_network.KeepAlive p
+open import Cardano_network.mini-protocols.node2node.KeepAlive p
 open Params p using (time₀; length₀; Time; Length; Cookie; decCookie)
 open import Cardano_network.NetworkPar p using (ιKA; ιKA⁻¹; ιKA-linv; KAclientA; KAserverA)
 import CSP.Rename {E₁ = KAEv} {E₂ = Net_Api Payload} ιKA ιKA⁻¹ ιKA-linv as RenKA

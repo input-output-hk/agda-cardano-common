@@ -51,11 +51,11 @@ open import Cardano_network.NetworkPar p
         ; TSclientA; TSserverA; ιTS; ιTS⁻¹; ιTS-linv )
 
 -- ChainSync source FSM (qualified — see the split rationale)
-import Cardano_network.ChainSync p as CS
+import Cardano_network.mini-protocols.node2node.ChainSync p as CS
 import CSP.Operators {E = CS.CSEv} CS.CSEv-≟ as SrcOpC
 import CSP.Rename {E₁ = CS.CSEv} {E₂ = Net_Api Payload} ιCS ιCS⁻¹ ιCS-linv as RenCS
 -- TxSubmission source FSM (qualified — see the split rationale)
-import Cardano_network.TxSubmission p as TS
+import Cardano_network.mini-protocols.node2node.TxSubmission p as TS
 import CSP.Operators {E = TS.TSEv} TS.TSEv-≟ as SrcOpT
 import CSP.Rename {E₁ = TS.TSEv} {E₂ = Net_Api Payload} ιTS ιTS⁻¹ ιTS-linv as RenTS
 

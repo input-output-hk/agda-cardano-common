@@ -23,8 +23,8 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.TxSubmission p using (TSEv; sendTS; receiveTS; TSEv-≟; Rr)
-import Cardano_network.TxSubmission2Pipe p as P
+open import Cardano_network.mini-protocols.node2node.TxSubmission p using (TSEv; sendTS; receiveTS; TSEv-≟; Rr)
+import Cardano_network.mini-protocols.node2node.TxSubmission2Pipe p as P
 open P using (send; step)
 open import Cardano_network.Replay.TxSubmission2ServerParts p
 open import CSP.Operators TSEv-≟ using (Ret)

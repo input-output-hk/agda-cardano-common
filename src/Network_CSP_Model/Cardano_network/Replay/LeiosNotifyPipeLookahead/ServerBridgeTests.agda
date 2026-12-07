@@ -17,11 +17,11 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Base using (lo; hi; FromInitiator)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Data exactParams
-open import Cardano_network.LeiosNotifyP exactParams using (LNPEv; sendLNP; receiveLNP; doneLNP)
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead exactParams as Native
-import Cardano_network.LeiosNotifyPipeLookahead.ServerEvents exactParams as Events
-import Cardano_network.LeiosNotifyPipeLookahead.Properties Payloads.Notification as Properties
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP exactParams using (LNPEv; sendLNP; receiveLNP; doneLNP)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead exactParams as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerEvents exactParams as Events
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Properties Payloads.Notification as Properties
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ServerBridge exactParams as Bridge
 open Native.Reference
 open Native.Machine nodeNext fzero hi

@@ -10,11 +10,11 @@ open import Data.List using ([]; _∷_; map)
 open import Data.Maybe using (just; nothing)
 open import Process_Trees using (PTree; ret)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-open import Cardano_network.LeiosNotifyPipeLookahead.Model Bool using (normal)
-open import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool
-import Cardano_network.LeiosNotifyPipeLookahead.ClientTree Bool Bool Bool._≟_ as T
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool using (normal)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientTree Bool Bool Bool._≟_ as T
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientBridge Bool Bool Bool._≟_ as B
-import Cardano_network.LeiosNotifyPipeLookahead.ClientExecution Bool Bool Bool._≟_ as X
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientExecution Bool Bool Bool._≟_ as X
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientTests as Tests
 open T.Native
 

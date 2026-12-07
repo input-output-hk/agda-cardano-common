@@ -34,7 +34,7 @@ open import Class.DecEq using (_≟_)
 open import Process_Trees using (ExtI; PTree)
 open import Cardano_network.Base
 open import Cardano_network.Net p
-open import Cardano_network.ChainSync p
+open import Cardano_network.mini-protocols.node2node.ChainSync p
 open import Cardano_network.NetworkPar p using (ιCS; ιCS⁻¹; ιCS-linv; CSserverA; CSclientA)
 open import CSP.Operators CSEv-≟ using (∅ES; Ret; Output; Prefix; Prefix₀)
 open import Semantics.LTS {E = CSEv} {I = ExtI CSEv} using (_─[_]─►_; ev; evl; sVis)

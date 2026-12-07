@@ -23,8 +23,8 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.BlockFetch p using (BFEv; sendBF; receiveBF; BFEv-≟; Rr)
-import Cardano_network.BlockFetchPipe p as P
+open import Cardano_network.mini-protocols.node2node.BlockFetch p using (BFEv; sendBF; receiveBF; BFEv-≟; Rr)
+import Cardano_network.mini-protocols.node2node.BlockFetchPipe p as P
 open P using (pending; ranges; phase; completed; occupancy; send; step)
 open import Cardano_network.Replay.BlockFetchClientParts p
 open import CSP.Operators BFEv-≟ using (Ret)

@@ -16,7 +16,7 @@ open import Class.DecEq using (_≟_)
 open import Process_Trees using (ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Data p
-open import Cardano_network.LeiosNotifyP p using (LNPEv; sendLNP; receiveLNP; apiLPev; doneLNP)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv; sendLNP; receiveLNP; apiLPev; doneLNP)
 open import Cardano_network.Replay.LeiosNotifyPairedModel p
 open import Cardano_network.Replay.LeiosNotifyPairedTrace p using (ClientQueues; stopC; stepC; ServerQueues; stopS; stepS)
 open import Cardano_network.Replay.Common

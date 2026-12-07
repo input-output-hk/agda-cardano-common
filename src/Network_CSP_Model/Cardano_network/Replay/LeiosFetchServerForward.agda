@@ -39,8 +39,8 @@ open import Cardano_network.Net replayParams using (Net_Api; Net_Api-≟; ApiLPT
 import Cardano_network.Net replayParams as Net
 open import Cardano_network.Data replayParams using (Payload; MessageLeiosFetchP; leiosFetchP)
 import Cardano_network.Data replayParams as Data
-open import Cardano_network.LeiosFetchP replayParams using (LFPEv; LFPEv-≟; serverStepP; LFPState; stIdle)
-import Cardano_network.LeiosFetchP replayParams as LFP
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams using (LFPEv; LFPEv-≟; serverStepP; LFPState; stIdle)
+import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams as LFP
 open import Cardano_network.Parametric.Leios.PeersP replayParams using (ιLFP; ιLFP⁻¹; ιLFP-linv)
 open import Cardano_network.Parametric.Leios.NoLivelock.PeerLFP replayParams using (Rd; snd)
 open import Cardano_network.Replay.LeiosFetchServerModel

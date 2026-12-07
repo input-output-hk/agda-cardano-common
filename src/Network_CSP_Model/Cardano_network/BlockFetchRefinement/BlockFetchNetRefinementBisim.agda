@@ -36,7 +36,7 @@ open import Class.DecEq using (DecEq; _≟_)
 
 open import Process_Trees
 
-open import Cardano_network.BlockFetch p
+open import Cardano_network.mini-protocols.node2node.BlockFetch p
 open import Cardano_network.Net p
   using ( ApiBFTag; ApiBFCar
         ; sendBFRequestRange; sendBFClientDone; sendBFStartBatch

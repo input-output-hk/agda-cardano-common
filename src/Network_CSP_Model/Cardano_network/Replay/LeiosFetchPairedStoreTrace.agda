@@ -7,7 +7,7 @@ open import Process_Trees using (ExtI)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Data replayParams using (Payload)
 open import Cardano_network.Net replayParams using (Net_Api)
-open import Cardano_network.LeiosFetchP replayParams using (Rr)
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams using (Rr)
 open import Cardano_network.Replay.LeiosFetchPairedStoreModel using (packetEq; flow; PairEv; PairI)
 open import CSP.AsyncPair.Trace (Net_Api Payload) (ExtI (Net_Api Payload)) Rr Payload packetEq flow public
 

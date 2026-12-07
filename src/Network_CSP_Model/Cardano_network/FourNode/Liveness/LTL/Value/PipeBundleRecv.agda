@@ -57,7 +57,7 @@ open import Semantics.LTS {E = Net_Api Payload} {I = ExtI (Net_Api Payload)}
 import CSP.Operators {E = Net_Api Payload} (Net_Api-≟ {Payload}) as Op
 open Op using ( _⦀_ ) renaming ( ∅ES to ∅ESa )
 
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 import CSP.Laws.Traces.TraceLawsParallelElim (Net_Api-≟ {Payload}) as PEA
 import Cardano_network.FourNode.Liveness.R2_Bisim.SysStep blkA as SStep
 

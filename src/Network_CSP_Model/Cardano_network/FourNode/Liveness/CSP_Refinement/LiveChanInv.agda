@@ -121,7 +121,7 @@ open import Cardano_network.Base
   using ( Dir; hi; N2N_BlockFetch; Mode; FromInitiator; FromResponder; DecEq-Dir )
 open import Cardano_network.Params using ( Params )
 open Params p using ( Time; Length; time₀; length₀; decBlock )
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 
 open import Semantics.LTS {E = Net_Api Payload} {I = ExtI (Net_Api Payload)}
   using ( _─[_]─►_; ev; evl; evLabel )

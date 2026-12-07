@@ -13,9 +13,9 @@ import Data.List.Relation.Unary.Unique.DecPropositional.Properties as Unique
 open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.Definitions using (DecidableEquality)
 open import Relation.Binary.PropositionalEquality using (refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Notification Return as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Notification Return as Basis
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.BasisAdequacy Notification Return as Old
 
 -- Membership inclusion changes only callback membership evidence, never any source state or label.

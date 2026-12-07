@@ -17,12 +17,12 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Notification ⊤ as Conservation
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Notification ⊤ as Conservation
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.UniqueBasisAdequacy Notification ⊤ as Unique
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverDecide Notification notificationEq (votes []) as Check
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverDecideNative exactParams as Native

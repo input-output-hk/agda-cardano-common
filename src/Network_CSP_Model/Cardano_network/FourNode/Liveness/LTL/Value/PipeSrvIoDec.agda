@@ -90,7 +90,7 @@ open import Semantics.LTS {E = Net_Api Payload} {I = ExtI (Net_Api Payload)}
 open import Semantics.WeakBisim {E = Net_Api Payload} {I = ExtI (Net_Api Payload)}
   using ( _═[_]═►_; wev; τ*-refl; τ*-step )
 
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 
 import Cardano_network.FourNode.Liveness.R2_Bisim.SysStep blkA as SStep
 open SStep using ( NetProc; absBFs; coarsenBFs; decBFs-sil-step )

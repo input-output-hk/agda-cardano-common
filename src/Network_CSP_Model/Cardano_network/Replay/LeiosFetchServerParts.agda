@@ -39,7 +39,7 @@ open import Cardano_network.Net replayParams
   using ( Net_Api; Net_Api-≟; apiLP; store; ApiLPTag
         ; lfpReqBlockRequest; lfpSendBlock; lfpReqBlockTxsRequest; lfpSendBlockTxs )
 open import Cardano_network.Data replayParams using (Payload; MsgLFPBlock; MsgLFPBlockTxs)
-open import Cardano_network.LeiosFetchP replayParams
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams
   using (LFPEv; LFPEv-≟; serverStepP; LFPState; stIdle; stBlock; stBlockTxs; stDone; doneLFP)
 open import Cardano_network.Parametric.Leios.PeersP replayParams using (ιLFP; ιLFP⁻¹; ιLFP-linv)
 open import Cardano_network.Parametric.Leios.NoLivelock.PeerLFP replayParams
@@ -50,7 +50,7 @@ import Cardano_network.Parametric.Leios.LacksStoreL
 import Cardano_network.Parametric.Leios.NodeLogicL as NLL
 open NLL.Generic replayParams replayLP replayTopo apiES (λ _ → tt)
   using (ebServeBody; ebTxsServeBody; lacksBodies; lacksBodyEv; lacksTxEv; at?)
-import Cardano_network.LeiosFetchP replayParams as LFP
+import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams as LFP
 import Cardano_network.Net replayParams as Net
 import Cardano_network.Data replayParams as Data
 

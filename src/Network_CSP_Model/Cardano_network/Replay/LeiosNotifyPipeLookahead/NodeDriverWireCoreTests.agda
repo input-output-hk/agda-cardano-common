@@ -14,15 +14,15 @@ open import Induction.WellFounded using (Acc)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams using (Notification)
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as Client
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
-import Cardano_network.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreBridge Notification as Reduction
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreScheduling Notification as Scheduling
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams using (Notification)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as Client
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreBridge Notification as Reduction
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreScheduling Notification as Scheduling
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeDriverTests as Source
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeDriverNetworkTests as Prior
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeDriverWireCoreNative exactParams as Native

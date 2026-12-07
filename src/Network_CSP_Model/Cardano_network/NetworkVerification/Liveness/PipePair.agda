@@ -127,7 +127,7 @@ open import Cardano_network.NetworkPar p
         ; KAclientA; KAserverA; ιKA; ιKA⁻¹; ιKA-linv
         ; BFclientA; BFserverA; ιBF; ιBF⁻¹; ιBF-linv )
 -- the KeepAlive source peer FSMs (client/server step functions + states)
-open import Cardano_network.KeepAlive p
+open import Cardano_network.mini-protocols.node2node.KeepAlive p
   using ( KAEv; KAEv-≟; sendKA; receiveKA; apiKAev; doneKA
         ; KAState; stClient; stServer; stDone; Rr
         ; clientStep; serverStep; KAclientStClient; KAserverStClient )
@@ -137,7 +137,7 @@ import CSP.Operators {E = KAEv} KAEv-≟ as SrcOp
 import CSP.Rename {E₁ = KAEv} {E₂ = Net_Api Payload} ιKA ιKA⁻¹ ιKA-linv as RenKA
 -- the BlockFetch source peer FSM (qualified — its BFState/step/Rr names clash
 -- with KeepAlive's stDone/serverStep/Rr, so it must NOT be opened)
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 -- source-side operators for BFEv (name the BF server bisim's iter/iter-bind/Output states)
 import CSP.Operators {E = BF.BFEv} BF.BFEv-≟ as SrcOpB
 -- the BF rename instance (the same module application NetworkPar's peers use)

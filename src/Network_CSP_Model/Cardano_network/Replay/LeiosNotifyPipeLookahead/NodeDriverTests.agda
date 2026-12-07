@@ -16,17 +16,17 @@ open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as Client
-import Cardano_network.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
-import Cardano_network.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverProperties Notification as Proof
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Native
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as Client
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverProperties Notification as Proof
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Native
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeDriverBridge exactParams as Bridge
-open import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification
 module B = Bridge.At fzero fzero hi hi
 open B.N
 open Native using (module Traces)

@@ -15,20 +15,20 @@ open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Raw
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverProperties Notification as Projection
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as Client
-import Cardano_network.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
-import Cardano_network.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownProgress Notification ⊤ as P
-import Cardano_network.LeiosNotifyPipeLookahead.RuntimeProgress Notification ⊤ as R
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownWork Notification ⊤ as Work
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Notification ⊤ as Cost
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Raw
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverProperties Notification as Projection
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as Client
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownProgress Notification ⊤ as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.RuntimeProgress Notification ⊤ as R
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownWork Notification ⊤ as Work
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Notification ⊤ as Cost
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PairedDrainBridge exactParams ⊤ as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.RunRuntime Notification ⊤ as Runtime
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownNativeTests as Fixture

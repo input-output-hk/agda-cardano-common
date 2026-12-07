@@ -14,10 +14,10 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.Definitions using (DecidableEquality)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; sym; subst)
 open import Relation.Nullary using (Dec; yes; no)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Notification Return as Basis
-import Cardano_network.LeiosNotifyPipeLookahead.DriverPayloadMap Notification Return as PayloadMap
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Notification Return as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverPayloadMap Notification Return as PayloadMap
 
 -- Any total renaming into a finite list transforms arbitrary runs into its restricted model.
 module IntoBasis (basis : List Notification) (rename : Notification → Notification)

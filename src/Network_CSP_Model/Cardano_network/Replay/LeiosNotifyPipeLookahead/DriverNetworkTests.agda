@@ -15,13 +15,13 @@ open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Base using (lo; hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyP exactParams using (sendLNP)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ℕ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ℕ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverExecution Notification ℕ notificationEq as Exec
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork exactParams ℕ as Native
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP exactParams using (sendLNP)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ℕ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ℕ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverExecution Notification ℕ notificationEq as Exec
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork exactParams ℕ as Native
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverNetworkBridge exactParams ℕ as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverEndpointBridge exactParams ℕ as Endpoints
 module B = Bridge.At S.nodeNext fzero fzero hi hi

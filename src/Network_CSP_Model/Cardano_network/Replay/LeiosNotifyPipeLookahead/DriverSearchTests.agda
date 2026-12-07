@@ -9,9 +9,9 @@ open import Data.Empty using (⊥)
 open import Data.List using (List; []; _∷_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverDecide Bool Bool._≟_ false as Check
 
 -- This endpoint records its actual Request Send before the ordinary reply.

@@ -12,13 +12,13 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Induction.WellFounded using (Acc)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
-import Cardano_network.LeiosNotifyPipeLookahead.Properties Bool as Server
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Bool Bool as Cost
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingRank Bool Bool as Rank
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownWork Bool Bool as Shutdown
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Properties Bool as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Bool Bool as Cost
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingRank Bool Bool as Rank
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownWork Bool Bool as Shutdown
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownTests as Fixture
 
 -- Fresh paired control has constructive hidden accessibility, not an assumed no-livelock premise.

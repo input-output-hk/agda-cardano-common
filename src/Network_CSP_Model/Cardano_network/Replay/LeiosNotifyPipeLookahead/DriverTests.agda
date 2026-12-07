@@ -11,9 +11,9 @@ open import Data.Product using (_×_; _,_)
 open import Data.Empty using (⊥)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-open import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool
 
 -- Both endpoint record orders participate in a valid paired run despite delayed sends.
 delayed-send-records : Run S.nodeNext initial

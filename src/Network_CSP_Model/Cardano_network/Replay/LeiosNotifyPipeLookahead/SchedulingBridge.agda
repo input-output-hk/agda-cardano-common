@@ -13,13 +13,13 @@ open import Relation.Nullary using (¬_)
 open import Induction.WellFounded using (Acc; acc)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p Return as Native
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Notification Return as Cost
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingRank Notification Return as Rank
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownWork Notification Return as Shutdown
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p Return as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Notification Return as Cost
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingRank Notification Return as Rank
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownWork Notification Return as Shutdown
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverNetworkBridge p Return as Bridge
 import Semantics.TauAcc {E = Native.Events} {I = Native.Branches} as Tau
 

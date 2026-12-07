@@ -12,14 +12,14 @@ open import Data.Product using (_,_)
 open import Data.Empty using (⊥)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownWork Bool Bool as Work
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownProgress Bool Bool as P
-import Cardano_network.LeiosNotifyPipeLookahead.RuntimeProgress Bool Bool as R
-import Cardano_network.LeiosNotifyPipeLookahead.DoneProgress Bool Bool as H
-import Cardano_network.LeiosNotifyPipeLookahead.ServerProgress Bool as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownWork Bool Bool as Work
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownProgress Bool Bool as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.RuntimeProgress Bool Bool as R
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DoneProgress Bool Bool as H
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerProgress Bool as Server
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownTests as Fixture
 
 -- The invariant is inhabited at a genuinely fresh reachable delayed-hook state.

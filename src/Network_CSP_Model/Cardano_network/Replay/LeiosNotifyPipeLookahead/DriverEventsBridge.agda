@@ -14,10 +14,10 @@ open import Class.DecEq using (_≟_)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Data p using (Payload; DecEq-Payload)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p Return as N
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p Return as N
 
 -- Exact equality makes each canonical packet pass its complete-envelope check.
 checked-self : ∀ {Message : Set} (encode : Message → Payload) (msg : Message) →

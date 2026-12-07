@@ -17,16 +17,16 @@ open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Data exactParams using (header)
-open import Cardano_network.LeiosNotifyP exactParams using (apiLPev)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP exactParams using (apiLPev)
 open import Cardano_network.Net exactParams using (lnpRecvBlockOffer)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ℕ as C
-import Cardano_network.LeiosNotifyPipeLookahead.ClientNetwork exactParams ℕ as N
-import Cardano_network.LeiosNotifyPipeLookahead.ClientEvents exactParams ℕ N.Branches as E
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ℕ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientNetwork exactParams ℕ as N
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientEvents exactParams ℕ N.Branches as E
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientEventsBridge exactParams ℕ as Encoding
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientNetworkTests as Existing
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Notification as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Notification as W
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.WireClientNative exactParams ℕ as Bridge
 module B = Bridge.At fzero hi
 module Canonical = Encoding.At fzero hi

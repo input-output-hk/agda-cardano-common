@@ -119,17 +119,17 @@ module Generic
     using (EventSet; Skip)
   open import Cardano_network.Parametric.Node p t apiES
     using (Proc; bundleAtWith; linkBundlesWith)
-  open import Cardano_network.KeepAlive    p using (KAEv; KAEv-≟)
-  open import Cardano_network.ChainSync    p using (CSEv; CSEv-≟)
-  open import Cardano_network.BlockFetch   p using (BFEv; BFEv-≟)
-  open import Cardano_network.TxSubmission p using (TSEv; TSEv-≟)
+  open import Cardano_network.mini-protocols.node2node.KeepAlive    p using (KAEv; KAEv-≟)
+  open import Cardano_network.mini-protocols.node2node.ChainSync    p using (CSEv; CSEv-≟)
+  open import Cardano_network.mini-protocols.node2node.BlockFetch   p using (BFEv; BFEv-≟)
+  open import Cardano_network.mini-protocols.node2node.TxSubmission p using (TSEv; TSEv-≟)
   open import Cardano_network.NetworkPar p
     using ( ιKA; ιKA⁻¹; ιKA-linv; ιBF; ιBF⁻¹; ιBF-linv; ιCS; ιCS⁻¹; ιCS-linv
           ; ιTS; ιTS⁻¹; ιTS-linv )
   -- the two PROTOTYPE mini-protocols and the prototype peer bundle, for the `…P`
   -- siblings at the bottom of `Leaves` (hoisted out of `VoteSound` in Task 7)
-  open import Cardano_network.LeiosNotifyP p using (LNPEv; LNPEv-≟)
-  open import Cardano_network.LeiosFetchP  p using (LFPEv; LFPEv-≟)
+  open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv; LNPEv-≟)
+  open import Cardano_network.mini-protocols.node2node.LeiosFetchP  p using (LFPEv; LFPEv-≟)
   open import Cardano_network.Parametric.Leios.PeersP p
     using ( ιLNP; ιLNP⁻¹; ιLNP-linv; ιLFP; ιLFP⁻¹; ιLFP-linv
           ; clientPeerP; serverPeerP; nodeBundleP )

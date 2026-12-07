@@ -18,7 +18,7 @@ open import Process_Trees using (ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Net p
 open import Cardano_network.Data p
-open import Cardano_network.BlockFetch p
+open import Cardano_network.mini-protocols.node2node.BlockFetch p
 open import Cardano_network.NetworkPar p using (ιBF; ιBF⁻¹; ιBF-linv; BFclientA; BFserverA)
 open import CSP.Operators BFEv-≟ using (∅ES)
 open import Semantics.LTS {E = BFEv} {I = ExtI BFEv} using (sVis)

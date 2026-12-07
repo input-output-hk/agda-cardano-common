@@ -134,7 +134,7 @@ open import Cardano_network.Base using
   ( Dir; lo; hi; IDs; FromResponder; Mode; FromInitiator
   ; N2N_ChainSync; N2N_BlockFetch; N2N_TxSubmission; N2N_KeepAlive
   ; N2N_LeiosNotify; N2N_LeiosFetch )
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 
 import CSP.Operators {E = Net_Api Payload} (Net_Api-≟ {Payload}) as OpA
 open OpA using ( _△_; _⦀_; Skip; Prefix₀; ⦀Fin; viewV; EventSet )

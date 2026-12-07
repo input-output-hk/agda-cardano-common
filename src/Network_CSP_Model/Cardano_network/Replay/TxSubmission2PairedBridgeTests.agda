@@ -16,7 +16,7 @@ open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Data replayParams
 open import Cardano_network.Params using (Params)
 open Params replayParams using (time₀; length₀)
-open import Cardano_network.TxSubmission replayParams using (TSEv; sendTS; receiveTS)
+open import Cardano_network.mini-protocols.node2node.TxSubmission replayParams using (TSEv; sendTS; receiveTS)
 open import Cardano_network.Replay.TxSubmission2Session
 import Cardano_network.Replay.TxSubmission2PairedSession as R
 import Cardano_network.Replay.TxSubmission2PairedTests as T

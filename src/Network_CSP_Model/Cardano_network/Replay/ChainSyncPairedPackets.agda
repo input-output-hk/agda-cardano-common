@@ -16,7 +16,7 @@ open import Class.DecEq using (_≟_)
 open import Process_Trees using (ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Data p
-open import Cardano_network.ChainSync p using (CSEv; sendCS; receiveCS; apiCSev; doneCS)
+open import Cardano_network.mini-protocols.node2node.ChainSync p using (CSEv; sendCS; receiveCS; apiCSev; doneCS)
 open import Cardano_network.Replay.ChainSyncPairedModel p
 open import Cardano_network.Replay.ChainSyncPairedTrace p using (ClientQueues; stopC; stepC; ServerQueues; stopS; stepS)
 open import Cardano_network.Replay.Common

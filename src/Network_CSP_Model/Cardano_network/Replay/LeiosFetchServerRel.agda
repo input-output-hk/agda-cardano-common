@@ -27,7 +27,7 @@ open import Cardano_network.Net replayParams
   using (Net_Api; Net_Api-≟; ApiLPCar; lfpReqBlockRequest; lfpReqBlockTxsRequest; lfpSendBlock; lfpSendBlockTxs)
 open import Cardano_network.Data replayParams
   using (Payload; MsgLFPBlock; MsgLFPBlockTxs; DecEq-EBPoint; DecEq-TxsRequest; DecEq-TxsReply)
-open import Cardano_network.LeiosFetchP replayParams
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams
   using (LFPEv; LFPEv-≟; apiLPev; doneLFP; stIdle; stBlock; stBlockTxs; stDone)
 open import Cardano_network.Parametric.Leios.NoLivelock.PeerLFP replayParams using (Rd; snd)
 import CSP.Operators (Net_Api-≟ {Payload}) as Op

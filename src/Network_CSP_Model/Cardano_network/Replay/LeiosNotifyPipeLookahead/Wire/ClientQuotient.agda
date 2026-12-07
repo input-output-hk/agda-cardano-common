@@ -8,8 +8,8 @@ open import Data.List using (List)
 open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary using (Dec; yes; no)
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Notification as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Notification as Q
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientSound Notification Return as Sound
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientComplete Notification Return as Complete
 open Q.Observation Return

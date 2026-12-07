@@ -12,10 +12,10 @@ open import Data.Unit using (⊤; tt)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownPrecheck Bool ⊤ as Shutdown
 
 -- The client's local idle close includes its real Quit Send and final Done Receive.
@@ -90,8 +90,8 @@ no-orphan-source : ∀ {contract events target} → Rows.Merge client-close [] e
   D.Run contract D.initial events target → ⊥
 no-orphan-source merged source = orphan-done (Shutdown.necessary merged source)
 
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as EmptyDriver
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊥ as EmptyRows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as EmptyDriver
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊥ as EmptyRows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownPrecheck Bool ⊥ as EmptyShutdown
 
 -- Origin necessity itself does not assume an inhabited Return type or successful global termination.

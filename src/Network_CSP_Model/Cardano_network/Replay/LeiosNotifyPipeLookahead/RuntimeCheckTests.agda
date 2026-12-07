@@ -11,12 +11,12 @@ open import Data.Nat using (ℕ)
 import Data.Nat.Properties as Nat
 open import Data.Unit using (⊤)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model ℕ as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel ℕ ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel ℕ ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverExecution ℕ ⊤ Nat._≟_ as DE
-import Cardano_network.LeiosNotifyPipeLookahead.CreditModel ℕ 1000 as Q
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel ℕ as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model ℕ as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel ℕ ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel ℕ ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverExecution ℕ ⊤ Nat._≟_ as DE
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.CreditModel ℕ 1000 as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel ℕ as Node
 open import Cardano_network.Replay.LeiosNotifyPipeLookahead.RuntimeCheck ℕ Nat._≟_
 
 -- No supplied continue hint can invent forecast readiness.

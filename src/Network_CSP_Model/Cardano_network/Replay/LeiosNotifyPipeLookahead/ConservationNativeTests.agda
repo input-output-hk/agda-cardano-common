@@ -9,13 +9,13 @@ open import Data.Fin using () renaming (zero to fzero)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Native
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Notification ⊤ as Transport
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeConservation Notification as NodeProof
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Notification ⊤ as Transport
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeConservation Notification as NodeProof
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ConservationBridge exactParams ⊤ as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeDriverTests as Fixture
 

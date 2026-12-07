@@ -14,9 +14,9 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Data exactParams using (header)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipe exactParams as P
-import Cardano_network.LeiosNotifyPipeLookahead.Model P.Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client P.Notification as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model P.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client P.Notification as W
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientAdapter as A
 
 -- The complete schema includes both optional announcement shapes and ordered repeated votes.

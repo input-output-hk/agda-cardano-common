@@ -9,9 +9,9 @@ open import Data.Product using (_,_; proj₁)
 open import Data.Unit using (tt)
 open import Relation.Nullary.Decidable using (True; False)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Bool as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Bool as W
 open W using (request; quit; done; reply; normal; canceled)
-open import Cardano_network.LeiosNotifyPipeLookahead.Wire.ClientSilenced Bool (λ b → b)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ClientSilenced Bool (λ b → b)
 
 -- A visible reply is accepted first, although its RequestNext was silenced.
 reply-first : True (decide-silenced (reply (normal false) ∷ []))

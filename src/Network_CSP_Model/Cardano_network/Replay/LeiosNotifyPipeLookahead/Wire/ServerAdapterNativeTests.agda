@@ -13,8 +13,8 @@ open import Cardano_network.Base using (Dir)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Net exactParams using (Link)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerAdapter as A
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerAdapterNative as Bridge
 

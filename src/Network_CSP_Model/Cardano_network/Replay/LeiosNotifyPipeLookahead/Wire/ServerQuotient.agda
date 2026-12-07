@@ -13,12 +13,12 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; cong; subst; trans)
 open import Relation.Nullary using (Dec; yes; no)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ServerConservation Notification as Count
-import Cardano_network.LeiosNotifyPipeLookahead.ServerPhase Notification as Phase
-import Cardano_network.LeiosNotifyPipeLookahead.ServerProgress Notification as Shutdown
-import Cardano_network.LeiosNotifyPipeLookahead.Properties Notification as Existing
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Notification as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerConservation Notification as Count
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerPhase Notification as Phase
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerProgress Notification as Shutdown
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Properties Notification as Existing
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Notification as Q
 
 -- A concrete source witness retains selections and target, not merely a wire-count calculation.
 SourceTrace : S.Contract → List Q.Wire → Set

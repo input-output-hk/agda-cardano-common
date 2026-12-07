@@ -14,13 +14,13 @@ open import Class.DecEq using (_≟_)
 open import Cardano_network.Base using (Dir; FromInitiator; FromResponder)
 open import Cardano_network.Data p
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyP p using (sendLNP; receiveLNP; apiLPev)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.ClientNetwork p Return as N
-import Cardano_network.LeiosNotifyPipeLookahead.ClientEvents p Return N.Branches as E
-import Cardano_network.LeiosNotifyPipeLookahead.ServerEvents p as Packets
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (sendLNP; receiveLNP; apiLPev)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientNetwork p Return as N
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientEvents p Return N.Branches as E
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerEvents p as Packets
 
 -- Fixed endpoint realization preserves payloads while classifying erased operations.
 module At (l : Link) (d : Dir) where

@@ -7,7 +7,7 @@ open import Relation.Binary.Definitions using (DecidableEquality)
 open import Class.DecEq using (_≟_)
 open import Process_Trees using (ExtI)
 open import Cardano_network.Data p using (Payload; DecEq-Payload)
-open import Cardano_network.BlockFetch p using (BFEv; Rr; sendBF; receiveBF)
+open import Cardano_network.mini-protocols.node2node.BlockFetch p using (BFEv; Rr; sendBF; receiveBF)
 open import CSP.AsyncPair.Flow using (application; send; receive) public
 import CSP.AsyncPair.Flow as F
 import Semantics.LTS {E = BFEv} {I = ExtI BFEv} as Local

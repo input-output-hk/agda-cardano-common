@@ -16,8 +16,8 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Process_Trees using (PTree; ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.TxSubmission p using (TSEv; stInit)
-import Cardano_network.TxSubmission2Pipe p as Pipe
+open import Cardano_network.mini-protocols.node2node.TxSubmission p using (TSEv; stInit)
+import Cardano_network.mini-protocols.node2node.TxSubmission2Pipe p as Pipe
 open import Cardano_network.Replay.Common
 open import Cardano_network.Replay.TxSubmission2PairedModel p
 open import Cardano_network.Replay.TxSubmission2PairedParts p

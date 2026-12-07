@@ -13,8 +13,8 @@ open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipe exactParams as P
-import Cardano_network.LeiosNotifyPipeLookahead.Model P.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model P.Notification as S
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.PairedAdapter as A
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientAdapter as Client
 

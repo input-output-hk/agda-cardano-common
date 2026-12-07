@@ -10,12 +10,12 @@ open import Data.List.Membership.Propositional using (_∈_)
 open import Data.List.Relation.Unary.Any using (here; there)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary using (Dec; yes; no)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.ServerPhase Notification as Phase
-import Cardano_network.LeiosNotifyPipeLookahead.ServerShutdown Notification as Server
-import Cardano_network.LeiosNotifyPipeLookahead.DoneOrigin Notification Return as Origin
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerPhase Notification as Phase
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerShutdown Notification as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DoneOrigin Notification Return as Origin
 
 -- Source scheduling cannot enter shutdown from the ordinary reader phases without a Quit Receive.
 before-tau : ∀ {s t} → S.Tau s t → Phase.Before (S.reader s) → Phase.Before (S.reader t)

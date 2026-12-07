@@ -46,7 +46,7 @@ open import Cardano_network.Net p
 
 open import Cardano_network.NetworkPar p
   using ( CSclientA; CSserverA; ιCS; ιCS⁻¹; ιCS-linv )
-import Cardano_network.ChainSync p as CS
+import Cardano_network.mini-protocols.node2node.ChainSync p as CS
 import CSP.Operators {E = CS.CSEv} CS.CSEv-≟ as SrcOpC
 import CSP.Rename {E₁ = CS.CSEv} {E₂ = Net_Api Payload} ιCS ιCS⁻¹ ιCS-linv as RenCS
 

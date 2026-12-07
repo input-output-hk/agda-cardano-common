@@ -70,12 +70,12 @@ open import Cardano_network.NetworkPar pP
 open import Cardano_network.Parametric.Leios.PeersP pP
   using (ιLNP; ιLNP⁻¹; ιLNP-linv; ιLFP; ιLFP⁻¹; ιLFP-linv; LNPclientA; LNPserverA; LFPclientA; LFPserverA)
 open import Cardano_network.Parametric.Leios.PeersR pP using (TSserverRA)
-import Cardano_network.KeepAlive pP as KAm
-import Cardano_network.BlockFetch pP as BFm
-import Cardano_network.ChainSync pP as CSm
-import Cardano_network.TxSubmission pP as TSm
-import Cardano_network.LeiosNotifyP pP as LNm
-import Cardano_network.LeiosFetchP pP as LFm
+import Cardano_network.mini-protocols.node2node.KeepAlive pP as KAm
+import Cardano_network.mini-protocols.node2node.BlockFetch pP as BFm
+import Cardano_network.mini-protocols.node2node.ChainSync pP as CSm
+import Cardano_network.mini-protocols.node2node.TxSubmission pP as TSm
+import Cardano_network.mini-protocols.node2node.LeiosNotifyP pP as LNm
+import Cardano_network.mini-protocols.node2node.LeiosFetchP pP as LFm
 import CSP.Rename {E₁ = KAm.KAEv} {E₂ = Net_Api Payload} ιKA ιKA⁻¹ ιKA-linv as RKA
 import CSP.Rename {E₁ = BFm.BFEv} {E₂ = Net_Api Payload} ιBF ιBF⁻¹ ιBF-linv as RBF
 import CSP.Rename {E₁ = CSm.CSEv} {E₂ = Net_Api Payload} ιCS ιCS⁻¹ ιCS-linv as RCS

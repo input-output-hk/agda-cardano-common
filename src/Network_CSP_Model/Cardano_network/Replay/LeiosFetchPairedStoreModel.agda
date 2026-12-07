@@ -12,8 +12,8 @@ open import Cardano_network.Base using (Dir; N2N_LeiosFetch)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Data replayParams using (Payload; DecEq-Payload)
 open import Cardano_network.Net replayParams using (Link; Net_Api; input; output)
-open import Cardano_network.LeiosFetchP replayParams using (Rr; LFPEv)
-import Cardano_network.LeiosFetchPipe replayParams as Pipe
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams using (Rr; LFPEv)
+import Cardano_network.mini-protocols.node2node.LeiosFetchPipe replayParams as Pipe
 import Cardano_network.Parametric.Leios.PeersP replayParams as Peers
 import CSP.Rename {E₁ = LFPEv} {E₂ = Net_Api Payload}
   Peers.ιLFP Peers.ιLFP⁻¹ Peers.ιLFP-linv as Rename

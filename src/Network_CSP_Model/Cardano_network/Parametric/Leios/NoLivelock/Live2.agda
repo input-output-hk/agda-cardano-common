@@ -304,9 +304,9 @@ sAll = fg ∷ c1 ∷ i1 ∷ o1 ∷ s1 ∷ g0 ∷ s2 ∷ i2 ∷ o2 ∷ s3 ∷ i3 
 -- The peers, each at its own alphabet
 ------------------------------------------------------------------------
 
-open import Cardano_network.ChainSync p2
+open import Cardano_network.mini-protocols.node2node.ChainSync p2
   using (CSEv; sendCS; receiveCS; apiCSev; CSclientStClient; CSserverStClient)
-open import Cardano_network.BlockFetch p2
+open import Cardano_network.mini-protocols.node2node.BlockFetch p2
   using (BFEv; sendBF; receiveBF; apiBFev; BFclientStClient; BFserverStClient)
 open import Cardano_network.NetworkPar p2 using (ιCS; ιCS⁻¹; ιCS-linv; ιBF; ιBF⁻¹; ιBF-linv)
 import Semantics.LTS {E = CSEv} {I = ExtI CSEv} as LC

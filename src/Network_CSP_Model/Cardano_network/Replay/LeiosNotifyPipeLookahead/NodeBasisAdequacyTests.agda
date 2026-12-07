@@ -16,18 +16,18 @@ open import Data.Unit using (⊤; tt)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
   using (Notification; notificationEq; votes)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as Client
-import Cardano_network.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
-import Cardano_network.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreBridge Notification as Reduction
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreBasis Notification as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as Client
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreBridge Notification as Reduction
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreBasis Notification as Basis
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeBasisAdequacy Notification as Adequacy
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeDriverTests as Source
 

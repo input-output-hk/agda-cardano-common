@@ -14,8 +14,8 @@ open import Cardano_network.Base using (hi; FromInitiator; FromResponder)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Data replayParams
 open import Cardano_network.Net replayParams using (lfpSendBlockRequest; lfpReqBlockRequest; lfpSendBlock; lfpRecvBlock)
-open import Cardano_network.LeiosFetchP replayParams using (LFPEv; sendLFP; receiveLFP; apiLPev; LFPclientStClient; LFPserverStClient)
-import Cardano_network.LeiosFetchPipe replayParams as Pipe
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams using (LFPEv; sendLFP; receiveLFP; apiLPev; LFPclientStClient; LFPserverStClient)
+import Cardano_network.mini-protocols.node2node.LeiosFetchPipe replayParams as Pipe
 import Cardano_network.Replay.LeiosFetchPairedModel replayParams as M
 import Cardano_network.Replay.LeiosFetchPairedTrace replayParams as T
 import Semantics.LTS {E = LFPEv} {I = ExtI LFPEv} as Local

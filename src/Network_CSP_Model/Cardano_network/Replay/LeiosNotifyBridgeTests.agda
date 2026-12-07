@@ -11,7 +11,7 @@ open import Cardano_network.Replay.LeiosNotifySession
 open import Cardano_network.Replay.LeiosNotifyTests using (rounds; rounds-run)
 open import Cardano_network.Replay.LeiosNotifyBridge using (It; step; Obs; complete)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
-open import Cardano_network.LeiosNotifyP replayParams using (LNPEv; stIdle)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP replayParams using (LNPEv; stIdle)
 open import Process_Trees using (ExtI)
 open import Semantics.Deadlock {E = LNPEv} {I = ExtI LNPEv} using (_⟹∖√⟨_⟩_)
 

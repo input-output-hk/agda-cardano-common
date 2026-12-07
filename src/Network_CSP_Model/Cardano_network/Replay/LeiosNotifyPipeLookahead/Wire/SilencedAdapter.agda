@@ -17,14 +17,14 @@ open import Relation.Nullary using (¬_; yes; no)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 import Cardano_network.Replay.LeiosNotifySession as Log
 import Cardano_network.Replay.LeiosNotifyParse as Parse
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams using (notificationEq)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams using (notificationEq)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
 open import Cardano_network.Replay.LeiosNotifyPipeLookahead.Silenced exactParams using (isVotes; hiddenKind)
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.ServerSilenced Payloads.Notification isVotes as SS
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.ClientSilenced Payloads.Notification isVotes as CS
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ServerSilenced Payloads.Notification isVotes as SS
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ClientSilenced Payloads.Notification isVotes as CS
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerAdapter as Server
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientAdapter as Client
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.PairedAdapter as PA

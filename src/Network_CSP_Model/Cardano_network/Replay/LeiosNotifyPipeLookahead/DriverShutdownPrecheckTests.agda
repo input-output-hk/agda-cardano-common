@@ -10,9 +10,9 @@ open import Data.List using (List; []; _∷_)
 open import Data.Product using (_,_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverDecide Bool Bool._≟_ false as Check
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownPrecheck Bool ⊤ as Shutdown
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownPrecheckTests as Concrete

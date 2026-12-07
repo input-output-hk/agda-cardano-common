@@ -13,18 +13,18 @@ open import Data.Empty using (⊥)
 open import Relation.Nullary using (¬_)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
-import Cardano_network.LeiosNotifyPipeLookahead.ServerSendSlot Bool Bool as Slot
-import Cardano_network.LeiosNotifyPipeLookahead.ServerDrain Bool Bool as Drain
-import Cardano_network.LeiosNotifyPipeLookahead.ClientReplyAccounting Bool Bool as Reply
-import Cardano_network.LeiosNotifyPipeLookahead.ClientAccounting Bool Bool as Work
-import Cardano_network.LeiosNotifyPipeLookahead.ClientPhase Bool Bool as ClientPhase
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownWork Bool Bool as Budget
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownProgress Bool Bool as Progress
-import Cardano_network.LeiosNotifyPipeLookahead.DriverProjections Bool Bool as Projection
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Bool Bool as Cost
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerSendSlot Bool Bool as Slot
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerDrain Bool Bool as Drain
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientReplyAccounting Bool Bool as Reply
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientAccounting Bool Bool as Work
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientPhase Bool Bool as ClientPhase
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownWork Bool Bool as Budget
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownProgress Bool Bool as Progress
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverProjections Bool Bool as Projection
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Bool Bool as Cost
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownTests as Fixture
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.SchedulingTests as Finish
 

@@ -14,11 +14,11 @@ open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Data exactParams using (header)
 open import Cardano_network.Net exactParams using (Link)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
 open import Cardano_network.Replay.LeiosNotifyPipeLookahead.Silenced exactParams using (isVotes)
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.ServerSilenced Payloads.Notification isVotes as SS
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ServerSilenced Payloads.Notification isVotes as SS
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.SilencedAdapter as A
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.WireSilencedNative exactParams as Native
 

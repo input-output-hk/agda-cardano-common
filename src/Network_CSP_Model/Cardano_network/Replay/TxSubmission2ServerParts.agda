@@ -22,9 +22,9 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.TxSubmission p
+open import Cardano_network.mini-protocols.node2node.TxSubmission p
   using (TSEv; sendTS; receiveTS; apiTSev; doneTS; TSEv-≟; Rr; DecEq-ListTxHash)
-open import Cardano_network.TxSubmission2Pipe p
+open import Cardano_network.mini-protocols.node2node.TxSubmission2Pipe p
 open import CSP.Operators TSEv-≟ using (Ret; Output; ∅t; iter-bind)
 open import Semantics.LTS {E = TSEv} {I = ExtI TSEv}
   using (Event; evLabel; _─[_]─►_; ev; evl; τ; sVis; sSil; sTau)

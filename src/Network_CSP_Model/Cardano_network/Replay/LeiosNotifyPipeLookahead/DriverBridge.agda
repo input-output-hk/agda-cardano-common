@@ -9,9 +9,9 @@ module Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverBridge
 open import Data.List using (map)
 open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverTree Notification Return notificationEq as T
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverTree Notification Return notificationEq as T
 
 -- Fix the responder callback message-kind contract while retaining all driver choices.
 module For (contract : S.Contract) where

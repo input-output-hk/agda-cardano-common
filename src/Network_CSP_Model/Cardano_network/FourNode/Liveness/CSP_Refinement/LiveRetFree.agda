@@ -64,7 +64,7 @@ open import Cardano_network.Net p using ( Net_Api; Net_Api-≟; Link )
 open import Cardano_network.Data p using ( Payload )
 open import Cardano_network.Base using ( Dir; hi; lo )
 open import Cardano_network.NetCommon p using ( ioES )
-import Cardano_network.KeepAlive p as KA
+import Cardano_network.mini-protocols.node2node.KeepAlive p as KA
 
 import CSP.Operators {E = Net_Api Payload} (Net_Api-≟ {Payload}) as Op
 open Op using ( _∥⇘_⇙_; _⦀_ )

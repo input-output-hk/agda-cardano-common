@@ -10,12 +10,12 @@ open import Data.Maybe using (just; nothing)
 open import Data.Empty using (⊥)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
-import Cardano_network.LeiosNotifyPipeLookahead.ClientAccounting Bool Bool as Accounting
-import Cardano_network.LeiosNotifyPipeLookahead.DriverShutdown Bool Bool as Shutdown
-import Cardano_network.LeiosNotifyPipeLookahead.ServerShutdown Bool as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientAccounting Bool Bool as Accounting
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverShutdown Bool Bool as Shutdown
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerShutdown Bool as Server
 
 -- All concrete runs retain the production next-reply contract.
 module Paired = Shutdown.For S.nodeNext

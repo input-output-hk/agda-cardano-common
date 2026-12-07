@@ -10,8 +10,8 @@ open import Data.Maybe using (nothing; just)
 open import Data.Empty using (⊥)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-open import Cardano_network.LeiosNotifyPipeLookahead.Model Bool using (normal)
-open import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool using (normal)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool
 
 -- A receiver is registered before the request Send record is emitted.
 reply-before-send-record : Run initial

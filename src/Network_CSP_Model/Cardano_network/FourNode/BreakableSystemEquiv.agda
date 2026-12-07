@@ -72,12 +72,12 @@ open import Cardano_network.NetworkPar p
         ; TSclientA; TSserverA; LNclientA; LNserverA; LFclientA; LFserverA
         ; ιKA; ιKA⁻¹; ιKA-linv ; ιBF; ιBF⁻¹; ιBF-linv ; ιCS; ιCS⁻¹; ιCS-linv
         ; ιTS; ιTS⁻¹; ιTS-linv ; ιLN; ιLN⁻¹; ιLN-linv ; ιLF; ιLF⁻¹; ιLF-linv )
-open import Cardano_network.KeepAlive    p using (KAEv; KAEv-≟)
-open import Cardano_network.BlockFetch   p using (BFEv; BFEv-≟)
-open import Cardano_network.ChainSync    p using (CSEv; CSEv-≟)
-open import Cardano_network.TxSubmission p using (TSEv; TSEv-≟)
-open import Cardano_network.LeiosNotify  p using (LNEv; LNEv-≟)
-open import Cardano_network.LeiosFetch   p using (LFEv; LFEv-≟)
+open import Cardano_network.mini-protocols.node2node.KeepAlive    p using (KAEv; KAEv-≟)
+open import Cardano_network.mini-protocols.node2node.BlockFetch   p using (BFEv; BFEv-≟)
+open import Cardano_network.mini-protocols.node2node.ChainSync    p using (CSEv; CSEv-≟)
+open import Cardano_network.mini-protocols.node2node.TxSubmission p using (TSEv; TSEv-≟)
+open import Cardano_network.mini-protocols.node2node.LeiosNotify  p using (LNEv; LNEv-≟)
+open import Cardano_network.mini-protocols.node2node.LeiosFetch   p using (LFEv; LFEv-≟)
 -- (A), the medium equivalence, plus its per-cell alphabets and confinements
 open import Cardano_network.MediumEquivA p
   using ( linkAlphaA; oo-breakableNetLinkA; oo-breakableLinkA; netLinkBreakable≈DR )

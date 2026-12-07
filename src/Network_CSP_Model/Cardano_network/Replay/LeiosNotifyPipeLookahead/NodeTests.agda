@@ -11,12 +11,12 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Data.Empty using (⊥)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.CreditModel Bool 1 as Q
-import Cardano_network.LeiosNotifyPipeLookahead.NodeProperties Bool 1 as P
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel Bool Bool as Client
-open import Cardano_network.LeiosNotifyPipeLookahead.NodeModel Bool 1
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.CreditModel Bool 1 as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeProperties Bool 1 as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel Bool Bool as Client
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeModel Bool 1
 
 -- A depth-one credit guard accepts two requests if eligible inputs reserve both credits.
 two-reserved : Σ[ es ∈ List Action ] Run initial es (P.backlog true 2)

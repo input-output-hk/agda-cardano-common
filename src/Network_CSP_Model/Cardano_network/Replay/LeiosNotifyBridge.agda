@@ -29,7 +29,7 @@ open import Cardano_network.Params using (Params)
 open Params replayParams using (time₀; length₀)
 open import Cardano_network.Net replayParams using (Link; ApiLPTag; ApiLPCar; lnpSendRequestNext; lnpSendDone; lnpSendCanceled; lnpSendBlockAnnouncement; lnpSendBlockOffer; lnpSendBlockTxsOffer; lnpSendVotes)
 open import Cardano_network.Data replayParams
-open import Cardano_network.LeiosNotifyP replayParams
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP replayParams
 open import Cardano_network.Parametric.Leios.NoLivelock.PeerLNP replayParams
   using (Rd; snd; cIdleV; ciNext; ciQuit; cBusyV; cbCan; cQuitV; cqDone; cbAnn; cbOff; cbTxs; cbVote;
          sIdleV; siNext; siQuit; sBusyV; sbCan; sQuitV; sqDone; sbAnn; sbOff; sbTxs; sbVote)

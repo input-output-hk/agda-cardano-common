@@ -12,13 +12,13 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Data.Unit using (⊤)
 open import Relation.Binary.PropositionalEquality using (subst)
 open import Relation.Nullary using (Dec; yes; no)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverProperties Notification as Projection
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreBridge Notification as Reduction
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverProperties Notification as Projection
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreBridge Notification as Reduction
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeBasisAdequacy Notification as Adequacy
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeDriverWireReplay Notification notificationEq as Replay
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverDecide Notification notificationEq representative as Existing

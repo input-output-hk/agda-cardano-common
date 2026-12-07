@@ -4,12 +4,12 @@ This directory replays normalized LeiosNotify logs against the pinned lookahead
 model: a pipelined client and a lookahead server, following consensus
 `2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b`. The protocol definitions and
 productive PTree constructors live in
-[`Cardano_network/LeiosNotifyPipeLookahead/`](../../LeiosNotifyPipeLookahead/README.md);
+[`Cardano_network/mini-protocols/node2node/LeiosNotifyPipeLookahead/`](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/README.md);
 the native entry point is
-[`Cardano_network.LeiosNotifyPipeLookahead`](../../LeiosNotifyPipeLookahead.agda).
+[`Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead`](../../mini-protocols/node2node/LeiosNotifyPipeLookahead.agda).
 This directory consumes those models; the protocol modules never import Replay.
 Pinned source URLs and checksums are in
-[`sources.json`](../../LeiosNotifyPipeLookahead/sources.json).
+[`sources.json`](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/sources.json).
 
 The [`tools/`](tools/README.md) subdirectory holds the CLI coordinators, the raw
 input helper, the capture preflight, the multi-host batch runner, the bounded
@@ -176,7 +176,7 @@ component.
 The paired driver product has both trace directions and endpoint projection
 certificates. `NodeDriverModel` binds both node-policy components and has a
 one-way native realization; the separate
-[exact full-policy native tree](../../LeiosNotifyPipeLookahead/README.md#exact-full-policy-native-tree)
+[exact full-policy native tree](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/README.md#exact-full-policy-native-tree)
 has both directions, wire-observation equivalence and complete selectors,
 including Cancel failure. The generic native target is broader than the node
 policy: generic acceptance alone does not certify a node-policy witness.
@@ -185,7 +185,7 @@ policy: generic acceptance alone does not certify a node-policy witness.
 
 <a id="exact-server-wire-replay"></a>
 
-The protocol-side [Wire/Server](../../LeiosNotifyPipeLookahead/Wire/Server.agda)
+The protocol-side [Wire/Server](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/Wire/Server.agda)
 is a deterministic counter machine over typed wire rows. [ServerQuotient](Wire/ServerQuotient.agda)
 proves it equivalent to the detailed fresh server source language under both
 `genericNext` and `nodeNext`, with arbitrary exact notification values.
@@ -197,7 +197,7 @@ reply kinds only; it adds no NodeModel credit/FIFO evidence.
 
 <a id="generic-client-source-replay"></a>
 [ClientQuotient](Wire/ClientQuotient.agda) relates
-[Wire/Client](../../LeiosNotifyPipeLookahead/Wire/Client.agda) to `ClientModel.Run`
+[Wire/Client](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/Wire/Client.agda) to `ClientModel.Run`
 prefixes after erasing continue/terminate/handled callbacks. It keeps exact
 normal/Canceled values and receiver-before-Send ordering: the `Lead` state
 permits one reply before its delayed Request Send. The result is language
@@ -231,7 +231,7 @@ global state graph:
   prove that no original execution is lost.
 - Complete restricted hidden menus and the existing accessibility certificate
   feed the generic [two-list decider](../../../Semantics/Replay/TwoListDecide.agda).
-- [DriverSearchOrder](../../LeiosNotifyPipeLookahead/DriverSearchOrder.agda)
+- [DriverSearchOrder](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/DriverSearchOrder.agda)
   orders the proof-bearing hidden moves by the remaining input; every move stays,
   so ordering affects cost, never the verdict.
 - [ReadyGateOrder](ReadyGateOrder.agda) skips callback enumeration where none can
@@ -290,7 +290,7 @@ are executable checks of supplied bytes, not theorems about Python or the logger
 ## Fixed node-client control replay
 
 The `node-client-control` profile checks
-[`NodeClientModel`](../../LeiosNotifyPipeLookahead/NodeClientModel.agda) with unit
+[`NodeClientModel`](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/NodeClientModel.agda) with unit
 return: depth 1000, forecast/stop source actions, normal handling and the
 unexpected-Canceled fault state. `Wire/NodeClientPolicy` instantiates the
 frontier decider [`Semantics.Replay.Frontier`](../../../Semantics/Replay/Frontier.agda)
@@ -310,8 +310,8 @@ contract, not a client policy.
 
 The `driver-log-no-request-votes` observation is for logs whose configuration
 silences RequestNext and Votes in both directions. The protocol-layer
-[ServerSilenced](../../LeiosNotifyPipeLookahead/Wire/ServerSilenced.agda) and
-[ClientSilenced](../../LeiosNotifyPipeLookahead/Wire/ClientSilenced.agda)
+[ServerSilenced](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/Wire/ServerSilenced.agda) and
+[ClientSilenced](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/Wire/ClientSilenced.agda)
 define `Silenced` as the erasure (`erase`) of some full wire trace of the exact
 server or client language. `decide-silenced` decides it exactly: acceptance
 goes through `fill-sound`, which supplies a concrete full trace, and rejection
@@ -422,7 +422,7 @@ Run from `src/`, one Agda process at a time and with a heap cap
 
 ```sh
 agda --safe Cardano_network/Replay/LeiosNotifyPipeLookahead/NativeTests.agda
-agda --safe Cardano_network/LeiosNotifyPipeLookahead/Rank.agda
+agda --safe Cardano_network/mini-protocols/node2node/LeiosNotifyPipeLookahead/Rank.agda
 agda --safe Cardano_network/Replay/LeiosNotifyPipeLookahead/ClientTests.agda
 agda --safe Cardano_network/Replay/LeiosNotifyPipeLookahead/DriverTests.agda
 agda --safe Cardano_network/Replay/LeiosNotifyPipeLookahead/NodeTests.agda

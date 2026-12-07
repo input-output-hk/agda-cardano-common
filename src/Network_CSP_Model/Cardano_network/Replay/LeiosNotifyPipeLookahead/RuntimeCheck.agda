@@ -17,20 +17,20 @@ open import Data.Product using (Σ-syntax; _×_; _,_; proj₁)
 open import Data.Unit using (⊤; tt)
 open import Relation.Nullary using (yes; no)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
-import Cardano_network.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as Client
-import Cardano_network.LeiosNotifyPipeLookahead.ClientExecution Notification ⊤ notificationEq as CE
-import Cardano_network.LeiosNotifyPipeLookahead.DriverExecution Notification ⊤ notificationEq as DE
-open import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification
-open import Cardano_network.LeiosNotifyPipeLookahead.Selection using (select)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeModel Notification 1000 as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.CreditModel Notification 1000 as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel Notification ⊤ as Client
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientExecution Notification ⊤ notificationEq as CE
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverExecution Notification ⊤ notificationEq as DE
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Selection using (select)
 module SX = S.Executable notificationEq
 
 -- Protocol selectors are shared with the full node operational tree.
-open import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverExecution Notification notificationEq public using
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverExecution Notification notificationEq public using
   (Choice; client; server; accept; excessive; queued; continue; terminate; transport; hidden-step; visible-step; visible-complete; hidden-complete)
 
 -- Supplied instructions retain every visible policy input and wire record.

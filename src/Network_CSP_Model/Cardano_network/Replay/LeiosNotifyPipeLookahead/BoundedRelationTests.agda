@@ -13,11 +13,11 @@ open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 import Cardano_network.Replay.LeiosNotifySession as Log
 open Log using (Send; Recv; server; client)
 import Cardano_network.Replay.LeiosNotifyPipeline as Pipeline
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
 open S using (genericNext; nodeNext; normal; canceled)
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
 open import Cardano_network.Replay.LeiosNotifyPipeLookahead.BoundedRelation
 
 -- `a` is exactly what the existing server/client decoders produce for `BlockAnnouncement h`.

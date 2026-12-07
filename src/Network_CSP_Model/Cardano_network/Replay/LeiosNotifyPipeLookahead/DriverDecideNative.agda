@@ -12,11 +12,11 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Relation.Nullary using (Dec; yes; no)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p ⊤ as Native
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p ⊤ as Native
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverNetworkBridge p ⊤ as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverEndpointBridge p ⊤ as Endpoint
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverDecide Notification notificationEq (votes []) as Check

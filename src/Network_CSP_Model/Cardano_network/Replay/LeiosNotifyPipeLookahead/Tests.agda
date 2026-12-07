@@ -11,10 +11,10 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Data.Empty using (⊥)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-open import Cardano_network.LeiosNotifyPipeLookahead.Model Bool
-import Cardano_network.LeiosNotifyPipeLookahead.Properties Bool as P
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Properties Bool as P
 open Executable Bool._≟_
-open import Cardano_network.LeiosNotifyPipeLookahead.Enumeration Bool
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Enumeration Bool
   using (target-sound; target-complete)
 
 -- A selected notification survives a later reader Quit and true shutdown flag.

@@ -16,9 +16,9 @@ open import Relation.Nullary using (Dec; yes; no)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as W
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerAdapter as Schema
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientQuotient Payloads.Notification ⊤ as Quotient
 

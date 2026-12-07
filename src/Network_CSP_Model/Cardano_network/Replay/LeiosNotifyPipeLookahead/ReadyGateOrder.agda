@@ -14,12 +14,12 @@ open import Data.List.Membership.Propositional using (_∈_)
 open import Data.Product using (Σ-syntax; _,_; proj₁)
 open import Data.Unit using (⊤)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; cong; subst)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Notification ⊤ basis as B
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasisExecution Notification notificationEq basis as Menu
-import Cardano_network.LeiosNotifyPipeLookahead.DriverSearchOrder Notification notificationEq basis as Old
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Notification ⊤ basis as B
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasisExecution Notification notificationEq basis as Menu
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverSearchOrder Notification notificationEq basis as Old
 
 -- The candidate reuses the original dependent successor type, including its exact certificate.
 Move : S.Contract → D.State → Set

@@ -15,7 +15,7 @@ open import Cardano_network.Replay.BlockFetchServerSession
 open import Cardano_network.Replay.BlockFetchServerReport using (report)
 open import Cardano_network.Base using (lo)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
-open import Cardano_network.BlockFetch replayParams using (BFEv; BFserverStClient)
+open import Cardano_network.mini-protocols.node2node.BlockFetch replayParams using (BFEv; BFserverStClient)
 import Cardano_network.Replay.BlockFetchServerBridge replayParams as B
 import Cardano_network.Replay.BlockFetchClientSession as C
 open import Semantics.Deadlock {E = BFEv} {I = ExtI BFEv} using (_⟹∖√⟨_⟩_)

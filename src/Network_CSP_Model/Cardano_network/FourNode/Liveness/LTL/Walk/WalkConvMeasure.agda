@@ -82,15 +82,15 @@ open import Cardano_network.FourNode.Liveness.R2_Bisim.SysNode blkA
         ; lfsWnext1; lfsWlast1; lfsSil )
 
 -- the inert-peer FSM state enums (for the per-position wire budgets)
-import Cardano_network.TxSubmission p as TS
-import Cardano_network.KeepAlive    p as KA
-import Cardano_network.LeiosNotify  p as LN
-import Cardano_network.LeiosFetch   p as LF
+import Cardano_network.mini-protocols.node2node.TxSubmission p as TS
+import Cardano_network.mini-protocols.node2node.KeepAlive    p as KA
+import Cardano_network.mini-protocols.node2node.LeiosNotify  p as LN
+import Cardano_network.mini-protocols.node2node.LeiosFetch   p as LF
 
 open import Cardano_network.FourNode.FourNodeDiamond
   using ( linkAB; linkAC; linkBD; linkCD )
-import Cardano_network.ChainSync  p as CS
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.ChainSync  p as CS
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 
 ------------------------------------------------------------------------
 -- MEDIUM summand — `cellWt` and the whole-medium cell sum `medWt`.

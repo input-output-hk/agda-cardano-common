@@ -19,8 +19,8 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p using (Link)
 open Params p using (TxHash)
-open import Cardano_network.TxSubmission p using (TSEv)
-import Cardano_network.TxSubmission2Pipe p as Pipe
+open import Cardano_network.mini-protocols.node2node.TxSubmission p using (TSEv)
+import Cardano_network.mini-protocols.node2node.TxSubmission2Pipe p as Pipe
 import Cardano_network.Replay.TxSubmission2Session as T
 open import Cardano_network.Replay.Common
 open import Cardano_network.Replay.TxSubmission2PairedModel p using (Proc; PairEv; PairI; atClient; atServer; compose; queues)

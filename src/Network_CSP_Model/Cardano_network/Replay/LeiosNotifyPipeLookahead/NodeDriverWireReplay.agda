@@ -14,11 +14,11 @@ open import Induction.WellFounded using (Acc; acc)
 open import Relation.Nullary using (Dec; yes; no)
 import Semantics.Replay as R
 import Semantics.Replay.Decide as Decide
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreBasis Notification basis as B
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreExecution Notification notificationEq basis as Menu
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasisExecutionReplay Notification notificationEq basis as Existing
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreBasis Notification basis as B
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreExecution Notification notificationEq basis as Menu
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasisExecutionReplay Notification notificationEq basis as Existing
 
 -- Actor/direction/control/payload equality is shared with the existing typed driver alphabet.
 eventEq : DecidableEquality D.Event

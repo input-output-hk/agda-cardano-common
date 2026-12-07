@@ -17,7 +17,7 @@ open import Cardano_network.Data replayParams
 open import Cardano_network.Params using (Params)
 import Class.DecEq.Instances as DecEqI
 open Params replayParams using (time₀; length₀)
-open import Cardano_network.BlockFetch replayParams using (BFEv; sendBF; receiveBF)
+open import Cardano_network.mini-protocols.node2node.BlockFetch replayParams using (BFEv; sendBF; receiveBF)
 open import Cardano_network.Replay.BlockFetchClientSession
 import Cardano_network.Replay.BlockFetchPairedSession as R
 import Cardano_network.Replay.BlockFetchPairedTests as T
@@ -101,7 +101,7 @@ twoBlocks = record replayParams
 
 module DistinctBlocks where
   import Cardano_network.Data twoBlocks as D
-  import Cardano_network.BlockFetch twoBlocks as BF
+  import Cardano_network.mini-protocols.node2node.BlockFetch twoBlocks as BF
   import Cardano_network.Replay.BlockFetchPairedModel twoBlocks as M
   import Cardano_network.Replay.BlockFetchPairedPackets twoBlocks as P
   import Cardano_network.Replay.BlockFetchPairedBridge twoBlocks as Bridge

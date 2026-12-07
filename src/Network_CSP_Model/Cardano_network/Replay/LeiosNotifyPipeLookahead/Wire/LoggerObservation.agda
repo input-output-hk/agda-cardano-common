@@ -22,10 +22,10 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 import Cardano_network.Replay.LeiosNotifySession as Log
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Data exactParams using (header)
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientAdapter as Client
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerAdapter as Server
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.PairedAdapter as Paired

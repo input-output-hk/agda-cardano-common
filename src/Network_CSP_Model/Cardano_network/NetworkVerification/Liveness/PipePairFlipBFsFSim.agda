@@ -43,7 +43,7 @@ open import Cardano_network.Data p
 open import Cardano_network.Net p
 open import Cardano_network.NetworkPar p
   using ( BFserverA; ιBF; ιBF⁻¹; ιBF-linv )
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 import CSP.Operators {E = BF.BFEv} BF.BFEv-≟ as SrcOpB
 import CSP.Rename {E₁ = BF.BFEv} {E₂ = Net_Api Payload} ιBF ιBF⁻¹ ιBF-linv as RenBF
 

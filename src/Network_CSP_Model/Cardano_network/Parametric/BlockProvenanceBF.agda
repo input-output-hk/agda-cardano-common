@@ -78,7 +78,7 @@ module Generic
   open import Cardano_network.Base
   open import Cardano_network.Data p
   open import Cardano_network.Net p
-  open import Cardano_network.BlockFetch p
+  open import Cardano_network.mini-protocols.node2node.BlockFetch p
     using ( BFEv; sendBF; receiveBF; apiBFev; doneBF; BFEv-≟; Rr
           ; BFState; stIdle; stBusy; stStreaming; stDone
           ; clientStep; serverStep; BFclientStClient; BFserverStClient )

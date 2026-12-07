@@ -7,7 +7,7 @@ module Cardano_network.Replay.LeiosNotifyPipeLookahead.Silenced (p : Params) whe
 open import Data.Bool using (Bool; true; false)
 open import Data.Product using (_,_)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipe p as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p as Payloads
 
 -- Normal replies hidden by the profile: exactly the vote notifications.
 isVotes : Payloads.Notification → Bool

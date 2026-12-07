@@ -13,17 +13,17 @@ open import Data.Empty using (⊥)
 open import Function using (_$_)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
-import Cardano_network.LeiosNotifyPipeLookahead.PairedDrain Bool Bool as Drain
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownProgress Bool Bool as P
-import Cardano_network.LeiosNotifyPipeLookahead.RuntimeProgress Bool Bool as R
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownWork Bool Bool as Work
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Bool Bool as Cost
-import Cardano_network.LeiosNotifyPipeLookahead.ClientReplyAccounting Bool Bool as Reply
-import Cardano_network.LeiosNotifyPipeLookahead.ResponseFlow Bool Bool as Response
-import Cardano_network.LeiosNotifyPipeLookahead.ReplyLedger Bool Bool as Ledger
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.PairedDrain Bool Bool as Drain
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownProgress Bool Bool as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.RuntimeProgress Bool Bool as R
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownWork Bool Bool as Work
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Bool Bool as Cost
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientReplyAccounting Bool Bool as Reply
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ResponseFlow Bool Bool as Response
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ReplyLedger Bool Bool as Ledger
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ServerDrainTests as Example
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.SchedulingTests as Finish
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ProgressTests as Controls

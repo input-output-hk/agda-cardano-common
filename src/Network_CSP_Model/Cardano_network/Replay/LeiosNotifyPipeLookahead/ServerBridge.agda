@@ -20,15 +20,15 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Process_Trees using (PTree; ExtI; AnyTypes; ContinueType; ret; react; fin; base; pair)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyP p using (LNPEv)
-import Cardano_network.LeiosNotifyPipeLookahead p as Native
-import Cardano_network.LeiosNotifyPipe p as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.ServerEvents p as Events
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead p as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerEvents p as Events
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ServerEventsBridge p as Encoding
 open Native.Reference
-import Cardano_network.LeiosNotifyPipeLookahead.Enumeration Payloads.Notification as Enum
-import Cardano_network.LeiosNotifyPipeLookahead.Properties Payloads.Notification as Properties
-open import Cardano_network.LeiosNotifyPipeLookahead.Selection using (index-complete)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Enumeration Payloads.Notification as Enum
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Properties Payloads.Notification as Properties
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Selection using (index-complete)
 import Semantics.LTS {E = LNPEv} {I = ExtI LNPEv} as LTS
 import Semantics.Deadlock {E = LNPEv} {I = ExtI LNPEv} as Traces
 

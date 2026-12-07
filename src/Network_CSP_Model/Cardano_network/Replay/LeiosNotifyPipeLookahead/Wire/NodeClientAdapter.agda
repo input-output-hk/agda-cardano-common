@@ -10,9 +10,9 @@ open import Data.Sum using (inj₁; inj₂)
 open import Relation.Binary.PropositionalEquality using (sym; subst)
 open import Relation.Nullary using (Dec; yes; no)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams using (notificationEq)
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams using (notificationEq)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as W
 import Cardano_network.Replay.LeiosNotifySession as Log
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientAdapter as Schema
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.NodeClientPolicy Payloads.Notification notificationEq as Policy

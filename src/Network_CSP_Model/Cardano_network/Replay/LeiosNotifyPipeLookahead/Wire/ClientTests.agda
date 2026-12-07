@@ -10,7 +10,7 @@ open import Data.Product using (_,_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Bool as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Bool as Q
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientQuotient Bool ⊤ as Proof
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientComplete Bool ⊤ tt as Realize
 

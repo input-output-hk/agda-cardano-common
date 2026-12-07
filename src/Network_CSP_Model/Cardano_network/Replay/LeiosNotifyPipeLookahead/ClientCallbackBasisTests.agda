@@ -13,10 +13,10 @@ open import Data.Maybe using (nothing; just)
 open import Data.Product using (_,_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.ClientCallbackBasis Bool as Basis
-open import Cardano_network.LeiosNotifyPipeLookahead.Model Bool using (normal; canceled; nodeNext)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientCallbackBasis Bool as Basis
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool using (normal; canceled; nodeNext)
 
 -- The Zero branch ignores even a negative supplied maximum depth.
 negative-zero : C.client C.issue C.idle [] [] 0 (+ 0) false nothing ∈ Basis.targets C.initial

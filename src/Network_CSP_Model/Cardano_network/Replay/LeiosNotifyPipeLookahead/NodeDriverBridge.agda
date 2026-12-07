@@ -8,11 +8,11 @@ open import Data.List using (map)
 open import Data.Unit using (⊤)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p using (Notification)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverProperties Notification as Proof
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p ⊤ as Native
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p using (Notification)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverProperties Notification as Proof
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p ⊤ as Native
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverNetworkBridge p ⊤ as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverEndpointBridge p ⊤ as Endpoints
 

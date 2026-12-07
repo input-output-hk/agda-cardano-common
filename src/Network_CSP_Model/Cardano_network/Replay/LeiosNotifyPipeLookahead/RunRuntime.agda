@@ -8,10 +8,10 @@ open import Data.Nat using (ℕ; zero; suc)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.ShutdownProgress Notification Return as P
-import Cardano_network.LeiosNotifyPipeLookahead.RuntimeProgress Notification Return as R
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ShutdownProgress Notification Return as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.RuntimeProgress Notification Return as R
 
 -- Each time index consumes one actual move; after the path ends the source state is fixed.
 state : ∀ {p s rows t} → ℕ → D.Run p s rows t → D.State

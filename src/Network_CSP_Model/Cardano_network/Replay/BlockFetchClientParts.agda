@@ -21,9 +21,9 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.BlockFetch p
+open import Cardano_network.mini-protocols.node2node.BlockFetch p
   using (BFEv; sendBF; receiveBF; apiBFev; doneBF; BFEv-≟; Rr)
-open import Cardano_network.BlockFetchPipe p
+open import Cardano_network.mini-protocols.node2node.BlockFetchPipe p
 open import CSP.Operators BFEv-≟ using (Ret; Output; ∅t; iter-bind)
 open import Semantics.LTS {E = BFEv} {I = ExtI BFEv}
   using (Event; evLabel; _─[_]─►_; ev; evl; τ; sVis; sSil; sTau)

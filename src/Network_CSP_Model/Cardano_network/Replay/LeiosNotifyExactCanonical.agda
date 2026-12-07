@@ -26,7 +26,7 @@ import Cardano_network.Replay.LeiosNotifyPipeline as N
 import Cardano_network.Replay.LeiosNotifyPairedSession as Paired
 import Cardano_network.Replay.LeiosNotifyExactLocal as LocalBridge
 import Cardano_network.Replay.LeiosNotifyExactObservation as O
-open import Cardano_network.LeiosNotifyPipe p using (consumer; producer; openN; quitting; closed)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p using (consumer; producer; openN; quitting; closed)
 import Cardano_network.Replay.LeiosNotifySession as Log
 
 -- Encode each retained field in its corresponding native message carrier.

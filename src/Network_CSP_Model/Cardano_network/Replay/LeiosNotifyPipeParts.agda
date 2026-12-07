@@ -9,8 +9,8 @@ module Cardano_network.Replay.LeiosNotifyPipeParts
   (p : Params) (k : ℕ) (l : Cardano_network.Net.Link p) (d : Dir) where
 
 open import Cardano_network.Net p
-open import Cardano_network.LeiosNotifyP p using (LNPEv)
-open import Cardano_network.LeiosNotifyPipe p
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p
 open Machine k l d
 open import Process_Trees using (ExtI)
 open import Cardano_network.Data p

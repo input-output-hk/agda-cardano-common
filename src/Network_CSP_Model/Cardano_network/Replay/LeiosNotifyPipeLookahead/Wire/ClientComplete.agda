@@ -16,8 +16,8 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; subst; sym; trans)
 open import Relation.Nullary using (Dec; yes; no)
 open import Relation.Nullary.Decidable using (does)
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Notification as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Notification as Q
 open Q.Observation Return
 
 -- Replicated unclaimed receivers give a canonical unbounded generic client schedule.

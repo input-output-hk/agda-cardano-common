@@ -25,7 +25,7 @@ open import Class.DecEq using (_≟_)
 open import Process_Trees using (ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Net p
-open import Cardano_network.KeepAlive p
+open import Cardano_network.mini-protocols.node2node.KeepAlive p
 open import CSP.Operators KAEv-≟ using (∅ES)
 open import Semantics.LTS {E = KAEv} {I = ExtI KAEv} using (_─[_]─►_; ev; sVis)
 open import Semantics.DivergenceFree {E = KAEv} {I = ExtI KAEv} using (τ-AccReach)

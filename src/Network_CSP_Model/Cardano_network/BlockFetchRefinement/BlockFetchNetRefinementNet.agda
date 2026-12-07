@@ -23,7 +23,7 @@ open import Data.Maybe using (Maybe; just; nothing)
 
 open import Process_Trees
 
-open import Cardano_network.BlockFetch p
+open import Cardano_network.mini-protocols.node2node.BlockFetch p
 
 -- API tags + carried payload types, needed for the JN-gevA result and the
 -- impossible-jeBoth refuter.

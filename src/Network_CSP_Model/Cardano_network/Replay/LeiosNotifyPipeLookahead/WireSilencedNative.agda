@@ -12,13 +12,13 @@ open import Relation.Binary.PropositionalEquality using (_≡_)
 open import Relation.Nullary using (Dec; yes; no)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-import Cardano_network.LeiosNotifyPipe p as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Payloads.Notification as CW
 open import Cardano_network.Replay.LeiosNotifyPipeLookahead.Silenced p using (isVotes)
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.ServerSilenced Payloads.Notification isVotes as SS
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.ClientSilenced Payloads.Notification isVotes as CS
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ServerSilenced Payloads.Notification isVotes as SS
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ClientSilenced Payloads.Notification isVotes as CS
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerQuotient Payloads.Notification as SQ
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.WireServerNative p as ServerNative
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.WireClientNative p ⊤ as ClientNative

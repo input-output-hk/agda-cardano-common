@@ -134,10 +134,10 @@ open import Cardano_network.Base using ( Dir; lo; hi; Mode
 open import Cardano_network.Params using ( Params )
 open Params p using ( Time; Length )
 open import Cardano_network.NetCommon p using ( ioES )
-import Cardano_network.ChainSync p as CS
+import Cardano_network.mini-protocols.node2node.ChainSync p as CS
 -- (T11) §6e's peer step is a BlockFetch api event, so the bundle rung needs the
 -- BF alphabet's own `apiBFev`
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 
 import CSP.Operators {E = Net_Api Payload} (Net_Api-≟ {Payload}) as Op
 open Op using ( Skip; _∖_; _⦀_; viewV; EventSet )

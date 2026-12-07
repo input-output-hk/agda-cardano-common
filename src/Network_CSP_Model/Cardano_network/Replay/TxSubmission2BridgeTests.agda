@@ -13,10 +13,10 @@ open import Cardano_network.Base using (lo; hi)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Replay.TxSubmission2Session
 import Cardano_network.Replay.TxSubmission2Tests as T
-import Cardano_network.TxSubmission2Pipe replayParams as P
+import Cardano_network.mini-protocols.node2node.TxSubmission2Pipe replayParams as P
 import Cardano_network.Replay.TxSubmission2ClientBridge replayParams as C
 import Cardano_network.Replay.TxSubmission2ServerBridge replayParams as S
-open import Cardano_network.TxSubmission replayParams using (TSEv)
+open import Cardano_network.mini-protocols.node2node.TxSubmission replayParams using (TSEv)
 open import Process_Trees using (ExtI)
 open import Semantics.Deadlock {E = TSEv} {I = ExtI TSEv} using (_⟹∖√⟨_⟩_)
 

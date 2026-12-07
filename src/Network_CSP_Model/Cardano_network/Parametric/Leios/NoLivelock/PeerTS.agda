@@ -37,7 +37,7 @@ open import Process_Trees using (ExtI; PTree)
 open import Cardano_network.Base
 open import Cardano_network.Net p
 open import Cardano_network.Data p
-open import Cardano_network.TxSubmission p
+open import Cardano_network.mini-protocols.node2node.TxSubmission p
 open import Cardano_network.NetworkPar p using (ιTS; ιTS⁻¹; ιTS-linv; TSclientA)
 open import Cardano_network.Parametric.Leios.PeersR p using (TSserverRA)
 open Params p using (time₀; length₀; Time; Length; Tx; TxHash)

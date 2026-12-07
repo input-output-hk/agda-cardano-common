@@ -15,9 +15,9 @@ open import Relation.Nullary using (Dec; yes; no)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
 open import Cardano_network.Net exactParams using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams using (Notification)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams using (Notification)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientAdapter as Client
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ServerAdapter as Server
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.PairedAdapter as Encoding

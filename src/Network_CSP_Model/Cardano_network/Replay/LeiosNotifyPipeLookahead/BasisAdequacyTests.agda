@@ -13,9 +13,9 @@ open import Data.List.Relation.Unary.Any using (here; there)
 open import Data.Maybe using (just; nothing)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.BasisAdequacy Bool Bool as Adequacy
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverTests as Existing
 
@@ -100,7 +100,7 @@ visible-restricted : Visible.B.Run S.nodeNext D.initial delayed (Visible.M.state
     (S.state S.awaitNext 0 S.sent 0 false) [] [] nothing nothing nothing nothing))
 visible-restricted = Visible.adequate-covered covered Existing.delayed-send-records
 
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as EmptyDriver
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as EmptyDriver
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.BasisAdequacy Bool ⊥ as EmptyAdequacy
 module EmptyReturn = EmptyAdequacy.ForInput Bool._≟_ false []
 

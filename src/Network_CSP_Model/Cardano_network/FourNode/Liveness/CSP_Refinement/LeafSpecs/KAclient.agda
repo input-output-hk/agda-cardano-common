@@ -62,7 +62,7 @@ open import Cardano_network.Net p
 
 open import Cardano_network.NetworkPar p
   using ( KAclientA; ιKA; ιKA⁻¹; ιKA-linv )
-open import Cardano_network.KeepAlive p
+open import Cardano_network.mini-protocols.node2node.KeepAlive p
   using ( KAEv; KAEv-≟; sendKA; receiveKA; apiKAev; doneKA
         ; KAState; stClient; stServer; stDone; Rr; DecEq-Cookie²
         ; clientStep; KAclientStClient )

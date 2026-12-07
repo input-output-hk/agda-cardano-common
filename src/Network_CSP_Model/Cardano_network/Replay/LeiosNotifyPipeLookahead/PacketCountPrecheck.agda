@@ -13,9 +13,9 @@ open import Data.Product using (_×_; _,_)
 open import Relation.Binary.PropositionalEquality using (cong; sym; subst)
 open import Relation.Nullary using (Dec)
 open import Relation.Nullary.Decidable using (_×-dec_)
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Notification Return as Conservation
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Notification Return as Conservation
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketPrecheck Notification Return as Packet
 
 -- The numerical argument is independent of message equality, constructors and payload representation.

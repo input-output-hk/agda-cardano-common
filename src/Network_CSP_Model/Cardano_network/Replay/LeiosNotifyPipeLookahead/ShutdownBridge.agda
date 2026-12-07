@@ -12,14 +12,14 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; sym)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p Return as Native
-import Cardano_network.LeiosNotifyPipeLookahead.ClientShutdown Notification Return as Client
-import Cardano_network.LeiosNotifyPipeLookahead.ServerShutdown Notification as Server
-import Cardano_network.LeiosNotifyPipeLookahead.DriverShutdown Notification Return as Driver
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p Return as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientShutdown Notification Return as Client
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerShutdown Notification as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverShutdown Notification Return as Driver
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverNetworkBridge p Return as Bridge
 
 -- Exact endpoint tags and callback policy remain fixed throughout each native continuation.

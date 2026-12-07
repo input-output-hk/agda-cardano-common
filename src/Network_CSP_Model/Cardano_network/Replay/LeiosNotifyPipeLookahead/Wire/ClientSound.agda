@@ -11,11 +11,11 @@ open import Data.Nat using (ℕ; zero; suc; _+_)
 open import Data.Nat.Properties using (+-suc; +-identityʳ)
 open import Data.Product using (Σ-syntax; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; cong₂; sym; trans; subst)
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.ClientAccounting Notification Return as A
-import Cardano_network.LeiosNotifyPipeLookahead.ClientReplyAccounting Notification Return as R
-import Cardano_network.LeiosNotifyPipeLookahead.ClientPhase Notification Return as P
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Notification as Q
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientAccounting Notification Return as A
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientReplyAccounting Notification Return as R
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientPhase Notification Return as P
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Notification as Q
 open Q.Observation Return
 
 -- Before the Quit Send hook, the sender can already have accepted/published termination.

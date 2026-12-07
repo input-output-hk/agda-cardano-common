@@ -21,13 +21,13 @@ open import Function using (_∘_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst)
 open import Relation.Nullary using (¬_; yes; no)
 open import Relation.Nullary.Decidable using (T?)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Notification as CW
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Notification as SW
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.ClientSilenced Notification hidden as CS
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.ServerSilenced Notification hidden as SS
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Notification as CW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Notification as SW
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ClientSilenced Notification hidden as CS
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ServerSilenced Notification hidden as SS
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.LocalPrecheck Notification ⊤ as Local
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverDecide Notification notificationEq representative
   as Check

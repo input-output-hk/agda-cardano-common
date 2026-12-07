@@ -34,7 +34,7 @@ open import Cardano_network.Net replayParams
 open import Cardano_network.Data replayParams
   using ( Payload; MessageLeiosFetchP; leiosFetchP; MsgLFPBlockRequest; MsgLFPBlock
         ; MsgLFPBlockTxsRequest; MsgLFPBlockTxs; MsgLFPDone; DecEq-EBPoint; DecEq-TxsRequest )
-open import Cardano_network.LeiosFetchP replayParams using (serverStepP; stBlock; stBlockTxs)
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams using (serverStepP; stBlock; stBlockTxs)
 open import Cardano_network.Replay.LeiosFetchServerModel using (Proc; Bodies; lS; dS; nS; serverModel; bodyStore; serveTxs; getTxEv)
 open import Cardano_network.Replay.LeiosFetchServerParts using (C; peerAfter; lat; bodyA; bodyB; a2; b2)
 open import Cardano_network.Replay.LeiosFetchServerRel k using (repB; repT; doneR; tq)

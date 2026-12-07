@@ -5,7 +5,7 @@ open import Cardano_network.Params using (Params)
 module Cardano_network.Replay.LeiosNotifyPairedModel (p : Params) where
 
 open import Data.Nat using (ℕ)
-import Cardano_network.LeiosNotifyPipe p as Pipe
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p as Pipe
 open import Data.Unit using (⊤)
 open import Relation.Binary.Definitions using (DecidableEquality)
 open import Class.DecEq using (_≟_)
@@ -13,7 +13,7 @@ open import Process_Trees using (PTree; ExtI)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
 open import Cardano_network.Data p using (Payload; DecEq-Payload)
-open import Cardano_network.LeiosNotifyP p
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p
   using (LNPEv; sendLNP; receiveLNP; Rr; LNPclientStClient; LNPserverStClient)
 open import CSP.AsyncPair.Flow using (Flow; application; send; receive)
 import Semantics.LTS {E = LNPEv} {I = ExtI LNPEv} as Local

@@ -9,7 +9,7 @@ open import Data.Product using (_,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Process_Trees using (ExtI)
 open import Cardano_network.Data p
-open import Cardano_network.LeiosNotifyP p using (LNPEv; sendLNP; receiveLNP)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv; sendLNP; receiveLNP)
 import Cardano_network.Replay.LeiosNotifyPipeline as N
 import Cardano_network.Replay.LeiosNotifySession as Log
 import Semantics.LTS {E = LNPEv} {I = ExtI LNPEv} as LTS

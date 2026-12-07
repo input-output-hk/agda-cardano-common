@@ -83,7 +83,7 @@ module Generic
           ; recvBFBlock )
   open D p using (Payload)
   open O {E = Net_Api Payload} (Net_Api-≟ {Payload}) using (Skip)
-  open import Cardano_network.BlockFetch p
+  open import Cardano_network.mini-protocols.node2node.BlockFetch p
     using (BFEv; sendBF; receiveBF; apiBFev; doneBF; BFEv-≟)
   open import Cardano_network.NetworkPar p
     using ( ιKA; ιKA⁻¹; ιKA-linv; ιBF; ιBF⁻¹; ιBF-linv; ιCS; ιCS⁻¹; ιCS-linv

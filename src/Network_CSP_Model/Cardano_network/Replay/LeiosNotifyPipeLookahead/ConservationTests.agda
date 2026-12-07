@@ -11,11 +11,11 @@ open import Data.Nat using (_+_)
 open import Data.Empty using (⊥)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Bool Bool as Transport
-import Cardano_network.LeiosNotifyPipeLookahead.ServerConservation Bool as Server
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Bool Bool as Transport
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerConservation Bool as Server
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Tests as ServerTests
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverTests as DriverTests
 

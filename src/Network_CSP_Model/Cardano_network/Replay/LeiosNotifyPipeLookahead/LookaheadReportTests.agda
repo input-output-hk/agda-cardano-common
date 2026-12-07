@@ -8,8 +8,8 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 import Cardano_network.Replay.LeiosNotifySession as Log
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.LookaheadReport as R
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
 
 -- An early local reply is legal as a prefix because its Request Send hook may be pending.
 early-client : R.status (R.local S.nodeNext Log.client "role client\nRecv BlockOffer 2a 7 3\n") ≡ R.acceptedPrefix

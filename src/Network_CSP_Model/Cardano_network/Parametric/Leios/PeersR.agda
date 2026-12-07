@@ -41,8 +41,8 @@ open import Cardano_network.Base using (Dir; IDs; N2N_TxSubmission; N2N_LeiosFet
 open Params p using (linkConfig)
 open import Cardano_network.Net p using (Link; Net_Api; Net_Api-≟)
 open import Cardano_network.Data p using (Payload)
-open import Cardano_network.TxSubmission p using (TSEv; TSserverStClientR)
-open import Cardano_network.LeiosFetch p using (LFEv; LFserverStClientR)
+open import Cardano_network.mini-protocols.node2node.TxSubmission p using (TSEv; TSserverStClientR)
+open import Cardano_network.mini-protocols.node2node.LeiosFetch p using (LFEv; LFserverStClientR)
 -- the ι-renames and the stock bundle builder are all public in `NetworkPar`
 open import Cardano_network.NetworkPar p
   using ( ιTS; ιTS⁻¹; ιTS-linv; ιLF; ιLF⁻¹; ιLF-linv; clientPeer; serverPeer )

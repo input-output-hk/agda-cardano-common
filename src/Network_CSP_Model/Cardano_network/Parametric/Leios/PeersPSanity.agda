@@ -36,7 +36,7 @@ open import Cardano_network.Parametric.Node lineParams line apiES
   using (Proc; bundleAtWith; nodeWith; systemOfWithNode)
 open import Cardano_network.Parametric.Leios.PeersP lineParams
   using (nodeBundleP)
-import Cardano_network.LeiosFetchP lineParams as LFP
+import Cardano_network.mini-protocols.node2node.LeiosFetchP lineParams as LFP
 
 import CSP.Operators {E = Net_Api Payload} (Net_Api-≟ {Payload}) as Op
 open Op using (Skip)

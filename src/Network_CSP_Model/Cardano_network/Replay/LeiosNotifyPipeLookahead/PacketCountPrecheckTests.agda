@@ -11,9 +11,9 @@ open import Data.Product using (_,_; proj₁; proj₂)
 open import Data.Unit using (⊤)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
 open import Data.Unit using (tt)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊥ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊥ as Rows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketCountPrecheck Bool ⊥ as Count
 
 -- These exact endpoint rows preserve command occurrences rather than counting a set of values.
@@ -86,9 +86,9 @@ arbitrary-response-send-excess (suc n) = proj₁ (arbitrary-response-send-excess
 empty-return : Count.Pass [] []
 empty-return = Count.necessary {contract = S.nodeNext} Rows.empty D.stop
 
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as Actual
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as ActualRows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ []) as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as Actual
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as ActualRows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ []) as Basis
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketCountPrecheck Bool ⊤ as ActualCount
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverBasisExecutionTests as Fixture
 

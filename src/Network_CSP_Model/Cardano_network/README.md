@@ -6,7 +6,7 @@ proved.
 
 ## Reading order (newcomer path)
 
-`Params` → `Base` → `Data` → `Net` → `Network` → a peer module (e.g. `ChainSync`) → `NetCommon` → `NetworkPar` → `FourNode/FourNodeDiamond`, then `Parametric/Topology` → `Parametric/Node` for the N-node generalisation. The large `*Refinement*` files are self-contained proof developments and can be read last.
+`Params` → `Base` → `Data` → `Net` → `Network` → a peer module such as [ChainSync](mini-protocols/node2node/ChainSync.agda) → `NetCommon` → `NetworkPar` → `FourNode/FourNodeDiamond`, then `Parametric/Topology` → `Parametric/Node` for the N-node generalisation. The large `*Refinement*` files are self-contained proof developments and can be read last.
 
 ## Layering
 
@@ -44,18 +44,20 @@ Params ─▶ Base ─▶ Data ─▶ Net ─▶ Network ─▶ NetCommon ─▶
 
 ## Mini-protocol peers
 
+The [mini-protocol directory](mini-protocols/README.md) links to the [node-to-node models](mini-protocols/node2node/README.md) and the [planned node-to-client models](mini-protocols/node2client/README.md).
+
 Each module defines a small per-protocol event type, its `DecEq`, and the **client** and **server** peer FSMs as productive `iter` loops driven by `apiXX` API events. (The renaming into `Net_Api` happens in `NetworkPar`.)
 
 | Module | Lines | Protocol |
 |---|--:|---|
-| `KeepAlive.agda` | 272 | KeepAlive (cookie ping/response). |
-| `ChainSync.agda` | 353 | ChainSync (consumer tracks producer's chain: RequestNext / AwaitReply / RollForward / RollBackward / FindIntersect). |
-| `BlockFetch.lagda.md` | 1225 | BlockFetch (RequestRange → StartBatch → Block* → BatchDone / NoBlocks; ClientDone). Literate. |
-| `TxSubmission.agda` | 412 | TxSubmission2 (tx-id / tx request-reply, blocking & pipelined). |
-| `LeiosNotify.agda` | 255 | LeiosNotify (id 18): from `stIdle` the consumer requests the next notification (`MsgLNRequestNext` → `stBusy`) or terminates (`MsgLNDone`); in `stBusy` the producer replies with exactly one of four notifications (block announcement, block offer, block-txs offer, votes offer) and returns to `stIdle`. Wire events `sendLN`/`receiveLN`; api events `apiLNev`. |
-| `LeiosFetch.agda` | 380 | LeiosFetch (id 19): from `stIdle` the consumer requests an endorser block (`MsgLFBlockRequest`), votes (`MsgLFVotesRequest`) or a block range (`MsgLFBlockRangeRequest`), or terminates (`MsgLFDone`); the producer delivers in the matching busy state. The block-range case **streams**: several `MsgLFNextBlockAndTxsInRange` before a final `MsgLFLastBlockAndTxsInRange`. Wire events `sendLF`/`receiveLF`; api events `apiLFev`. |
+| [KeepAlive.agda](mini-protocols/node2node/KeepAlive.agda) | 272 | KeepAlive (cookie ping/response). |
+| [ChainSync.agda](mini-protocols/node2node/ChainSync.agda) | 353 | ChainSync (consumer tracks producer's chain: RequestNext / AwaitReply / RollForward / RollBackward / FindIntersect). |
+| [BlockFetch.lagda.md](mini-protocols/node2node/BlockFetch.lagda.md) | 1225 | BlockFetch (RequestRange → StartBatch → Block* → BatchDone / NoBlocks; ClientDone). Literate. |
+| [TxSubmission.agda](mini-protocols/node2node/TxSubmission.agda) | 412 | TxSubmission2 (tx-id / tx request-reply, blocking & pipelined). |
+| [LeiosNotify.agda](mini-protocols/node2node/LeiosNotify.agda) | 255 | LeiosNotify (id 18): from `stIdle` the consumer requests the next notification (`MsgLNRequestNext` → `stBusy`) or terminates (`MsgLNDone`); in `stBusy` the producer replies with exactly one of four notifications (block announcement, block offer, block-txs offer, votes offer) and returns to `stIdle`. Wire events `sendLN`/`receiveLN`; api events `apiLNev`. |
+| [LeiosFetch.agda](mini-protocols/node2node/LeiosFetch.agda) | 380 | LeiosFetch (id 19): from `stIdle` the consumer requests an endorser block (`MsgLFBlockRequest`), votes (`MsgLFVotesRequest`) or a block range (`MsgLFBlockRangeRequest`), or terminates (`MsgLFDone`); the producer delivers in the matching busy state. The block-range case **streams**: several `MsgLFNextBlockAndTxsInRange` before a final `MsgLFLastBlockAndTxsInRange`. Wire events `sendLF`/`receiveLF`; api events `apiLFev`. |
 
-Request-pipelined BlockFetch is available separately in `BlockFetchPipe.agda`: a
+Request-pipelined BlockFetch is available in [BlockFetchPipe.agda](mini-protocols/node2node/BlockFetchPipe.agda), which defines a
 depth-parameterised client with FIFO response handling and silent collection,
 paired with the existing sequential server. It is not yet selected by the node
 bundles. Role-selected and interleaved client/server control checkers have
@@ -64,7 +66,7 @@ completeness explicitly takes an inhabited block value). See [implementation and
 for the pinned prototype sources, tests, and transport limitations.
 
 Bounded prototype Notify peers are available separately in
-`LeiosNotifyPipe.agda`. Both roles retain native messages and API handoffs,
+[LeiosNotifyPipe.agda](mini-protocols/node2node/LeiosNotifyPipe.agda). Both roles retain native messages and API handoffs,
 with explicit pending-output, delivery and loop-back phases. Their local
 wire-control language is proved equivalent to bounded Notify replay for any
 Params, depth and endpoint; completeness states native payload-inhabitance
@@ -83,7 +85,7 @@ include announcement metadata, sizes and ordered vote summaries. See the
 [exact paired bridge note](../../docs/notes/leiosnotify-exact-paired-bridge.md)
 for the concrete representation boundary and remaining Fetch obligations.
 
-The separate [LeiosNotifyPipeLookahead source model](LeiosNotifyPipeLookahead/README.md)
+The separate [LeiosNotifyPipeLookahead source model](mini-protocols/node2node/LeiosNotifyPipeLookahead/README.md)
 follows the pinned pipelined client and concurrent lookahead server, with channel
 commits and driver records represented separately. Its
 [source audit](../../docs/notes/leiosnotify-pipe-lookahead-source-audit.md)
@@ -172,13 +174,13 @@ Self-contained inside the subfolder, because the parent `Net`/`Net_Api` alphabet
 
 ## Typechecking
 
-From the `src/Network_CSP_Model/` directory (never the repo root):
+Run from the repository root.
 
 ```
-cd src/Network_CSP_Model && agda Cardano_network/FourNode/FourNodeDiamond.lagda.md
+cd src && agda Cardano_network/FourNode/FourNodeDiamond.lagda.md
 ```
 
-Any module's imports are checked transitively. All modules use `{-# OPTIONS --guardedness #-}`; there is no `NON_TERMINATING`. Build artefacts go to `src/Network_CSP_Model/_build/`.
+Any module's imports are checked transitively. All modules use `{-# OPTIONS --guardedness #-}`; there is no `NON_TERMINATING`. Build artefacts go to `src/_build/`.
 
 ## Related documentation
 

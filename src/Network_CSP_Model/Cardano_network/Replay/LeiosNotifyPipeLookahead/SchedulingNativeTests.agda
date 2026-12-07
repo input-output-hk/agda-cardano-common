@@ -15,13 +15,13 @@ open import Relation.Nullary using (¬_)
 open import Induction.WellFounded using (Acc)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeScheduling Notification as Policy
-import Cardano_network.LeiosNotifyPipeLookahead.SchedulingCost Notification ⊤ as Cost
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Native
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeScheduling Notification as Policy
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.SchedulingCost Notification ⊤ as Cost
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork exactParams ⊤ as Native
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.SchedulingBridge exactParams ⊤ as Bridge
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ShutdownNativeTests as Fixture
 

@@ -16,8 +16,8 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Process_Trees using (PTree; ExtI)
 open import Cardano_network.Base
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.BlockFetch p using (BFEv; stIdle)
-import Cardano_network.BlockFetchPipe p as Pipe
+open import Cardano_network.mini-protocols.node2node.BlockFetch p using (BFEv; stIdle)
+import Cardano_network.mini-protocols.node2node.BlockFetchPipe p as Pipe
 open import Cardano_network.Replay.Common
 open import Cardano_network.Replay.BlockFetchPairedModel p
 open import Cardano_network.Replay.BlockFetchPairedParts p

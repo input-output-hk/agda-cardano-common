@@ -43,17 +43,17 @@ open import Cardano_network.Net p
 -- `Data p` provides the shared `Payload` and its `DecEq`.
 open import Cardano_network.Data p using (Payload; DecEq-Payload)
 -- the three peer families, over their small per-protocol event types
-open import Cardano_network.KeepAlive p
+open import Cardano_network.mini-protocols.node2node.KeepAlive p
   using (KAEv; sendKA; receiveKA; apiKAev; doneKA; KAclientStClient; KAserverStClient)
-open import Cardano_network.BlockFetch p
+open import Cardano_network.mini-protocols.node2node.BlockFetch p
   using (BFEv; sendBF; receiveBF; apiBFev; doneBF; BFclientStClient; BFserverStClient)
-open import Cardano_network.ChainSync p
+open import Cardano_network.mini-protocols.node2node.ChainSync p
   using (CSEv; sendCS; receiveCS; apiCSev; doneCS; CSclientStClient; CSserverStClient)
-open import Cardano_network.TxSubmission p
+open import Cardano_network.mini-protocols.node2node.TxSubmission p
   using (TSEv; sendTS; receiveTS; apiTSev; doneTS; TSclientStClient; TSserverStClient)
-open import Cardano_network.LeiosNotify p
+open import Cardano_network.mini-protocols.node2node.LeiosNotify p
   using (LNEv; sendLN; receiveLN; apiLNev; doneLN; LNclientStClient; LNserverStClient)
-open import Cardano_network.LeiosFetch p
+open import Cardano_network.mini-protocols.node2node.LeiosFetch p
   using (LFEv; sendLF; receiveLF; apiLFev; doneLF; LFclientStClient; LFserverStClient)
 -- the shared (renamed) Network multiplexer and `{| input, output |}` sync set
 open import Cardano_network.NetCommon p using (NetworkA; ioES; withNet; clientServerNet)

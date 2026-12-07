@@ -9,8 +9,8 @@ module Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientBridge
 open import Data.List using (map)
 open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_)
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-open import Cardano_network.LeiosNotifyPipeLookahead.ClientTree Notification Return notificationEq
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientTree Notification Return notificationEq
 
 -- Embed the original source run without changing a visible action or hidden step.
 to-native-run : ∀ {s es t} → C.Run s es t → Native.Run s es t

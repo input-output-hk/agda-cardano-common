@@ -8,9 +8,9 @@ open import Data.List using ([]; _∷_)
 open import Data.Unit using (tt)
 open import Relation.Nullary.Decidable using (True; False)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-open import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Bool
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Bool
   using (request; quit; done; reply; normal; canceled; genericNext; nodeNext)
-open import Cardano_network.LeiosNotifyPipeLookahead.Wire.ServerSilenced Bool (λ b → b)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.ServerSilenced Bool (λ b → b)
 
 -- A visible normal reply is accepted although its RequestNext was silenced.
 visible-without-request : True (decide-silenced nodeNext (reply (normal false) ∷ []))

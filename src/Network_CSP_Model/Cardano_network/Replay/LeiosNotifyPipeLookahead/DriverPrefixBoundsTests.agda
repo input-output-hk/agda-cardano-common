@@ -11,11 +11,11 @@ open import Data.Nat using (_≤_; _+_; s≤s; z≤n)
 open import Data.Empty using (⊥)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
-open import Cardano_network.LeiosNotifyPipeLookahead.DriverPrefixBounds Bool Bool
-open import Cardano_network.LeiosNotifyPipeLookahead.DriverPrefixBoundsQueues Bool Bool
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool as D
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverPrefixBounds Bool Bool
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverPrefixBoundsQueues Bool Bool
 
 -- An EOF before any visible row may still contain one physically committed request.
 committed-state : D.State

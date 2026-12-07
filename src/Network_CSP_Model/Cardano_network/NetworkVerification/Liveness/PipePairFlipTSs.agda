@@ -45,7 +45,7 @@ open import Cardano_network.Net p
 
 open import Cardano_network.NetworkPar p
   using ( TSserverA; ιTS; ιTS⁻¹; ιTS-linv )
-import Cardano_network.TxSubmission p as TS
+import Cardano_network.mini-protocols.node2node.TxSubmission p as TS
 import CSP.Operators {E = TS.TSEv} TS.TSEv-≟ as SrcOpT
 import CSP.Rename {E₁ = TS.TSEv} {E₂ = Net_Api Payload} ιTS ιTS⁻¹ ιTS-linv as RenTS
 

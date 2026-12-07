@@ -11,9 +11,9 @@ open import Data.Unit using (⊤)
 open import Relation.Binary.PropositionalEquality using (refl)
 open import Relation.Nullary using (Dec; yes; no)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications exactParams using (Notification; notificationEq; votes)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications exactParams using (Notification; notificationEq; votes)
 import Cardano_network.Replay.LeiosNotifySession as Log
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification ⊤ as Rows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.NodeDriverDecide Notification notificationEq (votes []) as Source
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.PairedAdapter as Existing
 open Existing public using (Input; present; Valid; Adapted; Side; clientInput; serverInput;

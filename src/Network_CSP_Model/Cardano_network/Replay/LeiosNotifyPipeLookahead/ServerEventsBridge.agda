@@ -14,9 +14,9 @@ open import Class.DecEq using (_≟_)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Data p
 open import Cardano_network.Net p using (Link)
-import Cardano_network.LeiosNotifyPipe p as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead p as Native
-import Cardano_network.LeiosNotifyPipeLookahead.ServerEvents p as Events
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe p as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead p as Native
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerEvents p as Events
 open Native.Reference
 
 -- The decoder's callback contract does not restrict which events can be represented.

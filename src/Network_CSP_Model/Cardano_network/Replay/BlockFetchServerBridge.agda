@@ -23,7 +23,7 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.BlockFetch p
+open import Cardano_network.mini-protocols.node2node.BlockFetch p
   using (BFEv; sendBF; receiveBF; apiBFev; doneBF; BFEv-≟; Rr;
          BFState; stIdle; stBusy; stStreaming; stDone; serverStep; BFserverStClient)
 open import CSP.Operators BFEv-≟ using (Ret; Output; Prefix₀; ∅t; iter-bind)

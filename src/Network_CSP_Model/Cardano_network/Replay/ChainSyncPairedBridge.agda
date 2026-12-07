@@ -19,8 +19,8 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p using (Link)
 open Params p using (Block)
-open import Cardano_network.ChainSync p using (CSEv)
-import Cardano_network.ChainSyncPipe p as Pipe
+open import Cardano_network.mini-protocols.node2node.ChainSync p using (CSEv)
+import Cardano_network.mini-protocols.node2node.ChainSyncPipe p as Pipe
 import Cardano_network.Replay.ChainSyncSession as CS
 open import Cardano_network.Replay.Common
 open import Cardano_network.Replay.ChainSyncPairedModel p using (Proc; PairEv; PairI; atClient; atServer; compose; queues)

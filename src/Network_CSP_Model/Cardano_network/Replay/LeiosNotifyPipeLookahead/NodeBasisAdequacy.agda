@@ -12,12 +12,12 @@ open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Binary.Definitions using (DecidableEquality)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst)
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreBridge Notification as Reduction
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverWireCoreBasis Notification as Basis
-import Cardano_network.LeiosNotifyPipeLookahead.NodeDriverPayloadMap Notification as PayloadMap
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverModel Notification as Node
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCore Notification as Core
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreBridge Notification as Reduction
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverWireCoreBasis Notification as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeDriverPayloadMap Notification as PayloadMap
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.BasisAdequacy Notification ⊤ as Existing
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.UniqueBasisAdequacy Notification ⊤ as ExistingUnique
 

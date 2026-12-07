@@ -10,9 +10,9 @@ open import Data.List using (List; []; _∷_)
 open import Data.Product using (_,_)
 open import Data.Unit using (⊤)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PairedSilenced Bool Bool._≟_ false (λ b → b) as P
 
 -- Verdict category only; the evidence itself is checked by the Outcome constructors' types.

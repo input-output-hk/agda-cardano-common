@@ -21,9 +21,9 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.ChainSync p
+open import Cardano_network.mini-protocols.node2node.ChainSync p
   using (CSEv; sendCS; receiveCS; apiCSev; doneCS; CSEv-≟; Rr; DecEq-Header×Tip; DecEq-Point×Tip)
-open import Cardano_network.ChainSyncPipe p
+open import Cardano_network.mini-protocols.node2node.ChainSyncPipe p
 open import CSP.Operators CSEv-≟ using (Ret; Output; ∅t; iter-bind)
 open import Semantics.LTS {E = CSEv} {I = ExtI CSEv}
   using (Event; evLabel; _─[_]─►_; ev; evl; τ; sVis; sSil; sTau)

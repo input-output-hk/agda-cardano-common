@@ -15,10 +15,10 @@ open import Data.Unit using (⊤; tt)
 open import Function using (_$_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
-import Cardano_network.LeiosNotifyPipeLookahead.Model ℕ as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel ℕ ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel ℕ ⊤ as N
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client ℕ as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model ℕ as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel ℕ ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel ℕ ⊤ as N
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client ℕ as W
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.NodeClientPolicy ℕ Nat._≟_ as P
 
 -- Continuing after a Canceled and a subsequent reply needs successful Canceled handling.

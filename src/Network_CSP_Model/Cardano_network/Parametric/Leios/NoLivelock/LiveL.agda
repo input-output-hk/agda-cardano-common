@@ -378,9 +378,9 @@ medTr = ⦀LR (medL l0) (⦀L (medL l1) _) _ _
 -- The peers, each at its own alphabet
 ------------------------------------------------------------------------
 
-open import Cardano_network.ChainSync (pL 2 3)
+open import Cardano_network.mini-protocols.node2node.ChainSync (pL 2 3)
   using (CSEv; sendCS; receiveCS; apiCSev; CSclientStClient; CSserverStClient)
-open import Cardano_network.BlockFetch (pL 2 3)
+open import Cardano_network.mini-protocols.node2node.BlockFetch (pL 2 3)
   using (BFEv; sendBF; receiveBF; apiBFev; BFclientStClient; BFserverStClient)
 open import Cardano_network.NetworkPar (pL 2 3) using (ιCS; ιCS⁻¹; ιCS-linv; ιBF; ιBF⁻¹; ιBF-linv)
 import Semantics.LTS {E = CSEv} {I = ExtI CSEv} as LC

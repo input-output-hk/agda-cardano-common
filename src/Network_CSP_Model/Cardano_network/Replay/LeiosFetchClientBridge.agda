@@ -35,8 +35,8 @@ open import Cardano_network.Base using (FromResponder)
 open import Cardano_network.Net replayParams using (lfpSendBlockRequest; lfpSendBlockTxsRequest)
 open import Cardano_network.Data replayParams
   using (MsgLFPBlockRequest; MsgLFPBlockTxsRequest; MsgLFPDone; MsgLFPBlockTxs; leiosFetchP)
-open import Cardano_network.LeiosFetchP replayParams using (LFPEv; LFPEv-≟)
-open import Cardano_network.LeiosFetchPipe replayParams using (Pend; blk; txs; pipe; pipeStep; sendM; delB; delT; drainStep)
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams using (LFPEv; LFPEv-≟)
+open import Cardano_network.mini-protocols.node2node.LeiosFetchPipe replayParams using (Pend; blk; txs; pipe; pipeStep; sendM; delB; delT; drainStep)
 open import Cardano_network.Replay.LeiosFetchClientParts replayParams
 open import Cardano_network.Replay.LeiosFetchObs using (ObsC; clsC; forget; _≈♭_; recv-reply; txs♭; txsReq♭; request-equal)
 open import CSP.Operators LFPEv-≟ using (Ret)

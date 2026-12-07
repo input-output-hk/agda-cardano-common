@@ -55,8 +55,8 @@ open import Cardano_network.Net p
 open import Cardano_network.Data p using (Payload)
 -- both prototype peers name their api constructor `apiLPev`, so they are imported
 -- QUALIFIED: opening either unqualified would make that name ambiguous
-import Cardano_network.LeiosNotifyP p as LNP
-import Cardano_network.LeiosFetchP  p as LFP
+import Cardano_network.mini-protocols.node2node.LeiosNotifyP p as LNP
+import Cardano_network.mini-protocols.node2node.LeiosFetchP  p as LFP
 -- the stock builders stay in charge of the Praos protocols
 open import Cardano_network.NetworkPar p using (clientPeer; serverPeer)
 -- …except TxSubmission's requester, which is taken from `PeersR` rather than re-renamed

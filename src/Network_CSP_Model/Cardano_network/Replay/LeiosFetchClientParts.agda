@@ -40,9 +40,9 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.LeiosFetchP p
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP p
   using (LFPEv; sendLFP; receiveLFP; apiLPev; doneLFP; LFPEv-≟; Rr)
-open import Cardano_network.LeiosFetchPipe p
+open import Cardano_network.mini-protocols.node2node.LeiosFetchPipe p
 open import CSP.Operators LFPEv-≟ using (Ret; Output; ∅t)
 open import Semantics.LTS {E = LFPEv} {I = ExtI LFPEv}
   using (Event; evLabel; _─[_]─►_; ev; evl; τ; sVis; sSil; sTau)

@@ -35,8 +35,8 @@ open import Cardano_network.Net replayParams
         ; lfpSendBlockTxsRequest; lfpReqBlockTxsRequest; lfpRecvBlockTxs )
 open import Cardano_network.Data replayParams
   using (Payload; leiosFetchP; MsgLFPBlockRequest; MsgLFPBlock; MsgLFPBlockTxsRequest; MsgLFPBlockTxs)
-import Cardano_network.LeiosFetchP replayParams as LFP
-open import Cardano_network.LeiosFetchPipe replayParams using (pipe; pipeV; txs; drainTxsV)
+import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams as LFP
+open import Cardano_network.mini-protocols.node2node.LeiosFetchPipe replayParams using (pipe; pipeV; txs; drainTxsV)
 open import Cardano_network.Replay.LeiosFetchServerModel
   using (Proc; nS; lS; dS; serverModel; getBodyEvS; storeES)
 open import Cardano_network.Replay.LeiosFetchWireOK using (WireOK; WireMsg; accepted-wire)

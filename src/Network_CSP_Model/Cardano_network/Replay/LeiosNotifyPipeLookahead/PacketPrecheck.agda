@@ -12,10 +12,10 @@ open import Relation.Binary.Definitions using (DecidableEquality)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; subst)
 open import Relation.Nullary using (Dec; yes; no)
 open import Relation.Nullary.Decidable using (_×-dec_)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverConservation Notification Return as Conservation
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Notification Return as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverConservation Notification Return as Conservation
 
 -- Both lists must agree wherever both contain a recorded packet; either may end first.
 Compatible : ∀ {A : Set} → List A → List A → Set

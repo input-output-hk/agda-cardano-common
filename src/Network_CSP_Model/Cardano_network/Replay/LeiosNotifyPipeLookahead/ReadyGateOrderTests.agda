@@ -11,14 +11,14 @@ open import Data.Maybe using (just; nothing)
 open import Data.Product using (proj₁)
 open import Data.Unit using (⊤)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool ⊤ as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ true ∷ false ∷ []) as Basis
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ [] as EmptyBasis
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasisExecution Bool Bool._≟_ (false ∷ true ∷ false ∷ []) as Menu
-import Cardano_network.LeiosNotifyPipeLookahead.DriverSearchOrder Bool Bool._≟_ (false ∷ true ∷ false ∷ []) as Old
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool ⊤ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ true ∷ false ∷ []) as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ [] as EmptyBasis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasisExecution Bool Bool._≟_ (false ∷ true ∷ false ∷ []) as Menu
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverSearchOrder Bool Bool._≟_ (false ∷ true ∷ false ∷ []) as Old
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ReadyGateOrder Bool Bool._≟_ (false ∷ true ∷ false ∷ []) as Gate
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ReadyGateOrder Bool Bool._≟_ [] as Empty
 

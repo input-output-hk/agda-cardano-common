@@ -78,7 +78,7 @@ def prepare(args, out):
                    if any(member.name.startswith(prefix + directory) for directory in needed)]
         archive.extractall(out / "network", members=members, filter="data")
     network = out / "network" / f"ouroboros-network-{NETWORK}"
-    pinned = json.loads((ROOT / "src/Cardano_network/LeiosNotifyPipeLookahead/sources.json").read_text())
+    pinned = json.loads((ROOT / "src/Cardano_network/mini-protocols/node2node/LeiosNotifyPipeLookahead/sources.json").read_text())
     checks = {"consensus-peer": src / "LeiosDemoOnlyTestNotify.hs",
               "lookahead-driver": typed / "typed-protocols/src/Network/TypedProtocol/Driver.hs",
               "runtime-counter": typed / "typed-protocols/src/Network/TypedProtocol/Core.hs",

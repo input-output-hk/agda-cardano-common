@@ -40,7 +40,7 @@ open import Process_Trees using (ExtI; PTree)
 open import Cardano_network.Base
 open import Cardano_network.Net p
 open import Cardano_network.Data p
-open import Cardano_network.LeiosFetchP p
+open import Cardano_network.mini-protocols.node2node.LeiosFetchP p
 open import Cardano_network.Parametric.Leios.PeersP p using (ιLFP; ιLFP⁻¹; ιLFP-linv; LFPclientA; LFPserverA)
 open Params p using (time₀; length₀; Time; Length; EBHash; LSlot; decEB)
 import CSP.Rename {E₁ = LFPEv} {E₂ = Net_Api Payload} ιLFP ιLFP⁻¹ ιLFP-linv as RenLFP

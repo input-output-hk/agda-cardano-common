@@ -13,10 +13,10 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
 open import Cardano_network.Base using (hi)
 open import Cardano_network.Replay.LeiosNotifyExactParams using (exactParams)
-import Cardano_network.LeiosNotifyPipe exactParams as Payloads
-import Cardano_network.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as W
-import Cardano_network.LeiosNotifyPipeLookahead.ServerEvents exactParams as Events
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe exactParams as Payloads
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Payloads.Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Server Payloads.Notification as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerEvents exactParams as Events
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ServerEventsBridge exactParams as Encoding
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ServerBridgeTests as Examples
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.WireServerNative exactParams as Bridge

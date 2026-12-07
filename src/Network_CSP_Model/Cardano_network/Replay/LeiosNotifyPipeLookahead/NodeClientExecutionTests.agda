@@ -11,12 +11,12 @@ open import Data.Maybe using (just; nothing)
 open import Data.Nat using (ℕ)
 open import Data.Nat.Properties using (_≟_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model ℕ as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel ℕ ℕ as C
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel ℕ ℕ as N
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientExecution ℕ ℕ _≟_ as E
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientExecution ℕ ⊥ _≟_ as EmptyReturn
-import Cardano_network.LeiosNotifyPipeLookahead.NodeClientModel ℕ ⊥ as EmptyNode
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model ℕ as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel ℕ ℕ as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel ℕ ℕ as N
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientExecution ℕ ℕ _≟_ as E
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientExecution ℕ ⊥ _≟_ as EmptyReturn
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.NodeClientModel ℕ ⊥ as EmptyNode
 
 -- The selectors require no inhabitant of the generic return carrier.
 empty-return-menu : EmptyReturn.targets EmptyNode.initial ≡ []

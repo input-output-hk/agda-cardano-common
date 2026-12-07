@@ -51,7 +51,7 @@ open import Cardano_network.NetworkPar p using ( ιBF )
 open import Semantics.LTS {E = Net_Api Payload} {I = ExtI (Net_Api Payload)}
   using ( _─[_]─►_; ev; evl; evLabel )
 
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 
 open import Cardano_network.FourNode.Liveness.R2_Bisim.SysNode blkA using
   ( BFcPos; bcHead; bcReq1; bcDone1; bcBlk1; bcSil )

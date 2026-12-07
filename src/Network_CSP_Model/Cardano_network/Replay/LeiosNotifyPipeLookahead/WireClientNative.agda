@@ -12,12 +12,12 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans
 open import Relation.Nullary using (Dec; yes; no)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p using (Notification)
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.ClientNetwork p Return as N
-import Cardano_network.LeiosNotifyPipeLookahead.ClientEvents p Return N.Branches as Events
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p using (Notification)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientNetwork p Return as N
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientEvents p Return N.Branches as Events
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientNetworkBridge p Return as ExactBridge
-import Cardano_network.LeiosNotifyPipeLookahead.Wire.Client Notification as W
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Wire.Client Notification as W
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.Wire.ClientQuotient Notification Return as Quotient
 module Wire = W.Observation Return
 open N using (module LTS; module Traces)

@@ -53,7 +53,7 @@ open import Cardano_network.Data p using (Payload; DecEq-Payload)
 open import Cardano_network.Net p
 open import Cardano_network.NetworkPar p
   using ( KAclientA; ιKA; ιKA⁻¹; ιKA-linv )
-open import Cardano_network.KeepAlive p
+open import Cardano_network.mini-protocols.node2node.KeepAlive p
   using ( KAEv; KAEv-≟; sendKA; receiveKA; apiKAev; doneKA
         ; KAState; stClient; clientStep )
 -- the two generic inversion lemmas of the calibrated leaf precedent are reused

@@ -19,8 +19,8 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p using (Link)
 open Params p using (Block)
-open import Cardano_network.BlockFetch p using (BFEv)
-import Cardano_network.BlockFetchPipe p as Pipe
+open import Cardano_network.mini-protocols.node2node.BlockFetch p using (BFEv)
+import Cardano_network.mini-protocols.node2node.BlockFetchPipe p as Pipe
 import Cardano_network.Replay.BlockFetchClientSession as Ctl
 open import Cardano_network.Replay.Common
 open import Cardano_network.Replay.BlockFetchPairedModel p using (Proc; PairEv; PairI; atClient; atServer; compose; queues)

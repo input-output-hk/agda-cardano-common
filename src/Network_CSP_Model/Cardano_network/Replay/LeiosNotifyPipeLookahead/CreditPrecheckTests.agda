@@ -11,9 +11,9 @@ open import Data.Nat using (z≤n)
 open import Data.Product using (_×_; _,_)
 open import Data.Unit using (⊤; tt)
 open import Relation.Nullary.Decidable using (toWitness; toWitnessFalse)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊥ as Rows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊥ as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊥ as Rows
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.CreditPrecheck Bool ⊥ as Credit
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.LocalPrecheck Bool ⊥ as Local
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.PacketPrecheck Bool ⊥ as Packet
@@ -96,9 +96,9 @@ no-replies server = z≤n
 empty-return : Credit.Pass [] []
 empty-return = Credit.necessary {contract = S.nodeNext} Rows.empty D.stop
 
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as Actual
-import Cardano_network.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as ActualRows
-import Cardano_network.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ []) as Basis
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool ⊤ as Actual
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverRows Bool ⊤ as ActualRows
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverBasis Bool ⊤ (false ∷ []) as Basis
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.CreditPrecheck Bool ⊤ as ActualCredit
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverBasisExecutionTests as Fixture
 

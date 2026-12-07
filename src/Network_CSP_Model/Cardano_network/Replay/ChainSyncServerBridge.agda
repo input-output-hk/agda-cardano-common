@@ -23,7 +23,7 @@ open import Cardano_network.Base
 open import Cardano_network.Data p
 open import Cardano_network.Net p
 open Params p
-open import Cardano_network.ChainSync p
+open import Cardano_network.mini-protocols.node2node.ChainSync p
   using (CSEv; sendCS; receiveCS; apiCSev; doneCS; CSEv-≟; Rr;
          CSState; stIdle; stCanAwait; stMustReply; stIntersect; stDone; serverStep; CSserverStClient; DecEq-ListPoint)
 open import CSP.Operators CSEv-≟ using (Ret; Output; Prefix₀; ∅t; iter-bind)

@@ -16,9 +16,9 @@ open import Process_Trees using (ExtI; fin; PTree; ret)
 open import Cardano_network.Base using (hi; FromInitiator)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Data replayParams using (leiosNotifyP; MsgLNPQuit; MsgLNPVotes)
-open import Cardano_network.LeiosNotifyP replayParams using (LNPEv; receiveLNP; sendLNP)
-import Cardano_network.LeiosNotifyPipe replayParams as Old
-import Cardano_network.LeiosNotifyPipeLookahead replayParams as Native
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP replayParams using (LNPEv; receiveLNP; sendLNP)
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipe replayParams as Old
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead replayParams as Native
 open Native.Reference
 open Native.Machine nodeNext fzero hi
 import Semantics.LTS {E = LNPEv} {I = ExtI LNPEv} as LTS

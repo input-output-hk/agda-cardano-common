@@ -118,8 +118,8 @@ open import Cardano_network.Base using ( Dir; lo; hi )
 open import Cardano_network.Params using ( Params )
 open Params p using ( decBlock )
 open import Cardano_network.NetCommon p using ( ioES )
-import Cardano_network.BlockFetch p as BF
-import Cardano_network.ChainSync p as CS
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.ChainSync p as CS
 
 import CSP.Operators {E = Net_Api Payload} (Net_Api-≟ {Payload}) as Op
 open Op using ( _∖_; viewV; EventSet )

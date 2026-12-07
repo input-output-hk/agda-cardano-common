@@ -9,11 +9,11 @@ open import Data.Integer using (+_)
 open import Data.List using ([]; _∷_; map)
 open import Data.Maybe using (just; nothing)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-import Cardano_network.LeiosNotifyPipeLookahead.Model Bool as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
-open import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Bool Bool
-import Cardano_network.LeiosNotifyPipeLookahead.DriverExecution Bool Bool Bool._≟_ as X
-import Cardano_network.LeiosNotifyPipeLookahead.DriverTree Bool Bool Bool._≟_ as T
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Bool as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Bool Bool as C
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Bool Bool
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverExecution Bool Bool Bool._≟_ as X
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverTree Bool Bool Bool._≟_ as T
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverBridge Bool Bool Bool._≟_ as B
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.DriverTests as Tests
 open T.Native S.nodeNext

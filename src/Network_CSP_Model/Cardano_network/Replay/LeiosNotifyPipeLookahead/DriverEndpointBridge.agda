@@ -9,19 +9,19 @@ open import Data.Maybe using (Maybe; just; nothing)
 open import Data.Product using (Σ-syntax; _×_; _,_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; trans)
 open import Process_Trees using (ExtI)
-open import Cardano_network.LeiosNotifyP p using (LNPEv)
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyP p using (LNPEv)
 open import Cardano_network.Base using (Dir)
 open import Cardano_network.Net p using (Link)
-open import Cardano_network.LeiosNotifyPipeLookahead.Notifications p
-import Cardano_network.LeiosNotifyPipeLookahead.Model Notification as S
-import Cardano_network.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
-import Cardano_network.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
-import Cardano_network.LeiosNotifyPipeLookahead.DriverProjections Notification Return as Projection
-import Cardano_network.LeiosNotifyPipeLookahead.DriverNetwork p Return as Pair
-import Cardano_network.LeiosNotifyPipeLookahead.ClientNetwork p Return as Client
-import Cardano_network.LeiosNotifyPipeLookahead.ClientEvents p Return Client.Branches as CE
-import Cardano_network.LeiosNotifyPipeLookahead.ServerEvents p as SE
-import Cardano_network.LeiosNotifyPipeLookahead p as Server
+open import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Notifications p
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.Model Notification as S
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientModel Notification Return as C
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverModel Notification Return as D
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverProjections Notification Return as Projection
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.DriverNetwork p Return as Pair
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientNetwork p Return as Client
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ClientEvents p Return Client.Branches as CE
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead.ServerEvents p as SE
+import Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead p as Server
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientNetworkBridge p Return as CB
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ClientEventsBridge p Return as CEncoding
 import Cardano_network.Replay.LeiosNotifyPipeLookahead.ServerBridge p as SB

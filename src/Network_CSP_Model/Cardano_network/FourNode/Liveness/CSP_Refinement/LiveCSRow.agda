@@ -155,7 +155,7 @@ open import Cardano_network.Base using
   ; N2N_ChainSync; N2N_BlockFetch; N2N_KeepAlive; N2N_TxSubmission
   ; N2N_LeiosNotify; N2N_LeiosFetch )
 open import Cardano_network.NetworkPar p using ( ιCS )
-import Cardano_network.ChainSync p as CS
+import Cardano_network.mini-protocols.node2node.ChainSync p as CS
 
 open import Semantics.LTS {E = Net_Api Payload} {I = ExtI (Net_Api Payload)}
   using ( _─[_]─►_; ev; evl; evLabel )

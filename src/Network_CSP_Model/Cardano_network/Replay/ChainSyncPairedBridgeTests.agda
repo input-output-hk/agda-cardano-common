@@ -16,7 +16,7 @@ open import Cardano_network.Replay.ReplayParams using (replayParams)
 open import Cardano_network.Data replayParams
 open import Cardano_network.Params using (Params)
 open Params replayParams using (time₀; length₀)
-open import Cardano_network.ChainSync replayParams using (CSEv; sendCS; receiveCS)
+open import Cardano_network.mini-protocols.node2node.ChainSync replayParams using (CSEv; sendCS; receiveCS)
 import Cardano_network.Replay.ChainSyncPairedSession as R
 import Cardano_network.Replay.ChainSyncPairedTests as T
 import Cardano_network.Replay.ChainSyncPairedBridge replayParams as B

@@ -123,12 +123,12 @@ open import Cardano_network.NetworkPar p
         ; ιLF; ιLF⁻¹; ιLF-linv )
 
 -- the source ChainSync / BlockFetch / TxSubmission / KeepAlive / LeiosNotify / LeiosFetch FSM modules (state enums + step bodies)
-import Cardano_network.ChainSync    p as CS
-import Cardano_network.BlockFetch   p as BF
-import Cardano_network.TxSubmission p as TS
-import Cardano_network.KeepAlive    p as KA
-import Cardano_network.LeiosNotify  p as LN
-import Cardano_network.LeiosFetch   p as LF
+import Cardano_network.mini-protocols.node2node.ChainSync    p as CS
+import Cardano_network.mini-protocols.node2node.BlockFetch   p as BF
+import Cardano_network.mini-protocols.node2node.TxSubmission p as TS
+import Cardano_network.mini-protocols.node2node.KeepAlive    p as KA
+import Cardano_network.mini-protocols.node2node.LeiosNotify  p as LN
+import Cardano_network.mini-protocols.node2node.LeiosFetch   p as LF
 
 -- the source-alphabet loop combinator `iter` (same `iter` the peer builders use)
 import CSP.Operators {E = CS.CSEv} CS.CSEv-≟ as SrcOpC

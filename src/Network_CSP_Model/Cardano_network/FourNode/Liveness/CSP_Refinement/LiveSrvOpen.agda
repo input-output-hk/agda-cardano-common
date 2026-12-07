@@ -101,9 +101,9 @@ open import Cardano_network.Params using ( Params )
 -- (T8c-ii) … and its two lenient outer ones
 -- (T11) … and the two the client's PINNED request payload names
 open Params p using ( Time; Length; time₀; length₀ )
-import Cardano_network.BlockFetch p as BF
+import Cardano_network.mini-protocols.node2node.BlockFetch p as BF
 -- (T11) §8's target positions are CS-client fine heads
-import Cardano_network.ChainSync p as CS
+import Cardano_network.mini-protocols.node2node.ChainSync p as CS
 
 import CSP.Operators {E = Net_Api Payload} (Net_Api-≟ {Payload}) as Op
 open Op using ( _∖_ )
