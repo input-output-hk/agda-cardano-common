@@ -16,14 +16,14 @@
 --
 -- The server's partition lookup is the decision point for serve and throw.
 -- A successful volatile lookup can precede promotion even when the server
--- finishes serving afterward (Read.hs:123-143, LeiosFetch.hs:118-127).
+-- finishes serving afterward (Read.hs:123-143, LeiosFetch.hs:120-129).
 --
 -- Offer and expiry: ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/Leios/NotifyLog.hs:195-217,163-170
 -- Expiry margin: ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/Leios/AnnounceState.hs:99-113
 -- Promotion: ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/Storage/ChainDB/Impl/Background.hs:244-260,272-291
 -- Read partition: ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/Storage/LeiosDB/Impl/SQLite/Read.hs:123-143
 -- Pruning and focus: ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/MiniProtocol/LeiosFetch/Decision.hs:501-507,579-585,933-976
--- Unknown point: ouroboros-consensus-diffusion/src/ouroboros-consensus-diffusion/Ouroboros/Consensus/Network/NodeToNode/LeiosFetch.hs:99-127,152-158
+-- Unknown point: ouroboros-consensus-diffusion/src/ouroboros-consensus-diffusion/Ouroboros/Consensus/Network/NodeToNode/LeiosFetch.hs:101-129,155-161
 -- Connection failure: network-mux/src/Network/Mux.hs:404-410,518-525
 -- README.md records the upstream pins and configuration assumptions.
 module Cardano_network.LeiosFetchKernel.Unservable where

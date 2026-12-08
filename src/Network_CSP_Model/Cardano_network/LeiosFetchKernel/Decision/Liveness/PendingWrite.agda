@@ -33,7 +33,7 @@ pending-write-prefix =
   next refl tt end
 
 -- Send has capacity at depth 150, but the occupied written slot blocks P's reply.
--- Haskell: processLeiosBlock LF/Client/Replies.hs:316-321
+-- Haskell: processLeiosBlock LF/Client/Replies.hs:343-348
 pending-write-reply-blocked :
   PeerMap.lookup 0 (written pendingWriteSent) ≡ just (req 0 0 6 (Req₀.body 6 3 9) 3 , []) ×
   lookup′ 0 (inflight pendingWriteSent) ≡ req 1 0 7 (Req₀.body 7 3 9) 3 ∷ [] ×

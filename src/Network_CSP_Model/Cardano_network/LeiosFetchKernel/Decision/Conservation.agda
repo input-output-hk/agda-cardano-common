@@ -487,12 +487,12 @@ module Guarantees
   requestedOffsets = concatMap (offsets ∘ proj₂)
 
   -- Enumerate the union of the requested offsets in ascending order.
-  -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:660-663
+  -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:687-690
   ascendingOffsets : JobPool → List ℕ
   ascendingOffsets = sort ∘ deduplicate Nat._≟_ ∘ requestedOffsets
 
   -- Match each received transaction size to its offset by position.
-  -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:658-663
+  -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:685-690
   alignTxs : JobPool → List ℕ → List (ℕ × ℕ)
   alignTxs js = zip (ascendingOffsets js)
 
@@ -502,7 +502,7 @@ module Guarantees
     inJob? j entry = Any.any? (proj₁ entry Nat.≟_) (offsets j)
 
     -- Restrict the aligned reply to a job's offsets.
-    -- Haskell: checkJobSize LF/Client/Replies.hs:739-745
+    -- Haskell: checkJobSize LF/Client/Replies.hs:766-772
     jobEntries : Job → List (ℕ × ℕ) → List (ℕ × ℕ)
     jobEntries j = filter (inJob? j)
 
@@ -511,18 +511,18 @@ module Guarantees
     word32Value n = n % (2 ^ 32)
 
     -- Convert the job's received byte sum to Word32 and compare with its declaration.
-    -- Haskell: checkJobSize LF/Client/Replies.hs:739-742
+    -- Haskell: checkJobSize LF/Client/Replies.hs:766-769
     jobSizeOK : List (ℕ × ℕ) → Job → Set
     jobSizeOK aligned j = word32Value (sum (map proj₂ (jobEntries j aligned))) ≡ bytes j
 
   -- The handler checks the count against the union and the Word32 sum for every job.
-  -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:593-603
+  -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:620-630
   TxReplyChecks : JobPool → List ℕ → Set
   TxReplyChecks js recv =
     (length recv ≡ length (ascendingOffsets js)) × All (jobSizeOK (alignTxs js recv) ∘ proj₂) js
 
   -- Bound the total payload bytes by the Word32 modulus. The transaction reply codec
-  -- caps the entire encoded reply at 550000 bytes including margin (LF/Type.hs:205-238).
+  -- caps the entire encoded reply at 550000 bytes including margin (LF/Type.hs:212-245).
   ReplyBelowWord32 : List ℕ → Set
   ReplyBelowWord32 recv = sum recv < 2 ^ 32
 

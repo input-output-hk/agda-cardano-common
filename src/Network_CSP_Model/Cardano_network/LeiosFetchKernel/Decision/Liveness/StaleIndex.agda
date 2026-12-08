@@ -65,7 +65,7 @@ private
     pop 0 ∷ send 0 ∷ reply 0 ∷ processBody 0 0 true ∷ []
 
   -- Q's receiver writes and settles the nonempty body, then the size check marks Q failing.
-  -- Haskell: processLeiosBlock LF/Client/Replies.hs:316-326
+  -- Haskell: processLeiosBlock LF/Client/Replies.hs:343-353
   teardown : List Act
   teardown = writeDone 0 0 ∷ settleBody 0 0 ∷ fail 0 ∷ []
 

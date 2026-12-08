@@ -1,6 +1,6 @@
 {-# OPTIONS --guardedness #-}
 
--- R:383-405 and R:684-699 broadcast inside the body and transaction callbacks.
+-- R:410-432 and R:711-726 broadcast inside the body and transaction callbacks.
 -- README.md (A2, A5) describes cancellation and the nonblocking broadcast.
 module Cardano_network.LeiosFetchKernel.AcquireInvariant where
 

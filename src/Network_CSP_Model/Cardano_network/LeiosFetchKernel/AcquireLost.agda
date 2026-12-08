@@ -1,6 +1,6 @@
 {-# OPTIONS --guardedness #-}
 
--- The alternative ordering moves emission after the callback in R:383-405.
+-- The alternative ordering moves emission after the callback in R:410-432.
 -- See README.md for the citation key and the asynchronous cancellation path (A2).
 module Cardano_network.LeiosFetchKernel.AcquireLost where
 

@@ -277,7 +277,7 @@ module Accounting
     txs : Point → List (JobId × Job) → Req₀
 
   -- Use the production request limit selected by the pinned static environment.
-  -- Haskell: maxLeiosTxsRequestBytesSize LF/Type.hs:211-212; defaultLeiosFetchStaticEnv LF/Decision.hs:757-765
+  -- Haskell: maxLeiosTxsRequestBytesSize LF/Type.hs:218-219; defaultLeiosFetchStaticEnv LF/Decision.hs:757-765
   maxRequestBytes : ℕ
   maxRequestBytes = 500000
 

@@ -1,10 +1,10 @@
 {-# OPTIONS --guardedness #-}
 
--- F3 at upstream commit a030e37fe37dabe277ca5ff3addd06f798d13f38.
+-- F3 at upstream commit 89d8569de16c99bbea4d160bdd728e5c5ddd64fc.
 -- C/ = ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/.
 -- C/MiniProtocol/LeiosFetch/Client.hs:91-102,109-137,139-168 gives next,
 -- collection, the held-job send, reply handling and drain.
--- C/MiniProtocol/LeiosFetch/Client/Replies.hs:215-222 supplies the stop signal.
+-- C/MiniProtocol/LeiosFetch/Client/Replies.hs:233-240 supplies the stop signal.
 -- C/MiniProtocol/LeiosNotify/Client.hs:151-184 supplies the stop-priority discipline.
 -- typed-protocols Driver.hs:315-322 distinguishes the poll from its fallback.
 -- FIFO replies are indistinguishable. The modeled depth is two.

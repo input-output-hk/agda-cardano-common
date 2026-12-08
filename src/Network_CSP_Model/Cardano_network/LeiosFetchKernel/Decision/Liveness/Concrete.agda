@@ -12,7 +12,7 @@ open import Data.Product using (_,_)
 import Cardano_network.LeiosFetchKernel.Decision.Liveness.Conditions as Conditions
 
 -- MODEL-LEVEL: The fixture has synthetic three-byte EBs and a five-byte cap, with the node's depth of 150.
--- Haskell: leiosFetchPipelineDepth N/Network/LeiosFetch.hs:20-21; leiosFetchClient N/Network/NodeToNode/LeiosFetch.hs:85-90
+-- Haskell: leiosFetchPipelineDepth N/Network/LeiosFetch.hs:20-21; leiosFetchClient N/Network/NodeToNode/LeiosFetch.hs:87-92
 open Conditions ℕ ℕ Nat._≟_ Nat._≟_ (λ n → n) (λ _ → 5) 150
   (λ _ → true) (λ _ → 3) public
 

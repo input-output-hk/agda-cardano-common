@@ -1,14 +1,14 @@
 {-# OPTIONS --guardedness #-}
 
--- F5 at upstream commit a030e37fe37dabe277ca5ff3addd06f798d13f38.
+-- F5 at upstream commit 89d8569de16c99bbea4d160bdd728e5c5ddd64fc.
 -- C/ = ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/.
 -- C/MiniProtocol/LeiosFetch/Decision.hs:909-918,1017-1037 checks focus and charges.
 -- C/MiniProtocol/LeiosFetch/Decision.hs:1095-1120,1152-1156 batches closure requests.
 -- C/MiniProtocol/LeiosFetch/Kernel.hs:540,589-603 publishes after releasing the lock.
 -- C/MiniProtocol/LeiosFetch/Kernel.hs:655-667 and Decision.hs:579-585 prune the point.
--- C/MiniProtocol/LeiosFetch/Client/Replies.hs:235-238 pops without a focus check.
+-- C/MiniProtocol/LeiosFetch/Client/Replies.hs:253-258 pops without a focus check.
 -- C/MiniProtocol/LeiosFetch/Client.hs:113-137 may wait before sending the held job.
--- C/MiniProtocol/LeiosFetch/Client/Replies.hs:287-289,610-617 refunds replies.
+-- C/MiniProtocol/LeiosFetch/Client/Replies.hs:314-316,637-644 refunds replies.
 -- The model uses one point, one peer and one unit of charge per request.
 module Cardano_network.LeiosFetchKernel.StaleQueue where
 

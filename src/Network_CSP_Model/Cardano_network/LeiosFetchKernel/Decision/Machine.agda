@@ -131,7 +131,7 @@ module Kernel
     }
 
   -- Absent FIFO entries represent an empty list.
-  -- Haskell: nextLeiosFetchJob LF/Client/Replies.hs:235-238
+  -- Haskell: nextLeiosFetchJob LF/Client/Replies.hs:253-258
   lookup′ : ∀ {A : Set} → Peer → Map Peer (List A) → List A
   lookup′ = PeerMap.findWithDefault []
 
@@ -157,7 +157,7 @@ module Kernel
     running l s = PeerMap.findWithDefault false l (clientUp s)
 
     -- A failed callback awaits teardown before the client can make progress.
-    -- Haskell: processLeiosBlock LF/Client/Replies.hs:310-326; processLeiosBlockTxs/invalidReply LF/Client/Replies.hs:665-669
+    -- Haskell: processLeiosBlock LF/Client/Replies.hs:337-353; processLeiosBlockTxs/invalidReply LF/Client/Replies.hs:692-696
     mustFail : Peer → St → Bool
     mustFail l s = PeerMap.findWithDefault false l (failing s)
 
@@ -267,7 +267,7 @@ module Kernel
            })
 
     -- An entered callback occupies the receiver until its disposition or settle finishes.
-    -- Haskell: processLeiosBlock LF/Client/Replies.hs:310-321; processLeiosBlockTxs LF/Client/Replies.hs:632-648
+    -- Haskell: processLeiosBlock LF/Client/Replies.hs:337-348; processLeiosBlockTxs LF/Client/Replies.hs:659-675
     busy : Peer → St → Bool
     busy l s = nonEmpty (lookup′ l (arrived s)) ∨ nonEmpty (lookup′ l (writing s)) ∨
                PeerMap.member l (written s)
@@ -294,18 +294,18 @@ module Kernel
       sameId other = rid r ≡ᵇ rid other
 
     -- The failed callback must throw before this peer starts another operation.
-    -- Haskell: processLeiosBlock LF/Client/Replies.hs:310-314,322-326; invalidReply LF/Client/Replies.hs:665-669
+    -- Haskell: processLeiosBlock LF/Client/Replies.hs:337-341,349-353; invalidReply LF/Client/Replies.hs:692-696
     markFailure : Peer → St → St
     markFailure l s = record s { failing = PeerMap.insert l true (failing s) }
 
     -- A body with a mismatched declared size throws after the normal disposition.
-    -- Haskell: processLeiosBlock LF/Client/Replies.hs:322-326
+    -- Haskell: processLeiosBlock LF/Client/Replies.hs:349-353
     finishBody : Peer → Req → St → St
     finishBody l r s = if bodySize (pt r) ≡ᵇ charge r then s else markFailure l s
 
     -- Apply the body disposition after its refund in the same step.
     -- The false disposition is shared by encoded-body-size and declared-closure-size rejection.
-    -- Haskell: processLeiosBlock LF/Client/Replies.hs:287-326; checkedEb LF/Client/Replies.hs:339-349
+    -- Haskell: processLeiosBlock LF/Client/Replies.hs:314-353; checkedEb LF/Client/Replies.hs:366-376
     bodyDisposition : Peer → Req → Bool → St → St
     bodyDisposition l r false s =
       markFailure l (record s { out = acquireEbBody (pt r) [] (out s) })
@@ -315,7 +315,7 @@ module Kernel
     ... | nothing = finishBody l r s
 
     -- Check the requested point, well-formedness and scalar body bound before refunding.
-    -- Haskell: processLeiosBlock LF/Client/Replies.hs:277-309,335-349
+    -- Haskell: processLeiosBlock LF/Client/Replies.hs:304-336,362-376
     processBodyAt : Peer → Point → Bool → List Req → St → Maybe St
     processBodyAt l p ok (r ∷ rest) s with kind r
     ... | Req₀.body point size bound =
@@ -327,7 +327,7 @@ module Kernel
     processBodyAt l p ok [] s = nothing
 
     -- Check whether any requested job ID remains in the refunded snapshot.
-    -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:614-631; restrictToPending LF/Jobs.hs:169-174
+    -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:641-658; restrictToPending LF/Jobs.hs:169-174
     hasPendingJob : Point → JobPool → Outstanding → Bool
     hasPendingJob p jobs snapshot with PointMap.lookup p (ebState snapshot)
     ... | just (bodyAcquired pending) =
@@ -335,7 +335,7 @@ module Kernel
     ... | _ = false
 
     -- Refund a tx reply before either starting its write or recording a commitment failure.
-    -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:614-637,658-669
+    -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:641-664,685-696
     processTxsAt : Peer → Point → Bool → List Req → St → Maybe St
     processTxsAt l p ok (r ∷ rest) s with kind r
     ... | txs point jobs =
@@ -349,7 +349,7 @@ module Kernel
     processTxsAt l p ok [] s = nothing
 
     -- Record the completed write and the remaining job pool supplied by a body write.
-    -- Haskell: processLeiosBlock LF/Client/Replies.hs:316-321; processLeiosBlockTxs LF/Client/Replies.hs:632-648
+    -- Haskell: processLeiosBlock LF/Client/Replies.hs:343-348; processLeiosBlockTxs LF/Client/Replies.hs:659-675
     finishWrite : Peer → Req → List Req → JobPool → St → St
     finishWrite l r rest jobs s = record s
       { writing = PeerMap.insert l rest (writing s)
@@ -376,14 +376,14 @@ module Kernel
     ... | txs _ _ = false
 
     -- Distinguish a first body settlement from an extra or evicted write.
-    -- Haskell: settleBody LF/Client/Replies.hs:384-392
+    -- Haskell: settleBody LF/Client/Replies.hs:411-419
     needsBody : Point → St → Bool
     needsBody p s with PointMap.lookup p (ebState (out s))
     ... | just noBody = true
     ... | _ = false
 
     -- Finishing the callback clears its written token and signals the decision loop.
-    -- Haskell: settleBody/settleTxs LF/Client/Replies.hs:416,700
+    -- Haskell: settleBody/settleTxs LF/Client/Replies.hs:443,727
     finishSettle : Peer → St → St
     finishSettle l s = record s { written = PeerMap.delete l (written s) ; ready = true }
 
@@ -404,7 +404,7 @@ module Kernel
   step s (exitLater l) =
     if not (registered l s) ∧ (0 <ᵇ holderCount l s) then just (exitBracket l s) else nothing
   -- Enter the drain; a subsequent bracket exit signals via release or exitLater.
-  -- Haskell: awaitTerminate LF/Client/Replies.hs:215-222; go2/drainThePipe LF/Client.hs:109-112,154-168
+  -- Haskell: awaitTerminate LF/Client/Replies.hs:233-240; go2/drainThePipe LF/Client.hs:109-112,154-168
   step s (stopClient l) =
     if running l s ∧ not (nonEmpty (lookup′ l (held s))) ∧ not (mustFail l s)
     then just (record s { clientUp = PeerMap.insert l false (clientUp s)
@@ -465,7 +465,7 @@ module Kernel
       ; dropsToPublish = []
       })
     else nothing
-  -- Haskell: leiosFetchClientPeerPipelined/go2 LF/Client.hs:76-125; nextLeiosFetchJob LF/Client/Replies.hs:224-253
+  -- Haskell: leiosFetchClientPeerPipelined/go2 LF/Client.hs:76-125; nextLeiosFetchJob LF/Client/Replies.hs:242-280
   step s (pop l) with running l s ∧ not (mustFail l s) | lookup′ l (held s) | lookup′ l (queue s)
   ... | true | [] | r ∷ rest =
     just (record s { queue = PeerMap.insert l rest (queue s)
@@ -478,18 +478,18 @@ module Kernel
     just (record s { held = PeerMap.delete l (held s)
                    ; inflight = enqueue l r (inflight s) })
   ... | _ | _ = nothing
-  -- Haskell: leiosFetchClientPeerPipelined/receiver/handler LF/Client.hs:139-158; nextLeiosFetchJob/toJob LF/Client/Replies.hs:240-253
+  -- Haskell: leiosFetchClientPeerPipelined/receiver/handler LF/Client.hs:139-158; nextLeiosFetchJob/toJob LF/Client/Replies.hs:260-280
   step s (reply l) with running l s ∧ not (mustFail l s) ∧ not (busy l s) | lookup′ l (inflight s)
   ... | true | r ∷ rest =
     just (record s { inflight = PeerMap.insert l rest (inflight s)
                    ; arrived = enqueue l r (arrived s) })
   ... | _ | _ = nothing
-  -- Haskell: processLeiosBlock LF/Client/Replies.hs:269-349
+  -- Haskell: processLeiosBlock LF/Client/Replies.hs:296-376
   step s (processBody l p ok) = processBodyAt l p ok (lookup′ l (arrived s)) s
-  -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:585-669
+  -- Haskell: processLeiosBlockTxs LF/Client/Replies.hs:612-696
   step s (processTxs l p ok) = processTxsAt l p ok (lookup′ l (arrived s)) s
-  -- Haskell: processLeiosBlock LF/Client/Replies.hs:278-281,310-326; invalidReply LF/Client/Replies.hs:665-669; withLeiosFetchPeer LF/Kernel.hs:261,290-294
-  -- Routing decode failures through fail is a fidelity limit because LF/Client/Replies.hs:287-295,339-346 records a rejected body before throwing.
+  -- Haskell: processLeiosBlock LF/Client/Replies.hs:305-308,337-353; invalidReply LF/Client/Replies.hs:692-696; withLeiosFetchPeer LF/Kernel.hs:261,290-294
+  -- Routing decode failures through fail is a fidelity limit because LF/Client/Replies.hs:314-322,366-373 records a rejected body before throwing.
   step s (fail l) =
     if running l s ∨ busy l s ∨ mustFail l s
     then just (record (exitBracket l s)
@@ -502,29 +502,29 @@ module Kernel
       ; failing = PeerMap.delete l (failing s)
       })
     else nothing
-  -- Haskell: writeBodyWithLocalTxs LF/Client/Replies.hs:482-501; processLeiosBlockTxs LF/Client/Replies.hs:632-648
+  -- Haskell: writeBodyWithLocalTxs LF/Client/Replies.hs:509-528; processLeiosBlockTxs LF/Client/Replies.hs:659-675
   step s (writeDone l p) with lookup′ l (writing s)
   ... | r ∷ rest = if does (p ≟ᴾ pt r) then just (finishWrite l r rest [] s) else nothing
   ... | [] = nothing
-  -- Haskell: writeBodyWithLocalTxs/settleBody LF/Client/Replies.hs:316-321,383-405,482-501
+  -- Haskell: writeBodyWithLocalTxs/settleBody LF/Client/Replies.hs:343-348,410-432,509-528
   step s (writeDoneWithJobs l p jobs) with lookup′ l (writing s)
   ... | r ∷ rest =
     if isBodyAt p r ∧ nonEmpty jobs ∧ validPool jobs
     then just (finishWrite l r rest jobs s) else nothing
   ... | [] = nothing
-  -- Haskell: settleBody LF/Client/Replies.hs:383-405,416; processLeiosBlock LF/Client/Replies.hs:322-326
+  -- Haskell: settleBody LF/Client/Replies.hs:410-432,443; processLeiosBlock LF/Client/Replies.hs:349-353
   step s (settleBody l p) with PeerMap.lookup l (written s)
   ... | just (r , jobs) =
     if isBodyAt p r ∧ needsBody p s
     then just (finishBody l r (finishSettle l (record s { out = acquireEbBody p jobs (out s) })))
     else nothing
   ... | nothing = nothing
-  -- Haskell: settleBody LF/Client/Replies.hs:383-387,416; processLeiosBlock LF/Client/Replies.hs:322-326
+  -- Haskell: settleBody LF/Client/Replies.hs:410-414,443; processLeiosBlock LF/Client/Replies.hs:349-353
   step s (settleExtra l p) with PeerMap.lookup l (written s)
   ... | just (r , _) =
     if isBodyAt p r ∧ not (needsBody p s) then just (finishBody l r (finishSettle l s)) else nothing
   ... | nothing = nothing
-  -- Haskell: settleTxs LF/Client/Replies.hs:684-700
+  -- Haskell: settleTxs LF/Client/Replies.hs:711-727
   step s (settleTxs l p) with Maybe.map (λ entry → kind (proj₁ entry)) (PeerMap.lookup l (written s))
   ... | just (txs point jobs) =
     if does (p ≟ᴾ point)

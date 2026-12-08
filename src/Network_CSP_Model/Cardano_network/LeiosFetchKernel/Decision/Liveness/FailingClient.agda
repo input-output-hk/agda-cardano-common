@@ -86,7 +86,7 @@ failing-client-pop-blocked : PeerMap.lookup 0 (clientUp failingQueued) ≡ just 
 failing-client-pop-blocked = refl , refl , refl , refl
 
 -- MODEL-LEVEL control: a prior rejection refutes the implication even when the client starts running.
--- Upstream the failing receiver throws (Client/Replies.hs:310-326: BodyTooBig and
+-- Upstream the failing receiver throws (Client/Replies.hs:337-353: BodyTooBig and
 -- ExnLeiosBlockWrongSize) and the connection is torn down; assumption A2 excludes
 -- that teardown, so Q cannot deliver P either way. This is not an upstream execution.
 failing-client-starves : AcquiredEbLiveWithoutFailure → ⊥

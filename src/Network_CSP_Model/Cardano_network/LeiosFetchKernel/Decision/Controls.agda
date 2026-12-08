@@ -35,7 +35,7 @@ module Forever
   open Parts.Parts Peer Point _≟ᵖ_ _≟ᴾ_ slotOf cap depth wellFormed bodySize public
 
   -- Detect a first body settlement at the given point, the action that emits AcquiredEb.
-  -- Haskell: settleBody LF/Client/Replies.hs:383-392
+  -- Haskell: settleBody LF/Client/Replies.hs:410-419
   isAcq : Point → Act → Bool
   isAcq p (settleBody _ q) = does (p ≟ᴾ q)
   isAcq p _ = false
@@ -300,7 +300,7 @@ module Concrete where
   oldestFirst _ = ranked (6 ∷ 7 ∷ [])
 
   -- The oversized reference forms a solo job of 6 000 000 bytes.
-  -- Haskell: newLeiosJobPool LF/Decision.hs:352-356; mkJobPool LF/Jobs.hs:125-128,148-158; settleBody LF/Client/Replies.hs:383-393
+  -- Haskell: newLeiosJobPool LF/Decision.hs:352-356; mkJobPool LF/Jobs.hs:125-128,148-158; settleBody LF/Client/Replies.hs:410-420
   soloJob : JobPool
   soloJob = (0 , job (0 ∷ []) 6000000) ∷ []
 
@@ -308,7 +308,7 @@ module Concrete where
   -- Q has relayed accepted announcements for both points before offering them.
   -- Haskell: leiosNotifyClient N/Network/NodeToNode/LeiosNotify.hs:128-156;
   --          announcedIt C/MiniProtocol/LeiosNotify/Client/State.hs:234-277;
-  --          onNewLeiosAnnouncement LF/Kernel.hs:486-504; checkedEb LF/Client/Replies.hs:339-347;
+  --          onNewLeiosAnnouncement LF/Kernel.hs:486-504; checkedEb LF/Client/Replies.hs:366-374;
   --          pickJobs/NextJobOverBudget LF/Decision.hs:1137-1143; requestClosure LF/Decision.hs:974-977
   blockWord : List Act
   blockWord =

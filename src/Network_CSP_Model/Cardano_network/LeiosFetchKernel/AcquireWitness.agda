@@ -1,6 +1,6 @@
 {-# OPTIONS --guardedness #-}
 
--- Model runs and process traces for the windows at R:383-405 and R:684-699.
+-- Model runs and process traces for the windows at R:410-432 and R:711-726.
 -- See README.md for the citation key.
 module Cardano_network.LeiosFetchKernel.AcquireWitness where
 

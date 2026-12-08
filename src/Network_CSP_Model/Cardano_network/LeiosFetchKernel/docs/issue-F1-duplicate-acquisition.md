@@ -1,6 +1,6 @@
 ## LeiosFetch can emit `AcquiredEb` / `AcquiredEbTxs` twice for one point if the client thread is cancelled during settle
 
-**Version:** `main` at `a030e37fe`. Paths below are under `ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/`.
+**Version:** `main` at `89d8569de`. Paths below are under `ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/`.
 
 ### Contract
 
@@ -10,7 +10,7 @@
 
 ### What the code does
 
-`settleBody` (`MiniProtocol/LeiosFetch/Client/Replies.hs:383-405`) broadcasts inside the `modifyMVar` body, before the new state is installed:
+`settleBody` (`MiniProtocol/LeiosFetch/Client/Replies.hs:410-432`) broadcasts inside the `modifyMVar` body, before the new state is installed:
 
 ```haskell
 traces <- modifyMVar lfcOutstanding $ \outstanding ->
@@ -34,7 +34,7 @@ The next settle of a body for that point therefore takes the `NoBody` branch aga
 - a redundant request already in flight to another peer, or
 - a new request, because the point is still focused and in `NoBody`.
 
-`settleTxs` (`Replies.hs:684-699`) has the same shape for `AcquiredEbTxs`. After a cancellation, the closure-completing branch is restored to its non-null "before" pool and can fire again. The forged-EB path (`Replies.hs:545-549`) also broadcasts inside `modifyMVar`, although that thread is less exposed to cancellation.
+`settleTxs` (`Replies.hs:711-726`) has the same shape for `AcquiredEbTxs`. After a cancellation, the closure-completing branch is restored to its non-null "before" pool and can fire again. The forged-EB path (`Replies.hs:572-576`) also broadcasts inside `modifyMVar`, although that thread is less exposed to cancellation.
 
 The cancellation is routine: the LeiosFetch client is a mini-protocol thread, and it is cancelled when its connection or mux ends. Examples are a peer disconnect, a sibling mini-protocol failing, or a demotion timeout.
 
@@ -55,11 +55,11 @@ Moving the emit to **after** `modifyMVar` returns is not a fix. A cancellation b
 
 ### Reproduction
 
-Branch [`leiosfetch-repro-tests`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests) adds Haskell tests on top of `a030e37fe`. They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
+Branch [`leiosfetch-repro-tests-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de) adds Haskell tests on top of `89d8569de`, in commits `d0bd1c4f6` (F3, F5, F8b) and `ace440d3d` (F1, F10, F2). They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
 
-- [`test_cancelledDuringSettle`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L976-L991) in `consensus-diffusion-test`, group `Repro F1 cancelled settle`, runs in IOSim with a fixed schedule. A peer's reply settles the body while the mempool already holds its transactions, so `settleBody` emits both `AcquiredEb` and `AcquiredEbTxs` inside `modifyMVar`. The test cancels the settling thread right after the second emit. Then a second peer's reply for the same body arrives.
+- [`test_cancelledDuringSettle`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests-89d8569de/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Replies.hs#L977-L992) in `consensus-diffusion-test`, group `Repro F1 cancelled settle`, runs in IOSim with a fixed schedule. A peer's reply settles the body while the mempool already holds its transactions, so `settleBody` emits both `AcquiredEb` and `AcquiredEbTxs` inside `modifyMVar`. The test cancels the settling thread right after the second emit. Then a second peer's reply for the same body arrives.
 
-At `a030e37fe` both acquisitions are emitted twice, and the point is back in `NoBody` after the cancellation:
+At `89d8569de` both acquisitions are emitted twice, and the point is back in `NoBody` after the cancellation:
 
 ```
 expected: ([AcquiredBody p, AcquiredClosure p], True)

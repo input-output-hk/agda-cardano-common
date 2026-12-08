@@ -1,7 +1,7 @@
 {-# OPTIONS --guardedness #-}
 
 -- One point and one transaction job, with no null-pool body branch.
--- R:383-405 and R:684-699 give the broadcast-before-install order.
+-- R:410-432 and R:711-726 give the broadcast-before-install order.
 -- See README.md for the citation key, cancellation and redundant requests.
 module Cardano_network.LeiosFetchKernel.Acquire where
 

@@ -1,6 +1,6 @@
 ## LeiosFetch client sends a job it already dequeued after the stop signal, and at full depth waits blind to it
 
-**Version:** `main` at `a030e37fe`. `C/` stands for `ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/`.
+**Version:** `main` at `89d8569de`. `C/` stands for `ouroboros-consensus/src/ouroboros-consensus/Ouroboros/Consensus/`.
 
 ### What happens
 
@@ -12,7 +12,7 @@
 
 While it is blocked there:
 
-1. **It does not see `Terminate`.** It notices the stop signal only after one reply has arrived **and been fully handled**. A handler runs normally until the client starts draining, so this includes the handler's LeiosDB write wait (`C/MiniProtocol/LeiosFetch/Client/Replies.hs:316`).
+1. **It does not see `Terminate`.** It notices the stop signal only after one reply has arrived **and been fully handled**. A handler runs normally until the client starts draining, so this includes the handler's LeiosDB write wait (`C/MiniProtocol/LeiosFetch/Client/Replies.hs:343`).
 2. **It then sends the job it already took** (`send stop m job`). Only after that does it check `next` again, see the stop signal, and start draining.
 
 The same holds below full depth. Once `next` has returned a job, `go2` sends it without consulting the stop signal again: with outstanding requests it first runs `Collect (Just $ send stop n job) (\MkC -> send stop m job)` (lines 122-125), which collects a ready reply if there is one and then sends the held job. So any job the client has already taken is sent even if `Terminate` arrived in the meantime; at full depth the client additionally waits blind for one reply first.
@@ -37,11 +37,11 @@ The impact is small: shutdown is slower and there is one wasted request. Nothing
 
 ### Reproduction
 
-Branch [`leiosfetch-repro-tests`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests) adds Haskell tests on top of `a030e37fe`. They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
+Branch [`leiosfetch-repro-tests-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de) adds Haskell tests on top of `89d8569de`, in commits `d0bd1c4f6` (F3, F5, F8b) and `ace440d3d` (F1, F10, F2). They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
 
 Both tests are in `consensus-diffusion-test`, group `Repro F3 stop priority`. They reuse the pipelined-client harness `runClient` in IOSim.
 
-- [`test_stopAtFullDepth`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Client.hs#L77-L90): depth 2, jobs `[1,2,3]` queued at time 0, each reply delayed by 10, stop at time 5. At `a030e37fe` the client handles reply 1, sends request 3 at time 10 and sends `MsgDone` at 30:
+- [`test_stopAtFullDepth`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests-89d8569de/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Client.hs#L77-L90): depth 2, jobs `[1,2,3]` queued at time 0, each reply delayed by 10, stop at time 5. At `89d8569de` the client handles reply 1, sends request 3 at time 10 and sends `MsgDone` at 30:
 
   ```
   expected: ([(Time 0s,1),(Time 0s,2)], [], [Time 20s])
@@ -49,7 +49,7 @@ Both tests are in `consensus-diffusion-test`, group `Repro F3 stop priority`. Th
   ```
 
   (request sends, handled replies, `MsgDone` times).
-- [`test_stopAfterDequeue`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Client.hs#L92-L102): below full depth, the stop is signalled right after the client takes job 2. At `a030e37fe` job 2 is still sent:
+- [`test_stopAfterDequeue`](https://github.com/RandallYe/ouroboros-consensus/blob/leiosfetch-repro-tests-89d8569de/ouroboros-consensus-diffusion/test/consensus-test/Test/Consensus/Leios/LeiosFetch/Client.hs#L92-L102): below full depth, the stop is signalled right after the client takes job 2. At `89d8569de` job 2 is still sent:
 
   ```
   expected: [(Time 0s,1)]
