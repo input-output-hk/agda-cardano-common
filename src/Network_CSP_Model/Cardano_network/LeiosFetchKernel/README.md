@@ -4,16 +4,16 @@ This folder is for standalone models of upstream LeiosFetch in the `ouroboros-co
 
 ## Findings
 
-Defects found in upstream LeiosFetch at the pin, with the model that reproduces each, its issue write-up in [docs/](docs/), and the Haskell tests that reproduce it (below). None has been filed upstream.
+Defects found in upstream LeiosFetch at the pin, with the model that reproduces each, its issue write-up in [docs/](docs/), and the Haskell tests that reproduce it (below). None has been filed upstream. The Status column links the proposed fixes (see "Proposed fixes" below).
 
-| ID | Finding | Model | Write-up |
-|---|---|---|---|
-| F1 | `AcquiredEb` / `AcquiredEbTxs` can be emitted twice for one point if the client thread is cancelled during settle. | `Acquire`, `AcquireWitness`, `AcquireLost`, `AcquireInvariant` | [issue-F1-duplicate-acquisition.md](docs/issue-F1-duplicate-acquisition.md) |
-| F2 | The server disconnects an honest peer that requests an uncertified EB it was offered, once the EB falls below the promoted slot. | `Unservable` | [issue-F2-unservable-offer.md](docs/issue-F2-unservable-offer.md) |
-| F3 | The client sends a job it already took after the stop signal, and at full depth waits for a reply without seeing the stop signal. | `StopAtDepth` | [issue-F3-stop-at-full-depth.md](docs/issue-F3-stop-at-full-depth.md) |
-| F5 | Queued requests are sent for points that have since been pruned or unfocused, and hold the peer's byte budget meanwhile. This includes the budget held after a prune (F4). | `StaleQueue` | [issue-F5-stale-queued-requests.md](docs/issue-F5-stale-queued-requests.md) |
-| F8b | A queued transaction batch is sent after another peer's reply has completed its jobs, while the point stays focused. Efficiency only. Same fix as F5. | not modelled | section "Related" of [issue-F5-stale-queued-requests.md](docs/issue-F5-stale-queued-requests.md) |
-| F10 | For a CertRB offer the size comes from the predecessor's announcement, so a relay serving the correct body is disconnected if the announcing producer misstated the size. A size of 0 is charged 0 bytes against the budget. Partly confirmed: it needs a producer that misstates the size, and upstream already acknowledges it (`Leios/Protocol.hs:51-65`). | not modelled; see ZERO-SIZE below | [issue-F10-certrb-declared-size.md](docs/issue-F10-certrb-declared-size.md) |
+| ID | Finding | Model | Write-up | Status |
+|---|---|---|---|---|
+| F1 | `AcquiredEb` / `AcquiredEbTxs` can be emitted twice for one point if the client thread is cancelled during settle. | `Acquire`, `AcquireWitness`, `AcquireLost`, `AcquireInvariant` | [issue-F1-duplicate-acquisition.md](docs/issue-F1-duplicate-acquisition.md) | Fix proposed: [`52086f902`](https://github.com/RandallYe/ouroboros-consensus/commit/52086f9028f4c5dadf3e4f69b9d868d4da2122d5) |
+| F2 | The server disconnects an honest peer that requests an uncertified EB it was offered, once the EB falls below the promoted slot. | `Unservable` | [issue-F2-unservable-offer.md](docs/issue-F2-unservable-offer.md) | Open |
+| F3 | The client sends a job it already took after the stop signal, and at full depth waits for a reply without seeing the stop signal. | `StopAtDepth` | [issue-F3-stop-at-full-depth.md](docs/issue-F3-stop-at-full-depth.md) | Fix proposed: [`281c89dc2`](https://github.com/RandallYe/ouroboros-consensus/commit/281c89dc25b8263f755925bba3ee991464899aa4) |
+| F5 | Queued requests are sent for points that have since been pruned or unfocused, and hold the peer's byte budget meanwhile. This includes the budget held after a prune (F4). | `StaleQueue` | [issue-F5-stale-queued-requests.md](docs/issue-F5-stale-queued-requests.md) | Fix proposed: [`0ef7318d8`](https://github.com/RandallYe/ouroboros-consensus/commit/0ef7318d8da638325d47fd948ba7ed23aaf08562) |
+| F8b | A queued transaction batch is sent after another peer's reply has completed its jobs, while the point stays focused. Efficiency only. Same fix as F5. | not modelled | section "Related" of [issue-F5-stale-queued-requests.md](docs/issue-F5-stale-queued-requests.md) | Fix proposed: [`0ef7318d8`](https://github.com/RandallYe/ouroboros-consensus/commit/0ef7318d8da638325d47fd948ba7ed23aaf08562) |
+| F10 | For a CertRB offer the size comes from the predecessor's announcement, so a relay serving the correct body is disconnected if the announcing producer misstated the size. A size of 0 is charged 0 bytes against the budget. Partly confirmed: it needs a producer that misstates the size, and upstream already acknowledges it (`Leios/Protocol.hs:51-65`). | not modelled; see ZERO-SIZE below | [issue-F10-certrb-declared-size.md](docs/issue-F10-certrb-declared-size.md) | Open |
 
 ### Haskell reproduction tests
 
@@ -30,18 +30,9 @@ Branch [`leiosfetch-repro-tests-89d8569de`](https://github.com/RandallYe/ourobor
 
 Suite totals at the branch tip: `consensus-diffusion-test -p LeiosFetch` has 14 of 111 tests failing, all of them new Repro tests; the 94 earlier tests and 3 new controls pass. `leios-storage-test` has 2 of 81 failing, the F2 test on each implementation; the 77 earlier tests and 2 new controls pass.
 
-Each proposed fix was applied locally, then reverted. With all of them, every new Repro test passes and `leios-storage-test` passes 81 of 81:
-- F1: `modifyMVarMasked` in `settleBody` and `settleTxs`.
-- F2: a volatile fallback in SQLite `readPartition` and in-memory `rowAt`.
-- F3: stop priority as in LeiosNotify.
-- F5 and F8b: a check under `lfcOutstanding` just before sending, with a refund.
-- F10: a stand-in only (offer the ledger bound, skip the size check), because no concrete fix is defined.
-
-One earlier test then fails: "the client takes a body of the right hash but not the offered size … disconnects the peer" (`LeiosFetch/Replies.hs:812`). The F10 stand-in turns off the size check for every offer, not only for CertRB offers. A real F10 fix that skips the check only for CertRB offers would keep this test passing. The earlier check at `a030e37fe` ran only `-p Repro`, so it did not show this.
-
 Limits:
 - **F10 tests assume a fix direction.** They require keeping the peer and charging at least the body's size, so they are a proposal to upstream.
-- **F5 full-depth test is timing-sensitive.** It uses real time, with a 1 s wait.
+- **F5 full-depth test is timing-sensitive.** It uses real time, with a 1 s wait. The fix branch replaces it (see below).
 - **F3 below-depth test is strict.** It requires a stop check just before sending.
 - **The tests use the test block type.** They do not exercise the Cardano ledger.
 
@@ -53,6 +44,17 @@ cabal test leios-storage-test --test-options="-p Repro"
 ```
 
 Use `-p '/Repro F1 /'` to run F1 alone, since `Repro F1` also matches `Repro F10`.
+
+#### Proposed fixes
+
+Branch [`leiosfetch-fixes-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de) of the fork adds three fixes on top of the test branch `leiosfetch-repro-tests-89d8569de`:
+- F1: [`52086f902`](https://github.com/RandallYe/ouroboros-consensus/commit/52086f9028f4c5dadf3e4f69b9d868d4da2122d5) emits a settle's acquisitions and installs the new state under `modifyMVarMasked`. It also replaces `test_cancelledDuringSettle` with an IOSimPOR property of the same name.
+- F3: [`281c89dc2`](https://github.com/RandallYe/ouroboros-consensus/commit/281c89dc25b8263f755925bba3ee991464899aa4) gives the stop signal priority at every send, as LeiosNotify does.
+- F5 and F8b: [`0ef7318d8`](https://github.com/RandallYe/ouroboros-consensus/commit/0ef7318d8da638325d47fd948ba7ed23aaf08562) re-checks a queued request under `lfcOutstanding` right before it is sent, and refunds what it drops. It adds `test_partlyCompletedBatchStillQueued`, and replaces `test_staleBodyAtFullDepth` with `test_staleBodyAfterTaken`, since after F3 the client no longer holds a job at full depth.
+
+Each commit builds. At the tip, `consensus-diffusion-test -p LeiosFetch` has 7 of 112 tests failing, and the whole `consensus-diffusion-test` has 7 of 353 failing: exactly the 5 F10 and 2 F2 node tests. `leios-storage-test` has 2 of 81 failing, the F2 test on each LeiosDB implementation. All F1, F3, F5 and F8b tests pass.
+
+F2 and F10 are not fixed. Each needs a protocol or design decision, which is left to the consensus team.
 
 ## What the models show
 

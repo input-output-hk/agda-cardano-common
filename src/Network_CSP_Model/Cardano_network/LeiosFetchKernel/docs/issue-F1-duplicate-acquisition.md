@@ -53,6 +53,12 @@ Run the emit and the install together with asynchronous exceptions masked, for e
 
 Moving the emit to **after** `modifyMVar` returns is not a fix. A cancellation between the install and the emit would then lose the acquisition for good: later replies see `BodyAcquired` and take the "extra" branch. ChainSel would then never learn that the closure is held.
 
+### Proposed fix
+
+Commit [`52086f902`](https://github.com/RandallYe/ouroboros-consensus/commit/52086f9028f4c5dadf3e4f69b9d868d4da2122d5) on branch [`leiosfetch-fixes-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de) runs the emit and the install under `modifyMVarMasked` in `settleBody`, `settleTxs` and the forged-EB path. `settleBody` also emits both acquisitions in one STM transaction, so they happen together or not at all.
+
+The repro-branch test below shows the bug, but it cannot show the fix: it still passes with the mask removed. The fix commit therefore replaces it with an IOSimPOR property of the same name, which explores the schedules where the cancellation lands during the settle. It fails without the mask and passes with it.
+
 ### Reproduction
 
 Branch [`leiosfetch-repro-tests-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de) adds Haskell tests on top of `89d8569de`, in commits `d0bd1c4f6` (F3, F5, F8b) and `ace440d3d` (F1, F10, F2). They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
@@ -72,7 +78,7 @@ Run it with:
 cabal test consensus-diffusion-test --test-options="-p '/Repro F1 /'"
 ```
 
-(the trailing space keeps the pattern from also matching `Repro F10`). Using `modifyMVarMasked` in `settleBody` and `settleTxs` makes the test pass.
+(the trailing space keeps the pattern from also matching `Repro F10`). The test passes at the fix commit, but it also passes with the mask removed; see "Proposed fix" for the property that tells the two apart.
 
 ### How found
 

@@ -56,6 +56,14 @@ The robust fix checks the point immediately before the request goes on the wire:
 
 The same check at send time can also drop the jobs of a transaction batch that are no longer pending in the point's job pool, and send only the rest, or nothing. That covers the related case above. Covering the cross-point case as well needs the transactions' hashes, as the existing NOTE says.
 
+### Proposed fix
+
+Commit [`0ef7318d8`](https://github.com/RandallYe/ouroboros-consensus/commit/0ef7318d8da638325d47fd948ba7ed23aaf08562) on branch [`leiosfetch-fixes-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de) re-checks each queued request under `lfcOutstanding` right before it is sent. For this, `nextLeiosFetchJob` now returns a new `MkDeferredLeiosFetchJob`, listed as Breaking in the changelog. A body request is dropped if its point was pruned or is no longer focused. A transaction request is trimmed to the jobs still pending in its point's job pool, or dropped if none is; this covers the related case above. The dropped bytes are refunded and the dropped jobs are removed from the peer's in-flight set.
+
+The commit adds `test_partlyCompletedBatchStillQueued`, where B's batch is trimmed to the one job A's reply left pending. It replaces `test_staleBodyAtFullDepth` with `test_staleBodyAfterTaken`, where the point is pruned after the client took the request off the queue: after the F3 fix the client no longer holds a job at full depth, so that state cannot occur.
+
+One gap is left for discussion: a transaction batch for a point that lost its focus but was not pruned is still sent.
+
 ### Reproduction
 
 Branch [`leiosfetch-repro-tests-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de) adds Haskell tests on top of `89d8569de`, in commits `d0bd1c4f6` (F3, F5, F8b) and `ace440d3d` (F1, F10, F2). They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
@@ -87,7 +95,7 @@ Run them with:
 cabal test consensus-diffusion-test --test-options="-p '/Repro F5/ || /Repro F8b/'"
 ```
 
-Checking each request under `lfcOutstanding` just before it is sent, and refunding what is dropped, makes all four failing tests pass.
+At the fix commit [`0ef7318d8`](https://github.com/RandallYe/ouroboros-consensus/commit/0ef7318d8da638325d47fd948ba7ed23aaf08562), `test_staleBody` (both cases) and `test_completedBatchStillQueued` pass, and `test_staleBodyAtFullDepth` is replaced by `test_staleBodyAfterTaken`, which passes (see "Proposed fix").
 
 ### How found
 

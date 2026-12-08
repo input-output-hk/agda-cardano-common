@@ -35,6 +35,10 @@ The impact is small: shutdown is slower and there is one wasted request. Nothing
 - Follow LeiosNotify: give the stop signal priority everywhere. Never take a job at full depth; at full depth wait on `awaitStop` `orElse` "a reply has arrived"; and when holding a job, check `awaitStop` immediately before sending it, dropping the job (its accounting is released when the peer unregisters) if the client is stopping.
 - Collecting before taking a job at full depth alone is not enough: it removes the blind wait but a job taken below full depth is still sent after `Terminate`.
 
+### Proposed fix
+
+Commit [`281c89dc2`](https://github.com/RandallYe/ouroboros-consensus/commit/281c89dc25b8263f755925bba3ee991464899aa4) on branch [`leiosfetch-fixes-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-fixes-89d8569de) follows LeiosNotify. At full depth the client takes no job; it waits for either the stop signal or a reply that has already been handled, so `Collect` only blocks briefly. The client also checks the stop signal right before each send. If it is stopping, it drops the job it took; `unregister` releases that job's accounting.
+
 ### Reproduction
 
 Branch [`leiosfetch-repro-tests-89d8569de`](https://github.com/RandallYe/ouroboros-consensus/tree/leiosfetch-repro-tests-89d8569de) adds Haskell tests on top of `89d8569de`, in commits `d0bd1c4f6` (F3, F5, F8b) and `ace440d3d` (F1, F10, F2). They change test code only, and they assert the intended behaviour, so they **fail at this commit**. Each sits in a tasty group whose name starts with `Repro`.
@@ -62,7 +66,7 @@ Run them with:
 cabal test consensus-diffusion-test --test-options="-p '/Repro F3/'"
 ```
 
-Giving the stop signal priority as LeiosNotify does, and checking it again just before a held job is sent, makes both tests pass. The second test is strict: a fix that only makes taking and sending a job one step would still fail it.
+Both tests pass at the fix commit [`281c89dc2`](https://github.com/RandallYe/ouroboros-consensus/commit/281c89dc25b8263f755925bba3ee991464899aa4). The second test is strict: a fix that only makes taking and sending a job one step would still fail it.
 
 ### How found
 
