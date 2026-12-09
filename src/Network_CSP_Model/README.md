@@ -44,12 +44,14 @@ is modelled and proved for each mini-protocol.
 
 ## Setup
 
-The models need Agda 2.8.0 and these libraries:
+The models need Agda 2.8.0 and these libraries, at the versions the models were
+last checked against:
 
-- [csp-ptree-agda](https://github.com/input-output-hk/csp-ptree-agda), which
-  provides `csp-ptree`
-- `standard-library`
-- `standard-library-classes`
+| Library (`.agda-lib` name) | Repository | Version / commit |
+|---|---|---|
+| `csp-ptree` | [csp-ptree-agda](https://github.com/input-output-hk/csp-ptree-agda) | `main` at [`97525fb`](https://github.com/input-output-hk/csp-ptree-agda/commit/97525fbf8beb9f784213a84f3373632caf4c75e5) (1 December 2026) |
+| `standard-library` | [agda-stdlib](https://github.com/agda/agda-stdlib) | release v2.3 (library name `standard-library-2.3`) |
+| `standard-library-classes` | [agda-stdlib-classes](https://github.com/agda/agda-stdlib-classes) | `master` at [`e732956`](https://github.com/agda/agda-stdlib-classes/commit/e732956fb01eb616bb3429f290d9434f4ab59b6a) (v2.3-1, 5 August 2025) |
 
 Clone csp-ptree-agda and register its `.agda-lib` file, together with the two
 standard libraries, in your Agda libraries file (`~/.config/agda/libraries`, or
@@ -57,6 +59,7 @@ standard libraries, in your Agda libraries file (`~/.config/agda/libraries`, or
 
 ```
 git clone https://github.com/input-output-hk/csp-ptree-agda
+git -C csp-ptree-agda checkout 97525fb
 echo "$PWD/csp-ptree-agda/csp-ptree.agda-lib" >> ~/.config/agda/libraries
 ```
 
