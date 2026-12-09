@@ -1250,8 +1250,7 @@ chan-drain sa x ca iv =
 ------------------------------------------------------------------------
 -- §6  THE CONSUMERS — payload-generic, and the THREE-ARMED H19 disjunction.
 --
--- H19 is the gate verdict's row at `lpUpSrv`/`lpDnSrv`
--- (`docs/superpowers/specs/2026-08-11-stable-offer-falsification.md:193`), and
+-- H19 is the gate verdict's row at `lpUpSrv`/`lpDnSrv`, and
 -- the LegPos-24 verify report's Claim 3 is that the TWO-armed form is FALSE
 -- because `draining` is reachable.  The three arms below are a TOTAL dispatch on
 -- `CopyPhase`, so the shape is forced rather than chosen.

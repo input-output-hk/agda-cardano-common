@@ -9,7 +9,7 @@ and the older `LogProcessing/paired_sessions.py` manifests are unchanged.
 ```sh
 python3 -I ../lookahead_manifest.py --selftest
 python3 -I ../lookahead_manifest.py --example paired
-python3 -I ../lookahead_manifest.py manifest-paired.example.json
+python3 -I ../lookahead_manifest.py <manifest.json>
 ```
 
 The examples contain **illustrative capture assertions**, not evidence about an
@@ -18,12 +18,7 @@ existing capture. Replace those assertions and paths before using them. A
 it does not establish that they are true. Paths can be absent while this
 structural validator reports `ready`.
 
-The structural schema is [manifest-v1.schema.json](manifest-v1.schema.json).
-Examples are provided for [local client](manifest-localclient.example.json),
-[local server](manifest-localserver.example.json),
-[paired](manifest-paired.example.json), and explicit
-[node-client control](manifest-nodeclient.example.json) and
-[full-node paired](manifest-full-node.example.json) inputs. The Python validator additionally
+The Python validator additionally
 checks distinct paired node identity declarations and classifies missing capture
 assertions. JSON Schema validation alone is not the complete readiness check.
 

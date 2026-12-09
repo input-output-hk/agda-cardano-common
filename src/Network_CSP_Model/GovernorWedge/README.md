@@ -1,22 +1,5 @@
 # Inbound-governor wedge: what is modelled, assumed, and proved
 
-Design (v4.1a, latest design cited here; the general atomic release): [`docs/superpowers/specs/2026-09-29-governor-wedge-release-general-design.md`](../../../../docs/superpowers/specs/2026-09-29-governor-wedge-release-general-design.md)
-Design (v4; the IG's `CommitRemote` release): [`docs/superpowers/specs/2026-09-29-governor-wedge-release-design.md`](../../../../docs/superpowers/specs/2026-09-29-governor-wedge-release-design.md)
-Design (v3; the connection-manager fix): [`docs/superpowers/specs/2026-09-29-governor-wedge-cmfix-design.md`](../../../../docs/superpowers/specs/2026-09-29-governor-wedge-cmfix-design.md)
-Design (v2; overlapping incarnations): [`docs/superpowers/specs/2026-09-28-governor-wedge-overlap-design.md`](../../../../docs/superpowers/specs/2026-09-28-governor-wedge-overlap-design.md)
-Design (v1, superseded in part; holds the citation key): [`docs/superpowers/specs/2026-09-28-governor-wedge-design.md`](../../../../docs/superpowers/specs/2026-09-28-governor-wedge-design.md)
-Plans: [`docs/superpowers/plans/2026-09-28-governor-wedge-overlap.md`](../../../../docs/superpowers/plans/2026-09-28-governor-wedge-overlap.md) (v2), [`docs/superpowers/plans/2026-09-29-governor-wedge-cmfix.md`](../../../../docs/superpowers/plans/2026-09-29-governor-wedge-cmfix.md) (v3), [`docs/superpowers/plans/2026-09-29-governor-wedge-release.md`](../../../../docs/superpowers/plans/2026-09-29-governor-wedge-release.md) (v4), [`docs/superpowers/plans/2026-09-29-governor-wedge-release-general.md`](../../../../docs/superpowers/plans/2026-09-29-governor-wedge-release-general.md) (v4.1a)
-
-## Design artifact provenance
-
-**Open question — missing artifacts, checked 4 November 2026:** the nine design
-and plan targets above are unavailable at their recorded local paths in this
-checkout. The paths are retained as provenance; no replacement has been
-verified. Restore the cited artifacts or identify their repository and immutable
-revision before treating them as accessible supporting evidence. This gap does
-not itself refute the Agda results below. Use this README and the actual theorem
-types for the available model scope and limitations.
-
 ## 1. What this is
 
 John Lotoski observed a permanent stall of the `ouroboros-network` inbound
@@ -157,7 +140,7 @@ Two processes composed with CSP parallel, synchronised on four channels:
   `Terminating` to the CM while its mux is alive, CM:1225, CM:1236), and `stopped t` for
   terminal `t`. v1's sequential runs are the special case with no `reset`.
   The cancel that follows the release (CM:1284) is not a separate event:
-  the mux's later `fail r` models the exception landing (v4 spec §3).
+  the mux's later `fail r` models the exception landing.
 - **`Gov m g`**: the IG's one map entry, unbounded queue, and loop phase
   (`idle` or `await r`) fused into one process. This is faithful because
   the code touches each only through atomic STM operations. The IG still
@@ -171,7 +154,7 @@ Two processes composed with CSP parallel, synchronised on four channels:
   (`CommitTr`) clears the entry, `b = false` (`UnsupportedState`, IG:544)
   keeps it (`relEntry`). It
   fires nondeterministically: the `RemoteIdle` timer and peer idleness are
-  not modelled (v4 spec §3). `conn`
+  not modelled. `conn`
   (connection thread actions) and `gov` (IG actions: `promote`, `take`,
   `tmo`) are solo. All events are visible; there is no τ.
 - **Modes as six switches** (`Mode` record):
@@ -185,17 +168,17 @@ Two processes composed with CSP parallel, synchronised on four channels:
     (IG:406); `idChecked` clears it only if it is `just r`.
   - `timer`, whether `tmo` is offered while awaiting (fix #1; it falls
     through to the same unregister).
-  - `cmP`, the connection manager's duplicate check on `hs` (v3 spec §4):
+  - `cmP`, the connection manager's duplicate check on `hs`:
     `cmPin` admits a duplicate `ConnectionId` once every live incarnation
     is freed (the pin: overwrite, `assert False` compiled out);
     `cmFix` additionally needs every live incarnation `closing`,
-    `released` or `failedT` (v4 spec §4, v4.1a spec §3; `1ccd17298`: an old entry in an established state — `Outbound*`,
+    `released` or `failedT` (`1ccd17298`: an old entry in an established state — `Outbound*`,
     `Duplex`, `InboundIdle`, `Inbound` — is refused with
     `ForbiddenOperation`; a `Terminating`/`TerminatedState` entry gets a
     fresh one, a mid-handshake entry is overwritten, and an absent key is
-    admitted, `1ccd17298` CM:864; v3 spec §2). `admitOK cmPin = allFreed`,
+    admitted, `1ccd17298` CM:864). `admitOK cmPin = allFreed`,
     `admitOK cmFix = allFreed ∧ allClosing`.
-  - `relP`, whether the IG release `rel` is modelled (v4 spec §4). All ten
+  - `relP`, whether the IG release `rel` is modelled. All ten
     earlier named modes have `relP = false` (`old-modes-norel`), so every
     v2/v3 theorem keeps its meaning: it is a result for the model without
     the release.
@@ -217,7 +200,7 @@ Two processes composed with CSP parallel, synchronised on four channels:
 | `CarryMuxCMR` (`1ccd17298` + fix #2, with the release) | own | keep | byKey | false | cmFix | true |
 | `CarryMuxIdCMR` (`1ccd17298` + fix #2 + identity check, with the release) | own | keep | idChecked | false | cmFix | true |
 
-**The general release (v4.1a spec §3).** The code resolves a release by
+**The general release.** The code resolves a release by
 `ConnectionId` (CM:1145), so after duplicate admissions it hits the
 **newest** incarnation, not necessarily the IG's entry. In the model
 `newest (live c)` is the last live incarnation, and `cstep` on `rel (x , b)`
@@ -312,7 +295,7 @@ they occurred once, on one key.
 4. The old incarnation (C) dies after the replacement's replacement (D)
    registers (L211852 before L212127), so C's lookup finds D.
 
-### (b) Modelling simplifications (v2 spec §3, v1 spec §3-§4)
+### (b) Modelling simplifications
 
 - **One `ConnectionId`.** Independent keys don't interact; the bug needs
   one.
@@ -328,7 +311,7 @@ they occurred once, on one key.
   models its release step as `rel` (relP modes only): it may fire whenever
   the IG is idle and holds an entry (since v4.1a the CM half then acts on
   the newest live incarnation, §3); the timer and peer idleness are not
-  modelled (v4 spec §3).
+  modelled.
 - **Unbounded queue.** The code's queue holds 100. The bound explains the
   post-freeze fd growth, not the wedge.
 - **`hs` is atomic** (promise write + CM enqueue as one step); in the code
@@ -341,7 +324,7 @@ they occurred once, on one key.
   needs it reset before its mux failed (`RLc3`). So the every-run theorems cover fewer
   interleavings than reality; the extra ones are believed harmless for
   F2/F2id/FIX/RL4 but not proved.
-- **`cmFix` versus the code** (v3 spec §2-§3). The model admits a
+- **`cmFix` versus the code**. The model admits a
   duplicate once every live incarnation is `closing` (traced or aborted).
   On the modelled paths the code refuses it until the connection thread's
   cleanup has written `TerminatedState` and purged the key (CM:608, and
@@ -407,7 +390,7 @@ the release and `CommitTr` are one `REL 0 true` step, and the cancel landing is
 - **Outbound demotion timeout not modelled.** It writes `TerminatingState`
   (CM:2038) and then cancels the thread (CM:2048), the same shape as the
   release; it is an outbound path, and the inbound release suffices to
-  decide which fixes survive (v4 spec §2). Open residual.
+  decide which fixes survive. Open residual.
 - **Mid-handshake overwrite not modelled.** `1ccd17298` still overwrites
   an entry in `UnnegotiatedState` or `ReservedOutboundState`. The model's
   `hs` is a completed handshake, so a duplicate arriving while the old
@@ -467,11 +450,10 @@ sequenceDiagram
 
 Module paths are relative to `src/Network_CSP_Model/GovernorWedge/`.
 "One run" = a concrete `Steps` witness; "every run" = over all states
-reachable from `(c₀, g₀)` (`Reach m c g`). Rows W1f-O1 follow v2 spec §5;
-rows CF1-CF5 follow v3 spec §5, and CF2-CF5 are results without the release
+reachable from `(c₀, g₀)` (`Reach m c g`). Rows CF2-CF5 are results without the release
 (`relP = false`); CF1 is over every `cmFix` mode, so it holds with the
-release too. Rows RL0-RL4 follow v4 spec §5; since v4.1a they are over the
-general release (v4.1a spec §4), whose controls RLc1-RLc3 are in the table below.
+release too. Since v4.1a rows RL0-RL4 are over the
+general release, whose controls RLc1-RLc3 are in the table below.
 
 | Row | Agda name(s) | Module | Exact scope |
 |---|---|---|---|
@@ -496,7 +478,7 @@ general release (v4.1a spec §4), whose controls RLc1-RLc3 are in the table belo
 | RL1: with the release, the CM fix waits on live C | `RL1`, `RL1main`, `RL1-trace` | `Release` | One run. `Steps AsBuiltCMR c₀ g₀ wRel cR1 gR1 × gphase gR1 ≡ await 1 × 1 ∉ ran cR1 × LiveRun cR1 1`, and the same for `MainRealR`; `RL1-trace : traces (Sys AsBuiltCMR) wRel`. `wRel` (11 letters) as in §4(b); `cR1 = cst 2 (mkInc 0 closing true ∷ mkInc 1 running false ∷ []) (0 ∷ [])`, `gR1 = gst (just 1) [] (await 1)`. CF2's conclusion fails once the release is modelled. |
 | RL2: the release wedge lasts while C lives | `RL2`, `RL2main` | `Release` | Every run from RL1. `SysAt AsBuiltCMR cR1 gR1 ⟹⟨ s ⟩ W′ → All (_≢ CN (fail 1)) s → All (_≢ GV promote) s`, and the same for `MainRealR`. Via `Blocked`/`blocked-until`. |
 | RL3: with the release, CM fix + fix #2 orphans C, but still has no wedge | `RL3`; `RL3-safe`, `RL3-live-sys` | `Release` | One run. `Steps CarryMuxCMR c₀ g₀ wRel cR1 gR3 × OrphanStepR CarryMuxCMR cR1 gR3 (ℕ , stopped) 0`, `gR3 = gst (just 1) [] (await 0)`: B's own item makes the IG await terminal mux 0, and `stopped 0` deletes C's entry while C is active. `CF4-no-orphan`'s conclusion fails once the release is modelled. Every run, under `CarryMuxCMR`: `RL3-safe : Reach CarryMuxCMR c g → gphase g ≡ await r → r ∈ ran c` and `RL3-live-sys` (promote or `stopped r · promote` from every reachable process state): fix #2 alone keeps no-wedge with the release. |
-| RL4: CM fix + fix #2 + identity check survives the release | `RL4-safe`, `RL4-live-sys`, `RL4-no-orphan` | `Release` | Every run, under `CarryMuxIdCMR`: `Reach CarryMuxIdCMR c g → gphase g ≡ await r → r ∈ ran c`; from every reachable process state `promote` or `stopped r · promote` is a trace; `Reach CarryMuxIdCMR c g → ¬ OrphanStepR CarryMuxIdCMR c g at a` for every step (via `keeps-entryR`). The release step itself drops an active entry by design and is excluded by `OrphanStepR`; `rel-orphans : OrphanStep CarryMuxIdCMR (cst 1 (mkInc 0 running false ∷ []) []) (gst (just 0) [] idle) ((ℕ × Bool) , rel) (0 , true)` shows the exclusion is load-bearing. Scope (v4.1a): the release is the general atomic one, and RL4 covers these outcomes of it: resolution by `ConnectionId` (the newest incarnation; CM:1145, and a duplicate over `Terminating` is admitted and inserted, `1ccd17298` CM:864/878), release from `hsd` (IG:355-358), entry-only clears (CM:1146-1153, CM:1264-1269), `InboundState`'s `UnsupportedState` (CM:1235-1245, IG:544), and release of a failed-not-cleaned incarnation (`failedT`). Still not covered: the non-atomic order (the CM's `throwTo`, CM:1284, precedes the IG's unregister, IG:520; planned v4.1b), the outbound demotion timeout (CM:2038), the `UnnegotiatedState`/`ReservedOutboundState` overwrite, timing, and duplex/outbound reuse of the inbound connection (`DuplexState`, `OutboundDupState`, `OutboundIdleState`, `KeepTr`; CM:1180-1216, CM:1249-1259, IG:540-542), which is not modelled: all but `OutboundIdle` leave the model's state unchanged (the IG keeps its entry, or only touches the unmodelled `RemoteState`), so they add no reachable model state; `OutboundIdle` clears the entry while the connection stays established and is uncovered (reachable only through duplex/outbound reuse). The other `UnsupportedState` outcomes (`ReservedOutbound`/`Unnegotiated`, `OutboundUni`, `Terminated`; CM:1163-1174, CM:1199-1205, CM:1273-1278) change neither the CM nor the IG entry: a stutter the model omits. |
+| RL4: CM fix + fix #2 + identity check survives the release | `RL4-safe`, `RL4-live-sys`, `RL4-no-orphan` | `Release` | Every run, under `CarryMuxIdCMR`: `Reach CarryMuxIdCMR c g → gphase g ≡ await r → r ∈ ran c`; from every reachable process state `promote` or `stopped r · promote` is a trace; `Reach CarryMuxIdCMR c g → ¬ OrphanStepR CarryMuxIdCMR c g at a` for every step (via `keeps-entryR`). The release step itself drops an active entry by design and is excluded by `OrphanStepR`; `rel-orphans : OrphanStep CarryMuxIdCMR (cst 1 (mkInc 0 running false ∷ []) []) (gst (just 0) [] idle) ((ℕ × Bool) , rel) (0 , true)` shows the exclusion is load-bearing. Scope (v4.1a): the release is the general atomic one, and RL4 covers these outcomes of it: resolution by `ConnectionId` (the newest incarnation; CM:1145, and a duplicate over `Terminating` is admitted and inserted, `1ccd17298` CM:864/878), release from `hsd` (IG:355-358), entry-only clears (CM:1146-1153, CM:1264-1269), `InboundState`'s `UnsupportedState` (CM:1235-1245, IG:544), and release of a failed-not-cleaned incarnation (`failedT`). Still not covered: the non-atomic order (the CM's `throwTo`, CM:1284, precedes the IG's unregister, IG:520), the outbound demotion timeout (CM:2038), the `UnnegotiatedState`/`ReservedOutboundState` overwrite, timing, and duplex/outbound reuse of the inbound connection (`DuplexState`, `OutboundDupState`, `OutboundIdleState`, `KeepTr`; CM:1180-1216, CM:1249-1259, IG:540-542), which is not modelled: all but `OutboundIdle` leave the model's state unchanged (the IG keeps its entry, or only touches the unmodelled `RemoteState`), so they add no reachable model state; `OutboundIdle` clears the entry while the connection stays established and is uncovered (reachable only through duplex/outbound reuse). The other `UnsupportedState` outcomes (`ReservedOutbound`/`Unnegotiated`, `OutboundUni`, `Terminated`; CM:1163-1174, CM:1199-1205, CM:1273-1278) change neither the CM nor the IG entry: a stutter the model omits. |
 
 Finding (`FullFix.take-nc-absurd`): under FullFix, `replace` never meets
 an active entry. The `hs` guard frees every live incarnation before the
@@ -552,12 +534,12 @@ then the safer choice, at the cost of O1.
   says the interleaving exists, not how often.
 - The code-level consequence of O1 that IG:325 never starts the ignored
   replacement's responders: the model has no responders.
-- Everything scoped out in v2 spec §3: multiple `ConnectionId`s, batching,
+- Everything scoped out of the model: multiple `ConnectionId`s, batching,
   Warm/Hot promotion detail, mini-protocols, and the `hs`/CM enqueue
   atomicity ceiling.
 - Anything about the `UnnegotiatedState`/`ReservedOutboundState` overwrite
   that `1ccd17298` keeps (a duplicate arriving mid-handshake): outside the
-  model (v3 spec §3).
+  model.
 - That `cmFix` is exactly the code's check, or that CF2 and CF4 hold for
   every code interleaving: they hold for the model without the release,
   and fail with it (RL1, RL3). RL4 (CM fix + fix #2 + identity check) holds
@@ -571,7 +553,7 @@ then the safer choice, at the cost of O1.
   + fix #2 + identity check (RL4). Fix #2 alone has no wedge with the
   release (RL3-safe, RL3-live-sys); the identity check is needed only
   against the orphan (RL3 vs RL4).
-- That RL4 holds for the code's release in full. Since v4.1a RL4 covers these atomic release outcomes: resolution by `ConnectionId` (the newest incarnation), release from `hsd`, entry-only clears, `InboundState`'s `UnsupportedState`, and release of a failed-not-cleaned incarnation. Still not covered: the non-atomic order (the CM's `throwTo`, CM:1284, precedes the IG's unregister, IG:520; planned v4.1b), the outbound demotion timeout (CM:2038), the `UnnegotiatedState`/`ReservedOutboundState` overwrite, timing, and duplex/outbound reuse of the inbound connection (`DuplexState`, `OutboundDupState`, `OutboundIdleState`, `KeepTr`; CM:1180-1216, CM:1249-1259, IG:540-542), which is not modelled: all but `OutboundIdle` leave the model's state unchanged (the IG keeps its entry, or only touches the unmodelled `RemoteState`), so they add no reachable model state; `OutboundIdle` clears the entry while the connection stays established and is uncovered (reachable only through duplex/outbound reuse). The other `UnsupportedState` outcomes (`ReservedOutbound`/`Unnegotiated`, `OutboundUni`, `Terminated`; CM:1163-1174, CM:1199-1205, CM:1273-1278) change neither the CM nor the IG entry: a stutter the model omits.
+- That RL4 holds for the code's release in full. Since v4.1a RL4 covers these atomic release outcomes: resolution by `ConnectionId` (the newest incarnation), release from `hsd`, entry-only clears, `InboundState`'s `UnsupportedState`, and release of a failed-not-cleaned incarnation. Still not covered: the non-atomic order (the CM's `throwTo`, CM:1284, precedes the IG's unregister, IG:520), the outbound demotion timeout (CM:2038), the `UnnegotiatedState`/`ReservedOutboundState` overwrite, timing, and duplex/outbound reuse of the inbound connection (`DuplexState`, `OutboundDupState`, `OutboundIdleState`, `KeepTr`; CM:1180-1216, CM:1249-1259, IG:540-542), which is not modelled: all but `OutboundIdle` leave the model's state unchanged (the IG keeps its entry, or only touches the unmodelled `RemoteState`), so they add no reachable model state; `OutboundIdle` clears the entry while the connection stays established and is uncovered (reachable only through duplex/outbound reuse). The other `UnsupportedState` outcomes (`ReservedOutbound`/`Unnegotiated`, `OutboundUni`, `Terminated`; CM:1163-1174, CM:1199-1205, CM:1273-1278) change neither the CM nor the IG entry: a stutter the model omits.
 - That the fixes stop a release aimed at a stale entry from cancelling the newest, healthy incarnation (`RLc1′`, and `RLc1` through an asserted-unexpected CM state): they do not; it is neither a wedge nor an orphan.
 - That every active incarnation is tracked under RL4: `RL4-no-orphan` says no non-release step drops an active entry, not that an active incarnation has one (under `keep`, RLc3's continuation can leave C active with entry `nothing`); tracking is FIX's `Tracked` (`FIX-tracked`), not RL4.
 

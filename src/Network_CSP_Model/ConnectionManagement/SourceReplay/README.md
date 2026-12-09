@@ -373,6 +373,16 @@ full-queue retry from a transaction with room. The probe establishes the small
 IO boundary only; it neither runs the concrete tracer nor proves source/model
 refinement, whole-system shutdown or a deployment deadlock.
 
+## Failed fixIO field control (25 November 2026)
+
+[FailedFixIO.hs](FailedFixIO.hs) is a GHC IO control for an escaped field of the
+recursive tuple in inbound CM, not a replay of the pinned source. It runs `mfix`
+once returning normally and once failing before the tuple is returned. Forcing
+the stored `asyncThreadId` under `uninterruptibleMask_` yields the expected
+thread in the first case and `FixIOException` in the second. The
+[patched-main proof plan](../docs/design/MainPropertiesPlan.md#stage-1b-result)
+records its use and compilation with `ghc -Wall -threaded -package async-2.2.6`.
+
 
 ## Handshake-result forcing contract probe
 

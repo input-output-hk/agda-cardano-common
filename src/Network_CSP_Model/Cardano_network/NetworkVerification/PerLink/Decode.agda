@@ -23,8 +23,7 @@
 -- ⦀⋆ (map … cfg)` is not definitional for an abstract `cfg = linkConfig l`
 -- (both sides recurse on `cfg`, a free variable), so it is discharged by a
 -- 3-line list induction per fold (`decInputs-home`/`decOutputs-home`) and a
--- `cong`/`cong₂` glue through the Par/Hide stack.  See the spike report
--- (docs/superpowers/specs/2026-07-10-perlink-phase2-spike-report.md, Q1).
+-- `cong`/`cong₂` glue through the Par/Hide stack.
 --
 -- No postulates, holes, or `NON_TERMINATING`.
 ------------------------------------------------------------------------

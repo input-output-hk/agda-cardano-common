@@ -15,8 +15,7 @@
 -- 18/19), which adapts the CIP-164 draft of July 2026.  Messages, payload types, state
 -- machine and agency follow the prototype, with `TxBitmap` represented as concrete
 -- offsets and `MsgLFPBlockTxs` carrying transactions in that requested order, without
--- an echoed point or bitmap (see decision D5 in
--- docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md).
+-- an echoed point or bitmap.
 -- The application API retains offset-indexed entries;
 -- a count-mismatched BlockTxs reply is received, then the client stops inside its
 -- step, at the scope of this peer; whole-connection death is not modeled here.

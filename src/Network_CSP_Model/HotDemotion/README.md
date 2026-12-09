@@ -25,16 +25,16 @@ proves the two agree on traces.
   sends a blocking `MsgRequestTxIds`), `lnLoad` (a Leios reply arrives). The theorems fix them as stated.
 - **LeiosNotify is abstracted.** Pre-PR it waits for a Leios reply (`waitEnv`); post-PR it sends
   `MsgQuit`, the remote answers, it returns, all without environment help. These abstractions are
-  justified only by the peer models in `Cardano_network/Parametric/Leios/LeiosNotifyQuit.agda`
-  (`blk-stall`) and `LeiosNotifyPipelinedProps.agda` (`pblk-afterQuit`); this library imports nothing
-  from `Cardano_network`, so the link is a comment, not a proof.
+  modelling assumptions: no peer model in this library justifies them, and HotDemotion imports
+  nothing from `Cardano_network`.
 - **Post-PR LeiosNotify assumptions** (`Model.agda`:119-124). The post-PR abstraction
   (`afterTerm post ln = needInt`) assumes
   (i) on Terminate the client sends `MsgQuit` even with a full pipeline: the real client pipelines to
   depth 100 and then blocks in `Collect Nothing`, which does not read the control var (RESEARCH.md §3,
   §5), and whether PR 2344 makes the client send `MsgQuit` from there (`CN2N:504-515`) is unverified; and
   (ii) both ends run PR 2344: a pre-PR server does not understand `MsgQuit` (protocol error, hence Cold).
-  `pblk-afterQuit` holds only once the quit has been sent, and that model has pipelining depth 1.
+  It also assumes that once `MsgQuit` has been sent the quit completes without any Leios reply (the
+  server reads `MsgQuit` ahead, cancels what it owes, sends `MsgDone`), at pipelining depth 1 only.
   Every post-PR Warm result (D2, the post-PR half of D4) holds under these assumptions.
 - **Worst-case phase at Terminate.** ChainSync is in `StMustReply` (needs a header) and TxSubmission2 in
   `StIdle` (needs a blocking `MsgRequestTxIds`). A TxSubmission2 already in a blocking `StTxIds` would

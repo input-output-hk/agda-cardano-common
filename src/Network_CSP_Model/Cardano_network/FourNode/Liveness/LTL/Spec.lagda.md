@@ -15,8 +15,7 @@ needed (or available). The property is
 phrased in the trace-based LTL layer `Semantics.LTL.Traces_Based`, first two
 ways — as a formula-level satisfaction statement (`BlockLiveness`) and as a
 positive, proof-friendly dual (`BlockLiveness⁺`). On this branch's model
-(`examples/praos_liveness`: `apiES` now gates **all** api channels — see
-`docs/superpowers/specs/2026-07-22-praos-liveness-model-change-design.md`) the
+(`examples/praos_liveness`: `apiES` now gates **all** api channels) the
 non-Praos peers (KeepAlive, TxSubmission, Leios) cannot free-run, so
 **`BlockLiveness⁺` (no fairness antecedent) is the honest, provable headline
 target here** — it is no longer refuted by an unfair KA-starvation trace. A
@@ -26,12 +25,7 @@ spike (milestone F3) against the free-running, api-narrow model
 **superseded for this model** (see the *Fairness amendment* section). All
 three are `Set`s — deliberately unproved and NOT postulated; the only proofs
 here are sanity tests for the four atomic frame predicates and the two
-fairness classes. Design doc:
-`docs/superpowers/specs/2026-07-14-fournode-liveness-ltl-spec-design.md`;
-fairness spike report:
-`docs/superpowers/specs/2026-07-19-ltl-fairness-spike-report.md`;
-Praos model-change design:
-`docs/superpowers/specs/2026-07-22-praos-liveness-model-change-design.md`.
+fairness classes.
 
 ```agda
 {-# OPTIONS --guardedness #-}
@@ -201,15 +195,13 @@ partner required, and a maximal trace could schedule the KA loop
 refuting `BlockLiveness⁺` (informally, per the M1 finding
 (`.superpowers/sdd/m1-report.md`) — no formal counterexample trace is
 constructed here). **On this branch, `apiES` gates ALL api channels**
-(`apiCS`/`apiBF`/`apiKA`/`apiTS`/`apiLN`/`apiLF` — see
-`docs/superpowers/specs/2026-07-22-praos-liveness-model-change-design.md`), so
+(`apiCS`/`apiBF`/`apiKA`/`apiTS`/`apiLN`/`apiLF`), so
 the KeepAlive/TxSubmission/Leios peers must rendezvous with the (Praos-only)
 node drivers on every api event; drivers never offer those non-Praos api
 events, so those peers cannot fire at all — they go inert rather than
 free-running, and the KA-starvation counterexample no longer applies.
 `BlockLiveness⁺` is therefore the honest, fairness-free target on this
-model. The fairness spike
-(`docs/superpowers/specs/2026-07-19-ltl-fairness-spike-report.md`) that
+model. The fairness spike that
 introduced a **weak-fairness hypothesis on a visible event class** `C`
 (`Semantics.LTL.Fairness.Fair`) to rescue the free-running model is
 **superseded for this model** — `BlockLiveness⁺ᶠ` and the two fairness
@@ -512,9 +504,6 @@ _ = λ ()
 ```
 
 ## Truth analysis (documentation for the future proof — no code)
-
-Summarised from the design doc
-`docs/superpowers/specs/2026-07-14-fournode-liveness-ltl-spec-design.md`:
 
 1. **Quiescence risk.** Maximal traces may end in a `stuck` frame — the
    2026-07-07 done-quiescence deadlock finding for `System_CopySpec`-family

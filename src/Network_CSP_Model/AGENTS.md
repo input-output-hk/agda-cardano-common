@@ -24,7 +24,7 @@ that dependency are separate from changes to these models.
   criteria visible alongside the next task.
 - [README.md](README.md): library setup and overview.
 - [Cardano_network/README.md](Cardano_network/README.md): module map and reading order.
-- [mini-protocols.md](Cardano_network/mini-protocols.md): protocol scope and claims.
+- [Cardano_network/mini-protocols/node2node/model-notes.md](Cardano_network/mini-protocols/node2node/model-notes.md): protocol scope and claims.
 - Read the relevant area's README and the comments on the actual theorem before
   changing it. Historical status documents contain snapshots; current types and
   imports determine what a theorem establishes. Do not repeat old line counts,
@@ -41,7 +41,7 @@ such as `ChainSync`, `NetCommon`, `NetworkPar`, then a scenario or proof endpoin
 | `Network`, `NetworkLink` | Multiplexer and its per-link rendering; `Network` also defines the copy-buffer specification `CopySpec`. |
 | `NetCommon`, `NetworkPar` | Rename media and peers into `Net_Api`; compose and hide wire events; assemble uniform or configuration-driven peer bundles. |
 | `BundleBridge`, `ApiAlphabet`, `MediumEquivA` | Bundle relations, shared API event sets, and equivalence of breakable media. |
-| `KeepAlive`, `ChainSync`, `BlockFetch`, `TxSubmission`, `LeiosNotify`, `LeiosFetch` | API-driven mini-protocol client/server processes. `BlockFetch` is literate Agda. `LeiosNotifyP` and `LeiosFetchP` are prototype variants. |
+| `KeepAlive`, `ChainSync`, `BlockFetch`, `TxSubmission`, `LeiosNotify`, `LeiosFetch` | API-driven mini-protocol client/server processes, in `mini-protocols/node2node/`. `BlockFetch` is literate Agda. `LeiosNotifyP` and `LeiosFetchP` are prototype variants. |
 | `NetworkVerification/` | Medium refinement, equivalence, deadlock/divergence freedom, and sanity probes. `PerLink/` develops the per-link equivalence. |
 | `FourNode/` | Diamond A–B, A–C, B–D, C–D; uniform, configured, and breakable variants. |
 | `FourNode/Liveness/` | Shared abstraction/bisimulation in `R2_Bisim/`; separate LTL and CSP-refinement routes in `LTL/` and `CSP_Refinement/`. |
@@ -49,7 +49,11 @@ such as `ChainSync`, `NetCommon`, `NetworkPar`, then a scenario or proof endpoin
 | `Parametric/Leios/` | Prototype peers, node stores and logic, safety properties and negative controls, concrete systems, and `NoLivelock/` proofs. |
 | `Priority/` | BlockFetch priority over LeiosFetch at the send arbiter. Full-system construction alone is not a behavioural theorem. |
 | `Terminable/` | Experimental graceful shutdown. |
+| `LeiosFetchKernel/` | Standalone models of upstream LeiosFetch defects (F1, F2, F3, F5), with issue write-ups in `docs/`. |
+| `Replay/` | Executables checking normalized mini-protocol logs against session specifications; raw-log adapters in `LogProcessing/`. |
+| `ConnectionManagement/` | Independent CM/IG/OG/Server model: configured lifecycle witnesses, CSP correspondence, validity and shutdown proofs, exploration, and source replays. |
 | `GovernorWedge/` | Independent inbound-governor connection-management model, reachable wedge witnesses, invariants, and proposed fixes. |
+| `HotDemotion/` | Independent model of one outbound hot→warm demotion before and after ouroboros-consensus PR 2344. |
 
 ## Semantic constraints
 

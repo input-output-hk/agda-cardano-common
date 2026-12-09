@@ -22,15 +22,14 @@ Pair manifests accept `ChainSync`, `LeiosNotifyP`, `LeiosFetchP`, `BlockFetch`
 and `TxSubmission2`. The new CLI modes are `Main --paired-blockfetch PAIR.txt
 [K_BF]` (client bound, default 100) and `Main --paired-txsubmission2 PAIR.txt
 [K_TS]` (server/requester bound, default 4). BlockFetch matches control kinds;
-TxSubmission2 also matches blocking style and ID-reply emptiness. See the
-[paired control note](../../../../docs/notes/paired-control-replay.md) for
-input examples and proof scope. Normalization does not infer these fields
+TxSubmission2 also matches blocking style and ID-reply emptiness.
+Normalization does not infer these fields
 when the raw tracer omits them.
 
 Notify uses the Quit/Canceled protocol: RequestNext and Quit are initiator
 messages; notifications, Canceled and Done are responder messages. Quit and
 Canceled retain the current session; Done closes it. No missing request
-observations are synthesized. See [shutdown validation](../../../../docs/notes/leiosnotify-quit-cancel.md).
+observations are synthesized.
 For logs that silence RequestNext and Votes, replay the normalized sessions with
 the lookahead checker's `driver-log-no-request-votes` observation; its
 [`capture_batch.py`](../LeiosNotifyPipeLookahead/tools/README.md#silenced-observation-and-capture-batch-replay)

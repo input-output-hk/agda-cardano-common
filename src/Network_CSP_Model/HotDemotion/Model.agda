@@ -120,8 +120,9 @@ afterTerm post ln = needInt     -- post-PR: sends MsgQuit
 -- The post-PR line assumes (i) on Terminate the client sends MsgQuit even with a full pipeline (the real
 -- client pipelines to depth 100 and then blocks in `Collect Nothing`, which does not read the control var,
 -- RESEARCH.md §3/§5; whether PR 2344 sends MsgQuit from there, CN2N:504-515, is unverified), and (ii) both
--- ends run PR 2344 (a pre-PR server does not know MsgQuit: protocol error, hence Cold).  The cited
--- `LeiosNotifyPipelinedProps.pblk-afterQuit` holds only once MsgQuit has been sent, and has depth 1.
+-- ends run PR 2344 (a pre-PR server does not know MsgQuit: protocol error, hence Cold).  It also
+-- assumes that once MsgQuit has been sent the quit completes without any Leios reply (the server reads
+-- MsgQuit ahead, cancels what it owes, sends MsgDone); this is assumed for pipelining depth 1 only.
 
 -- set one protocol's phase
 setP : Proto → PSt → (Proto → PSt) → (Proto → PSt)

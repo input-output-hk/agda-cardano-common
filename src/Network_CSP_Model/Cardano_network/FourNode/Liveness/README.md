@@ -66,6 +66,24 @@ Liveness/
                               **In the HEAVY closure**, not the cheap prefix: its required
                               export `legInv⇒pipeInv` names `PipeInv`, and `PipeInv` →
                               `WalkPr` → `WalkDExpose` → `SysRoute`/`SysOracle_*`.
+    LiveLegStep, LiveStableOffer, LiveFSim, LiveHeavyFacts, LivenessProof
+                              the rest of Phase 2 (see "Dependency flow"); `LivenessProof`
+                              is the endpoint.  Their supporting Live* modules, by role:
+      step cones              LiveLegIoCone, LiveLegApiCone, LiveLegApiExpose, LiveCSRow
+                              (strengthened io/api cones for `LegInv`'s step facts)
+      joint invariant         LiveTokenExcl (`NoTwoTokens`), LiveLegAssembly (joint
+                              per-step preservation at `RState` level), LiveRetFree +
+                              LiveKAFrozen (the `noRetA` premise via the frozen KA client)
+      channel invariants      LiveChanInv / LiveChanCS (per-hop BlockFetch / ChainSync
+                              channel invariant and preservation), LiveChanRead (payload-
+                              generic readers), LiveChanJoin / LiveChanJoinCS (threaded
+                              along a run as trailing `LegJoint⁺`/`LegJointU` factors)
+      InFlightOpen facts      LiveCellOpen, LiveSrvOpen (io cell / server positions),
+                              LiveRelayOpen, LiveRelayCS (relay-driver api positions),
+                              LiveIoIntro, LiveIoIntroCS (io intro ladders)
+      driver couplings        LiveDrvBF, LiveDrvBFA, LiveDrvBFD, LiveDrvCSD, LiveUpOpen
+                              (BlockFetch/ChainSync driver-phase ⇒ peer-position facts
+                              and the up-hop stability refutations)
     STABR_STATUS.md           campaign status: the CSP route is COMPLETE and
                               UNCONDITIONAL — `LivenessProof.At.Premises` is an EMPTY
                               record since the cellCp3 window, so `livenessSpec-un` and
@@ -111,15 +129,11 @@ one cheap module: `WalkConvNoDiv` already imports `SysBisim`.
 refinement to failures-divergences once the right-hand side is known divergence-free — a
 new module, so `Semantics/FailuresDivergences.agda`'s existing consumers stay untouched.
 
-**Phase status.** Phase 1 stopped at a deliberate re-plan gate. Two docs under
-`docs/superpowers/specs/` carry it: `2026-08-06-liveness-via-abstractSystem-design.md`
-(the route-2 strategy; per-step status in §9(f)) and
-`2026-08-11-stable-offer-falsification.md` (the falsify-first verdict — the stable-offer
-obligation is true of the model, but the banked pipeline invariant is too weak to close it).
+**Phase status.** Phase 1 stopped at a deliberate re-plan gate: the falsify-first verdict found the stable-offer
+obligation true of the model, but the banked pipeline invariant too weak to close it.
 Phase 2 opens by strengthening that invariant and adds six modules — `LiveLegInv`,
 `LiveLegStep`, `LiveStableOffer`, `LiveFSim`, `LiveHeavyFacts`, `LivenessProof` — plus one
-throwaway pricing spike, in
-`docs/superpowers/plans/2026-08-11-liveness-csp-refinement-phase2.md`.
+throwaway pricing spike.
 
 ## Endpoints and audit, in one line each
 

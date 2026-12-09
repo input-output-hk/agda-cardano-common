@@ -13,11 +13,6 @@ library. It does not depend on `cardano-common`.
 Use the [documentation index](docs/index.md) to find authoritative topic pages,
 source evidence and open questions across the library.
 
-For the active project's goals, milestones, evidence, and next step, start with
-[PROJECT_STATE.md](PROJECT_STATE.md). The repository's
-[project-continuity skill](skills/project-continuity/SKILL.md) defines how to
-resume and checkpoint that work across sessions.
-
 ## Contents
 
 | Folder | What it is |
@@ -25,22 +20,26 @@ resume and checkpoint that work across sessions.
 | [`ConnectionManagement/`](ConnectionManagement/README.md) | Standalone CM/IG/OG/Server model with configured lifecycle witnesses, raw CSP correspondence, initialized validity and shutdown proofs, checked exploration, source replays and a shutdown prototype. [Summary](ConnectionManagement/CM_Summary.md). |
 | [`Cardano_network/`](Cardano_network/README.md) | The Ouroboros N2N mini-protocols (KeepAlive, ChainSync, BlockFetch, TxSubmission2, LeiosNotify, LeiosFetch) as client/server peer processes, the network multiplexer and its copy-buffer specification, whole-network systems built from them, and the proofs about them. |
 | [`GovernorWedge/`](GovernorWedge/README.md) | A small standalone model of the `ouroboros-network` inbound governor's connection-management path, checking which interleavings wedge the governor and what each proposed fix does. |
+| [`HotDemotion/`](HotDemotion/README.md) | A small standalone model of one outbound hot→warm demotion, checking when it ends Warm and when it ends Cold, before and after ouroboros-consensus PR 2344. |
 
 ### Inside `Cardano_network/`
 
 | Subfolder | Topic |
 |---|---|
-| top level | Parameters, data and message types, the shared `Net`/`Net_Api` alphabet, the medium (`Network`, `NetworkLink`, `CopySpec`), the six mini-protocol peers, and the bundling of peers into nodes. |
+| top level | Parameters, data and message types, the shared `Net`/`Net_Api` alphabet, the medium (`Network`, `NetworkLink`, `CopySpec`), and the bundling of peers into nodes. |
+| `mini-protocols/` | The six node-to-node mini-protocol peers in `node2node/`, and the planned node-to-client models in `node2client/` ([README](Cardano_network/mini-protocols/README.md)). |
 | `FourNode/` | The four-node diamond scenario (A–B, A–C, B–D, C–D), its configurable and breakable-link variants, and the block-liveness proofs (`Liveness/`, with its own [README](Cardano_network/FourNode/Liveness/README.md)). |
 | `NetworkVerification/` | Deadlock freedom, divergence freedom and refinement/equivalence of the medium against its specification ([README](Cardano_network/NetworkVerification/README.md)). |
 | `BlockFetchRefinement/` | BlockFetch client/server and network refinements against abstract specifications. Written against the earlier per-protocol `Conn` model and not yet ported. |
 | `Parametric/` | The topology-generic N-node layer: arbitrary topologies, announcement safety and block provenance, plus the Leios prototype (`Leios/`, with its own [README](Cardano_network/Parametric/Leios/README.md)). |
 | `Priority/` | BlockFetch (Praos) prioritised over LeiosFetch (Leios) at each link's send arbiter ([README](Cardano_network/Priority/README.md)). |
 | `Terminable/` | Experimental: a medium with graceful shutdown. |
+| `LeiosFetchKernel/` | Standalone models of upstream LeiosFetch defects (F1, F2, F3, F5), with issue write-ups and proposed fixes ([README](Cardano_network/LeiosFetchKernel/README.md)). |
+| `Replay/` | Executables that check normalized mini-protocol logs against session specifications, in local, interleaved and paired modes ([README](Cardano_network/Replay/README.md)). |
 
 See [`Cardano_network/README.md`](Cardano_network/README.md) for a reading order
 and per-module descriptions, and
-[`Cardano_network/mini-protocols.md`](Cardano_network/mini-protocols.md) for what
+[`Cardano_network/mini-protocols/node2node/model-notes.md`](Cardano_network/mini-protocols/node2node/model-notes.md) for what
 is modelled and proved for each mini-protocol.
 
 ## Setup

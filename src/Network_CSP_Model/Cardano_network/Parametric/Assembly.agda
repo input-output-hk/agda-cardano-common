@@ -29,8 +29,7 @@
 --     is the only route and it demands divergence-freedom of the
 --     implementation's hide.
 --
--- WHY THE DIVERGENCE PREMISE IS EXPLICIT.  The decision record
--- `docs/superpowers/decisions/2026-08-12-hide-vs-fairness.md` (outcome
+-- WHY THE DIVERGENCE PREMISE IS EXPLICIT.  The decision record (outcome
 -- (B)) established that hiding `ioES` cannot create an infinite τ-run
 -- — every peer cycle passes through an `apiKA`/`done` event, which
 -- `ioES` does not hide — so the properties may stay on the HIDDEN

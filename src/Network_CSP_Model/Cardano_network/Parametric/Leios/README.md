@@ -78,20 +78,11 @@ application carriers and peer states retain their definitions.
 [`FetchWedge`](Negative/FetchWedge.agda)'s `wedge-stuck` now concerns the local
 pre-3B+C copy `ebServeBodyBlocking`; `wedge-throws` and `stopped-no-step` witness
 the shipped serving thread's stop in the same unknown-body scenario. Their scope
-is a thread/store pair, not the whole system. Recheck evidence and accepted helper
-signature changes are in the [stage-3B+C outcome](../../../../docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md#stage-3bc-outcome).
-The [stage-3E outcome](../../../../docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md#stage-3e-outcome)
-records the cleanup, counting-helper changes and fresh recheck. Count-preserving
-universal replay soundness has the conditional `WireOK` scope recorded in the
-[stage-3D outcome](../../../../docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md#stage-3d-outcome).
+is a thread/store pair, not the whole system. Count-preserving universal replay
+soundness has the conditional `WireOK` scope.
 These results do not establish delivery liveness, validity, or honest announcement reachability.
 
-The design spec is
-`docs/superpowers/specs/2026-09-21-leios-prototype-protocols-design.md`; the two payload
-abstractions are recorded in
-`docs/superpowers/decisions/2026-09-21-leios-tx-closure-and-object-identities.md`
-(the BlockTxs one superseded by D5 of docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md). The
-branch's public status record is `csp-ptree-agda/src/CSP/Laws_status.md` §"Leios prototype".
+The branch's public status record is `csp-ptree-agda/src/CSP/Laws_status.md` §"Leios prototype".
 
 > **Read section C before quoting anything from sections A0, A or B.** All seven
 > disciplines — S0 (announcement safety) and S1–S5 (the origin/soundness family) — are
@@ -814,8 +805,7 @@ closure of any later RB is offered on that endpoint (`:569-571`); `fetchTxs`'s l
 deadlock-freedom and none of it may be quoted as such.
 
 **Two liveness bugs fixed on 2026-10-02, no theorem statement changed, argued by code
-reading, not by a liveness theorem** (design
-`docs/superpowers/specs/2026-10-02-leios-rb-dedup-and-closure-gate-design.md`). *RB echo:*
+reading, not by a liveness theorem**. *RB echo:*
 `storeStepL`'s `putEv` arm deposited every block it was handed, so two neighbours served
 one block back and forth forever; it now keeps `held` when the block is already there and
 still prepends a fresh one (`NodeLogicL.agda:314`), so no read pointer shifts. *Tx-closure
@@ -971,8 +961,8 @@ the same shape, the bundle contributing only the vacuous `wf-linkBundlesP`.
 
 ## D. The directory
 
-37 modules, 15,612 lines, not counting the no-livelock work of section F
-(`LeiosInstance2.agda`, `LeiosInstance3.agda` and `NoLivelock/`, 31 modules, 11,808 lines).
+41 modules, 16,597 lines, not counting the no-livelock work of section F
+(`LeiosInstance2.agda`, `LeiosInstance3.agda` and `NoLivelock/`, 31 modules, 12,142 lines).
 
 ### The model
 
@@ -990,6 +980,8 @@ the same shape, the bundle contributing only the vacuous `wf-linkBundlesP`.
 |---|--:|---|
 | `OriginSafe.agda` | 771 | The **generic origin/soundness carrier**, written once for all six origin disciplines: `Minted`, `originOffer`, the specification `OriginSpecT` (`:231`) and `OriginSpec` (`:238`), the coinductive record `OSafe` (`:253`), the leaf predicate `FreeAt`, the `∥⇘⇙`/`⦀` closure lemmas, and the bridge `osafe→⊑T` (`:751`). |
 | `OriginLeaves.agda` | 333 | The **discipline-independent leaves**: the part of an origin proof that depends only on the gated channel being a `store` channel, plus the nine prototype-bundle `Wf` facts (`RLNP`, `RLFP`, `ooLNP`, `ooLFP`, `wf-clientPeerP`, `wf-serverPeerP`, `wf-slotP`, `wf-nodeBundleP`, `wf-linkBundlesP`) hoisted out of `VoteSound`. |
+| `LacksStoreL.agda` | 87 | Shared inversions and trace facts for the state-preserving negative store menus `lacksBodies`/`lacksTxs` (`body-inv`/`tx-inv`, `body-All`/`tx-All`, `tx-Post`); imported by `AnnounceStoreL`, `CertSound`, `Negative/FetchWedge`, `NoLivelock/{Stores,TauLogic}` and `Replay/LeiosFetchServerParts`. |
+| `ChunksCanonical.agda` | 215 | Honest requests are canonical when the EB table fits the wire ceiling: `allOffsets-canonical`, `missing-canonical`, `chunksOf-canonical`, `missingChunks-canonical`, `txChunks-canonical`. The premise also covers locally forged bodies. Imported by nobody. |
 | `AnnounceStoreL.agda` | 389 | **The store half of S0**, in the announce discipline (`Parametric.BlockProvenance`'s `Carries`/`WellAnnounced`): `wf-blockStoreL` under the content-bearing `All (WellAnnounced ms) held`, the four other stores vacuously, and `wf-storesL` for the group, all on `BlockProvenanceNode`'s existing `storeG`. `storeStepL`'s UNGATED `putEv` is discharged from the rely, not assumed as a premise. |
 | `AnnounceStoreLBad.agda` | 231 | **S0's store control**: with `acceptForgeL`'s withholding arm removed, the store fact fails (`¬wf-blockStoreLBad`, `:221`). The forge gate is load-bearing. |
 | `AnnounceReachLBad.agda` | 455 | **S0's reachability control**: with the forge route's *announcement* check removed, the gated event really fires (`ann-gate-reachable`, `:444`). Level 2 of the acceptance ladder — one node, broken logic, a `traces` witness. |
@@ -1065,6 +1057,7 @@ tick — peers terminate on `done`. The `Wf`/`Carries` framework carries the who
 | `DedupGateSanity.agda` | 113 | The two 2026-10-02 regression pins, `viewV` facts at `leiosLParams`: `dedup-held`/`fresh-prepends` (the RB store's `putEv` arm keeps a held block and prepends a fresh one) and `gate-waits`/`empty-mempool-withholds` (`bodyOfferBody` waits for the closure before `lnpSendBlockTxsOffer`, then sends it). Store- and thread-local, not composite facts. Imported by nobody. |
 | `PeersPSanity.agda` | 73 | `lfpP-reports-request` (`:68`) — a `refl` typechecking probe that the prototype LeiosFetch server reports the request to the application. |
 | `PeersRSanity.agda` | 43 | The line system over `nodeBundleR`; the only remaining consumer of `PeersR`. |
+| `ServeOkSanity.agda` | 121 | `serve-ok` — a local successful tx-serving run against populated stores (no network, no `LeiosFetchP` peer): two offsets read two different held transactions, the complete reply is sent, and the next round's request follows. No reachability or delivery-liveness claim. Imported by nobody. |
 | `Negative/Chatter.agda` | 189 | `chatter-diverges` (`:179`) — the unchanged relay chatters. Design law L's justification. |
 | `Negative/FetchWedge.agda` | 283 | `wedge-reachable` / `wedge-stuck` concern the local blocking copy; `wedge-throws` / `stopped-no-step` compare the shipped server in the same unknown-body scenario. Thread/store scope. |
 
@@ -1134,12 +1127,8 @@ Four things about that command, each of them measured:
 * A cold four-node estate rebuild costs **~45 minutes** and peaks at **22.17 GB**. Once
   warm, each Leios endpoint is 20-25 s.
 
-`Parametric/Spike/HideDiverge.agda` (three `?` holes),
-`Cardano_network/EvBothProbe.agda` (a stale `numConns` literal — note the path: it sits
-beside `Parametric/`, not inside it, and an earlier revision of this file said
-`Parametric/EvBothProbe.agda`, which does not exist) and the
-`NetworkVerification/Liveness/PipePair*` chain are RED, all three pre-existing and
-predating this work, and none is in any endpoint's closure here.
+The `NetworkVerification/Liveness/PipePair*` chain is RED, pre-existing and predating
+this work, and is in no endpoint's closure here.
 
 ---
 
@@ -1148,8 +1137,7 @@ predating this work, and none is in any endpoint's closure here.
 **The theorem.** `NoLivelock/Bound2.noLivelock2 : ∀ s → ¬ divergences (rawSys2 ∖ H2) s`
 (`NoLivelock/Bound2.agda:214`): with every channel but `env` and `break` hidden, no trace of
 the two-node system reaches a state that can run hidden events forever. No module
-parameters, no hypotheses. It is spec §3.2 exactly
-(`docs/superpowers/specs/2026-10-03-leios-no-livelock-design.md`).
+parameters, no hypotheses.
 
 **The instance** (`LeiosInstance2.agda`). `p2 = pL 1 2` (`:28-29`) is `leiosLParams` with
 ONE link and `VoterId = Fin 2` — since Stage L, a member of the instance family

@@ -4,19 +4,14 @@
 -- One ConnectionId; its connection incarnations are numbered by ℕ and may overlap:
 -- a peer reset frees an incarnation's four-tuple while its mux is still alive, and
 -- `hs` of the next one is enabled only when `admitOK` of the CM policy holds on the
--- live list: under cmPin every live incarnation is freed (the refined four-tuple rule,
--- v2 spec §4.2), under cmFix also every one is closing (v3 spec §4), released (v4 spec §4) or failedT
--- (v4.1a spec §3: the general release acts on the newest incarnation, with outcome CommitTr/UnsupportedState). `Conn` models the
+-- live list: under cmPin every live incarnation is freed (the refined four-tuple rule),
+-- under cmFix also every one is closing, released or failedT
+-- (the general release acts on the newest incarnation, with outcome CommitTr/UnsupportedState). `Conn` models the
 -- connection threads and mux statuses, `Gov mode` the IG's map, queue and loop; a
--- `Mode` is six switches (enqP, newP, unregP, timer, cmP, relP; v2 spec §4.3, v3 spec §4.1,
--- v4 spec §4: relP = whether the IG release `rel` is modelled).
+-- `Mode` is six switches (enqP, newP, unregP, timer, cmP, relP;
+-- relP = whether the IG release `rel` is modelled).
 -- Every offer map is generated from a pure step function, so all reasoning is about
 -- `cstep`/`gstep`.
--- Design: docs/superpowers/specs/2026-09-29-governor-wedge-release-general-design.md (v4.1a), on
--- docs/superpowers/specs/2026-09-29-governor-wedge-release-design.md (v4), on
--- docs/superpowers/specs/2026-09-29-governor-wedge-cmfix-design.md (v3), on
--- docs/superpowers/specs/2026-09-28-governor-wedge-overlap-design.md (v2; v1
--- docs/superpowers/specs/2026-09-28-governor-wedge-design.md holds the citation key)
 -- Citation key (ouroboros-network paths at the pin): IG:n = line n of
 -- ouroboros-network/framework/lib/Ouroboros/Network/InboundGovernor.hs ("IG" alone =
 -- the inbound governor); CM = .../Ouroboros/Network/ConnectionManager/Core.hs;
@@ -52,7 +47,7 @@ data GovAct : Set where
   promote take tmo : GovAct
 
 -- the six channels; hs / trace / stopped / rel are shared by Conn and Gov (rel (x , b) = the IG releases its entry x,
--- IG:514-521, and the CM answers CommitTr (b = true) or UnsupportedState (b = false); v4.1a spec §3)
+-- IG:514-521, and the CM answers CommitTr (b = true) or UnsupportedState (b = false))
 data Ev : Set → Set where
   hs      : Ev ℕ
   trace   : Ev (ℕ × Maybe ℕ)
@@ -114,7 +109,7 @@ Proc = PTree Ev (ExtI Ev) U
 
 -- phase of one live incarnation's connection thread; released = the IG released it (CM sees Terminating, mux alive);
 -- failedT = its mux failed (terminal), not yet traced, and the CM sees it Terminating: released then failed (the cancel
--- landing, CM:636-637) or failed then released (v4.1a spec §3)
+-- landing, CM:636-637) or failed then released
 data IPhase : Set where
   hsd running failed closing released failedT : IPhase
 

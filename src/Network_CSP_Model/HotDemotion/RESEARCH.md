@@ -301,7 +301,7 @@ nothing to send (no announcements, offers or votes), LeiosFetch has no requests.
 
 ### What PR 2344 changes (NOT in the local clones — no `MsgQuit`/`MsgCanceled` anywhere in consensus `27fa649ff`;
 description taken from this repo's model headers, not from upstream code)
-- From `Cardano_network/Parametric/Leios/LeiosNotifyPipelined.agda:8-14` and `LeiosNotifyP.agda:28-47` (the user's port of
+- From the pipelined LeiosNotify model header (since removed, commit 1dcf313) and `LeiosNotifyP.agda:28-47` (the user's port of
   PR 2344 / cardano-blueprint PR 67 table): new `MsgQuit` (`StIdle → StQuit`) and `MsgCanceled` (`StBusy → StIdle`);
   "The consensus-side client is PIPELINED: it may send MsgQuit while requests are still outstanding, and from then on it
   IGNORES (does not deliver) the replies / MsgCanceled still owed for them, awaiting MsgDone. The network-side server READS AHEAD:
@@ -318,15 +318,8 @@ description taken from this repo's model headers, not from upstream code)
 
 ## 6. Reusable pieces in `Network_CSP_Model`
 
-- `Cardano_network/Parametric/Leios/LeiosNotifyQuit.agda`: real (ported) LeiosNotify peers with MsgQuit/MsgCanceled;
-  `blk` (server application silent) and `blk-stall`/`blk-deadlock` (the NON-pipelined stall: once RequestNext is sent with
-  a silent server, the client cannot quit). This is the pre-PR "LeiosNotify never returns" lemma in CSP form.
-- `LeiosNotifyQuitCancel.agda` (bounded quit if the server cancels), `LeiosNotifyQuitLive.agda` (quit liveness under
-  fairness, LTL `◇ᵗ (atom Ended)`), `LeiosNotifyQuitTerm.agda` (MsgDone is last; `quit-irrevocable`),
-  `LeiosNotifyQuitFD.agda` (table conformance, FD), `LeiosNotifyPipelined.agda` / `LeiosNotifyPipelinedProps.agda`
-  (depth-1 pipelined client with read-ahead quit — the PR 2344 behaviour; this is what makes the hot set finish).
-- `LeiosNotifyQuitNet.agda` (the pair over the real breakable medium — what a `break` does) and `LeiosNotifyIsolation.agda`
-  (a terminated LeiosNotify peer leaves the rest of the node bundle unchanged — reusable for "established protocols keep running").
+- The MsgQuit/MsgCanceled LeiosNotify peer models were removed from the library in commit 1dcf313; HotDemotion states
+  their facts as modelling assumptions instead (README, DESIGN §2).
 - `Cardano_network/MediumEquivA` + `NetCommon` breakable media (`break` in `Net`): a ready model for `Mux.stop`/connection
   close (= Cold).
 - `Cardano_network/Terminable/` (`NetT`, `NetworkT` `CopyT … □ mdone → SKIP`, `FourNodeDiamondTerminable`): per-instance

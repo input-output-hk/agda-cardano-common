@@ -414,6 +414,15 @@ In the upstream prehistory, `Q` successfully relays a valid `MsgLeiosBlockAnnoun
   A forever claim over all continuations also fails in the model, because other peers can fetch `P` and the decision order is free. A fair-trace control for the case where both offers are stale was not built. The reachable unsignalled part is covered by the NO-WAKE controls above.
 - **`forecast-growth`** has no control. Task 1 ruled it out as an enabler conditional on the forecast horizon never shrinking as the immutable anchor advances. The pinned forecast monotonicity property was assumed.
 
+### Module layout
+
+[Decision/](Decision/) holds the transcription (`Maps`, `Outstanding`, `Machine`) and the four endpoints `Conservation` (G1), `Registry` (G2), `Liveness` (G3) and `Controls` (G4, with `Controls/Parts`). `Liveness.agda` assembles G3 from the modules in [Decision/Liveness/](Decision/Liveness/), which has no README of its own:
+
+- statement and fairness: `Conditions`, `WitnessFairness`, `WitnessProgress`, `CheckedProgress` (native-prefix views of checked traces);
+- shared step facts: `MachineParts`, `EnabledStages`, `ConcreteTrace`, `WaitingParts`, `WireEffects`;
+- the progress chain from the pending boundary to first settlement (`PendingProgress` composes S1 with S2–S6): `PendingStart`, `PendingFrame`, `DecisionTarget`, `DecisionLock`, `DecisionCharge`, `DecisionEB`, `ChargedProgress`, `BatchPersistence`, `Publication`, `PipelinePlacement`, `PipelineProgress`, `RequestPoint`, `BodyCallback`, `BodyProcessing`, `NoBodyStep`, `NoBodyInvariant`, `ProcessingProgress`, `ReturnedWrite`, `Settlement`;
+- the examples and controls re-exported as `Liveness.Example`: `Concrete`, `Delivery`, `FairDelivery`, `StoppedClient`, `FailingClient`, `FailureHistory`, `PendingWrite`, `PendingWriteHistory`, `FairnessStrength` (with `DelayedWakeTrace`, `DelayedWakeRun`, `DelayedWakeFair`) and `StaleIndex`.
+
 ### Limits
 
 - The G3 modules' import closure contains the two LEM-derivable postulates in `Semantics/LTL/Traces_Based.agda`, at `:437` (`⟦G⟧⇒⟦G⟧⁺`) and `:733` (`¬G⇒F¬`). Both follow from one `dne`, as `Semantics/LTL/ClassicalFromLEM.agda` shows. No G3 proof names them. So `Liveness.agda` is checked without `--safe`, while G1 (`Conservation`), G2 (`Registry`) and `Controls` pass `--safe`.

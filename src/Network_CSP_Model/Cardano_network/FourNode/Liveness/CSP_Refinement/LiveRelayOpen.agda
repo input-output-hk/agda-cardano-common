@@ -1079,8 +1079,7 @@ relayOpen-out-ws l r f w at sta = relayOpen-out l r (f w sta) at sta
 --     record has no relay-vs-client field — `LiveLegStep.agda:1306-1313` has
 --     four, all server/cell-vs-client); `bcWrr r`/`bcWcd`/`bcBusy`/`bcTerm` are
 --     off-region positions needing a relay-phase-to-client-position invariant
---     that does not exist; and `bcStream` is the gate verdict's H22 row
---     (`docs/superpowers/specs/2026-08-11-stable-offer-falsification.md:196`),
+--     that does not exist; and `bcStream` is the gate verdict's H22 row,
 --     whose enabled move is NODE A's `apiBF up hi sendBFBatchDone` syncing with
 --     A's up BF server at `bsStream` — i.e. it needs `upSrv ≡ bsStream` AND
 --     `prodOf ≡ pp6`, plus a node-A four-node lift.  *** `nodes-offer-A` EXISTS
@@ -1174,8 +1173,7 @@ relayOpen-out-ws l r f w at sta = relayOpen-out l r (f w sta) at sta
 -- module's 650 = 3,443 against a 4,500 cap).
 --
 -- *** THE HISTORY OF THE UNDER-PRICE, for the record, because two earlier
--- accounts of it are wrong. ***  The gate verdict UNDER-DIAGNOSED: its §5
--- (`docs/superpowers/specs/2026-08-11-stable-offer-falsification.md:242`) covers
+-- accounts of it are wrong. ***  The gate verdict UNDER-DIAGNOSED: its §5 covers
 -- `cp4`/`cp5`/`cp6` only — three of the nine — absorbs the produce tail
 -- `pp0..pp5` into "the down hop's H0-H20 (all τ)" rather than diagnosing six api
 -- obligations, and gets `cp6` WRONG (this module's `relay-offer-cp6` refutes the

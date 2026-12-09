@@ -74,6 +74,35 @@ NetworkSanity                (standalone: reduction / refl sanity of Network)
 | [`NetworkADivergenceFreeThm.agda`](NetworkADivergenceFreeThm.agda) | `NetworkA-divergenceFree : DivergenceFree NetworkA` — divergence-freedom lifted to `NetworkA` via `rename-DivergenceFree`. | [`NetworkDivergenceFreeThm`](NetworkDivergenceFreeThm.agda), [`NetworkRefinementGen`](NetworkRefinementGen.agda) |
 | [`NetworkSanity.agda`](NetworkSanity.agda) | Standalone reduction / `refl` sanity checks on `Network` at `p1`: e.g. `offers-input` (the medium offers `input l0 d0 N2N_KeepAlive`), `hidden-sndmsg`/`hidden-tx` (the internal wire channels are hidden). | — |
 
+## Other modules
+
+Outside the `Network ≈DR CopySpec` chain above:
+
+| File | Content |
+|---|---|
+| [`NetworkLinkEquiv.agda`](NetworkLinkEquiv.agda) + [`PerLink/`](PerLink/) | The link-indexed `NetworkLink ≈DR CopySpec` equivalence described in the introduction. |
+| [`NetworkLinkOffers.agda`](NetworkLinkOffers.agda) | Link alphabets `linkAlpha l` and `OffersOnly` confinement: `oo-NetOneLink`/`oo-linkCopy` (one link's network and copy bundle only offer link-`l` events), plus `linkAlpha-disj`; discharges the pairwise-`Disj` premises of `cong-⦀Fin` in `NetworkLinkEquiv`. |
+| [`NetworkLinkSanity.agda`](NetworkLinkSanity.agda) | Instantiates the all-singleton `NetworkLink ≈FD CopySpec` headline at a two-link scenario (KeepAlive on link 0, BlockFetch on link 1, `Data = ⊤`). |
+| [`MediumTauAcc.agda`](MediumTauAcc.agda) | τ-accessibility at every reachable state for the concrete media `NetworkLinkA` and `NetworkLinkBreakableA`, by a modulo-hidden-set calculus over the medium's sides (each leaf discharged by `MAccR-loop0`). |
+| [`PeerTauAccSmoke.agda`](PeerTauAccSmoke.agda) | Smoke test (imported by nothing): `MAccR-iter` from `CSP.Laws.DivFree.Loop` discharged on one real `iter` peer, the KeepAlive server. |
+| [`LivenessSpike.agda`](LivenessSpike.agda) | **Disposable** FourNode-liveness feasibility spike (imported by nothing; `--allow-unsolved-metas`): `Realisableᴿ` dischargeability, `BisimStable` for the liveness atoms, and the `⊨ᵂ ⇒ ⊨` bridge obligation. |
+
+### `Liveness/` — node-level ≈DR groundwork for the FourNode diamond
+
+Milestones M1–M4 of the FourNode liveness campaign (no README of its own):
+
+| Module(s) | Content |
+|---|---|
+| [`PipePair`](Liveness/PipePair.agda) | M1 contract surface: the node-side consume pipeline `pipe l d` (no medium, no hide), its τ-free `pipeSpec`, the spec tables and the generic `OffersOnly`/rename transport. |
+| [`PipePairPeersKB`](Liveness/PipePairPeersKB.agda), [`PipePairPeersKB2`](Liveness/PipePairPeersKB2.agda), [`PipePairPeers2`](Liveness/PipePairPeers2.agda)–[`PipePairPeers6`](Liveness/PipePairPeers6.agda) | Per-peer `≈DR` bisims (KA/BF/CS/TS × client/server, `∀ l`) for the straight orientation (server `lo`, client `hi`), and the CS/TS impl-side `OffersOnly` (`PipePairPeers2`). |
+| [`PipePairAssembly`](Liveness/PipePairAssembly.agda) | Glues the eight per-peer bisims and the driver into `pipe l hi ≈DR pipeSpec l hi` (`goalBD`/`goalCD`). |
+| `PipePairFlip{KAs,KAc,BFs,BFc,CSs,CSc,TSs,TSc}` (e.g. [`PipePairFlipKAs`](Liveness/PipePairFlipKAs.agda)) | The same per-peer bisims in the flipped orientation (server `hi`, client `lo`). |
+| [`PipePairFlipBFsFSim`](Liveness/PipePairFlipBFsFSim.agda) | Cost experiment: `bfServerSpec l hi ⊑FD BFserverA l hi` via the one-way `Semantics.FailureSim` route (one stability obligation instead of three backward ones). |
+| [`PipePairAssemblyFlip`](Liveness/PipePairAssemblyFlip.agda) | `b0flip : miniProtocols l lo hi ≈DR specBundleFlip l`. |
+| [`NodeDOffers`](Liveness/NodeDOffers.agda), [`NodeAOffers`](Liveness/NodeAOffers.agda) | Link-refined `OffersOnly` (`apiLinkAlpha l`) for the consume- and produce-side bundles and drivers. |
+| [`NodeD`](Liveness/NodeD.agda), [`NodeA`](Liveness/NodeA.agda), [`NodeBC`](Liveness/NodeBC.agda) | M2/M3: `nodeD ≈DR nodeDSpec`, `nodeA b1 ≈DR nodeASpec`, `nodeB ≈DR nodeBSpec`, `nodeC ≈DR nodeCSpec`. |
+| [`System`](Liveness/System.agda) | M4 target `abstractSystem` and the recorded reason the planned `breakableSystem ≈DR abstractSystem` congruence assembly is blocked (edge nodes share full-duplex link events, so `Sep ∅ES` fails). |
+
 ## Typechecking
 
 From the `src/Network_CSP_Model/` directory (never the repo root):

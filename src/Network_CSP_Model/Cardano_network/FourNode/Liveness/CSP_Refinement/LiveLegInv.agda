@@ -10,8 +10,7 @@
 -- uninhabited, so `Coupled` is VACUOUSLY true there and `PipeInv⁺` supplies NO
 -- positive token existence.  Consequently `PipeInv⁺` admits the PHANTOM-TOKEN
 -- state `s✗` — stable, inside the obligated window, and offering nothing — which
--- is exactly the state that defeats the FSim `stabR` obligation (gate verdict
--- §6, `docs/superpowers/specs/2026-08-11-stable-offer-falsification.md`).
+-- is exactly the state that defeats the FSim `stabR` obligation.
 --
 -- `LegInv` is the POSITIVE dual.  It is the verdict's hop table promoted to a
 -- datatype: `LegPos` names WHERE the token is, and every `AtPos` clause asserts
@@ -215,8 +214,7 @@ relayPre-out-⊥ r hPre hOut = relayPre-has-⊥ r hPre (relayOut⇒has r hOut)
 ------------------------------------------------------------------------
 -- §1b  THE TWO TASK-2 DESIGN CORRECTIONS (C1) and (C2), as predicates.
 --
--- Both were forced by the Task-2 measurement spike
--- (`docs/superpowers/specs/2026-08-11-leginv-remirror-spike-report.md` §5) and
+-- Both were forced by the Task-2 measurement spike and
 -- both were machine-checked there before landing here.  They TIGHTEN three
 -- `AtPos` clauses; every export of this module survives the tightening, because
 -- each tightened predicate comes with the implication back to the old one

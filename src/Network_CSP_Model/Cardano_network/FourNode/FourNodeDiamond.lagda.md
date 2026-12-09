@@ -13,8 +13,7 @@ Four nodes over one shared medium in a diamond (edges A–B, A–C, B–D, C–D
 `A` produces a block; it is announced (ChainSync) and served (BlockFetch) to
 `B` and `C`, which relay it onward to `D`. Each node's mini-protocol peers are
 *API-driven*: application logic engages their `apiCS`/`apiBF` events to advance
-the protocol FSMs. See the design doc
-`docs/superpowers/specs/2026-07-03-four-node-scenario-node-logic-design.md`.
+the protocol FSMs.
 
 ```agda
 {-# OPTIONS --guardedness #-}

@@ -28,7 +28,9 @@ and `promiseCarrier b` are separate typed finite sets of serials `[0,b)`.
 socket/promise serial bounds, entry/promise and peer/job supplies, selected retained
 store sizes, and one reserved supervisor slot. See `Supervised.footprint` for the
 exact fields; the four `*-bounded` lemmas certify every ID in the respective
-`workers`/`peers`/`sockets`/`promises` projections. This is a capacity/identity
+`workers`/`peers`/`sockets`/`promises` projections. These carriers come from
+[Identities](Identities.agda): `ids n` lists the typed serials below `n`,
+`ids-complete` proves membership, and `maxIds-member` bounds stored keys. This is a capacity/identity
 cutoff, not a byte-memory bound, total historical allocation count, or assertion
 that every nested metadata field is traversed. Other identities and payloads are
 restricted by the finite event list. Allocation pruning checks the initializer,

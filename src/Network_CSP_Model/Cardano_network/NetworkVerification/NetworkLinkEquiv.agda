@@ -68,8 +68,7 @@ open import Cardano_network.NetworkVerification.PerLink.Exp p Data
 -- MILESTONE-2b COMPLETION.  The single-link mux-vs-copies equivalence —
 -- the last remaining obligation of the GENERAL (multi-cell / arbitrary-
 -- config) case — is now PROVED in `PerLink.Exp` (imported above) and this
--- module no longer declares any axiom.  The design is recorded in
--- docs/superpowers/specs/2026-07-12-perlink-milestone-2b-design.md; the
+-- module no longer declares any axiom.  The
 -- proof runs a genuine `⦀⋆`-fold of Copy cells against the multi-instance
 -- mux (Layers `Leaf` → `Fold` → `Exp`).  `perLink` carries the two HONEST
 -- hypotheses uncovered by the Phase-2 spike:

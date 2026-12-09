@@ -13,8 +13,7 @@
 -- This module models the Leios mini-protocol as implemented on the `leios-prototype`
 -- branch of ouroboros-consensus (`LeiosDemoOnlyTest{Notify,Fetch}.hs`, protocol numbers
 -- 18/19), which adapts the CIP-164 draft of July 2026.  Messages, payload types, state
--- machine and agency follow the prototype exactly, with two payload abstractions recorded
--- in the ADR `docs/superpowers/decisions/2026-09-21-leios-tx-closure-and-object-identities.md`
+-- machine and agency follow the prototype exactly, with two payload abstractions
 -- (`TxBitmap` is a concrete offset set; `MsgLeiosBlockTxs` is an offset-indexed map without
 -- a bitmap echo); pipelining and credits, vote weights, deadlines, equivocation and
 -- freshness are abstracted (peers are depth-1 alternating machines; the oracles

@@ -106,8 +106,7 @@ ChainSync CHANNEL invariant (`LiveChanCS`, T6b; joined T6c)).
 
 **Goal:** `LivenessSpec = ∀ b → LSpec b true true ⊑FD (breakableSystemOf b ∖ hidden b)`
 (`CSP_Refinement/Spec.lagda.md`, "THE SPECIFICATION" section) — the CSP failures–divergences
-counterpart of the LTL route's completed `BlockLiveness⁺`. Route (the hybrid design,
-`docs/superpowers/specs/2026-08-06-liveness-via-abstractSystem-design.md`): the banked 0-postulate
+counterpart of the LTL route's completed `BlockLiveness⁺`. Route (the hybrid design): the banked 0-postulate
 `sysBisim : breakableSystem blkA ≈DR abstractSystem blkA` replaces the real system by the τ-free
 abstraction; ONE `FSim` witness (`Semantics/BisimFromRel.agda`, `FSimFromRel`: `fwdE`/`fwdT`/
 `stabR`/`ndivL`) discharges the refinement against it; the transport chain

@@ -369,6 +369,9 @@ key, flow, handle and ordering mismatches. Accepted allocation derives an origin
 certificate given resource evidence, and every finite monitored CSP trace projects
 to the open process. Multi-worker attribution, error profiles and source scheduling
 constraints remain outside this first success profile.
+[OriginMonitorWitness](OriginMonitorWitness.agda) is the good establishment
+trace: it executes under the monitor, projects to the open process, and retains
+the allocation-derived origin certificate to the completed state.
 
 `Properties/OriginMonitorInvariant` now certifies every ticket reached from a
 fresh observation with initial worker resource evidence. Its CSP counterpart
@@ -453,6 +456,15 @@ a child-before-parent-registration interleaving. `OutboundAdmission`,
 `OutboundReleaseScenarios` and `OutboundOpenFailure` supply acquisition, conditional
 release and socket-open-failure traces. See [coverage and validation](../docs/lifecycle/Outbound.md)
 for source mappings, fixture qualifications and the unconfirmed source candidate.
+
+[GovernorOpenFailure](GovernorOpenFailure.agda) checks the modeled OG
+failure/backoff/retry consequence of the socket-open reservation leak in 64
+actions; the CM-level leak itself is a [source replay](../SourceReplay/README.md).
+[GovernorFailureLimit](GovernorFailureLimit.agda) extends that trace to 211
+actions: with `maxRetries = 5`, the sixth failure makes OG forget the peer while
+the captured CM reservation survives. `Negative/GovernorOpenFailure` and
+`Negative/GovernorFailureLimit` hold their negative controls. Both are finite
+fixed-known-peer witnesses, not global deadlock results.
 
 ## Supervised runtime bridge (increment 86)
 

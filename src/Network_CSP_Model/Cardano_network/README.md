@@ -20,6 +20,8 @@ Params ─▶ Base ─▶ Data ─▶ Net ─▶ Network ─▶ NetCommon ─▶
                                    Network*Refinement*, BlockFetch*Refinement*
 ```
 
+[`architecture.html`](architecture.html) draws the general n-node system over the breakable `NetworkLink` medium, zooming from the top-level composition to one link's endpoints and its multiplexer.
+
 ## Foundations — parameters & data
 
 | Module | Lines | Purpose |
@@ -62,8 +64,7 @@ depth-parameterised client with FIFO response handling and silent collection,
 paired with the existing sequential server. It is not yet selected by the node
 bundles. Role-selected and interleaved client/server control checkers have
 bidirectional trace bridges to their existing peers (every client depth;
-completeness explicitly takes an inhabited block value). See [implementation and scope](../../docs/notes/blockfetch-pipeline.md)
-for the pinned prototype sources, tests, and transport limitations.
+completeness explicitly takes an inhabited block value).
 
 Bounded prototype Notify peers are available separately in
 [LeiosNotifyPipe.agda](mini-protocols/node2node/LeiosNotifyPipe.agda). Both roles retain native messages and API handoffs,
@@ -73,23 +74,17 @@ Params, depth and endpoint; completeness states native payload-inhabitance
 premises. With Quit/Canceled, alternating traces embed in capacity one;
 the converse fails because the pipeline permits busy Quit. The original
 `LeiosNotifyP` peers and node bundle remain alternating. Both models now use
-initiator Quit and responder Done, with Canceled consuming one request. See the
-[Notify pipeline bridge note](../../docs/notes/leiosnotify-pipeline-bridge.md)
-for proof scope, paired composition and the remaining exact-log obligations.
+initiator Quit and responder Done, with Canceled consuming one request.
 
 Exact-field paired Notify correspondence is now proved by
 `Replay/LeiosNotifyPairedBridge.agda` at the separate summary-preserving
 `LeiosNotifyExactParams` instance, for every bound. It covers both exact merged
 traces and the existential merge of two endpoint inputs. The retained fields
-include announcement metadata, sizes and ordered vote summaries. See the
-[exact paired bridge note](../../docs/notes/leiosnotify-exact-paired-bridge.md)
-for the concrete representation boundary and remaining Fetch obligations.
+include announcement metadata, sizes and ordered vote summaries.
 
 The separate [LeiosNotifyPipeLookahead source model](mini-protocols/node2node/LeiosNotifyPipeLookahead/README.md)
 follows the pinned pipelined client and concurrent lookahead server, with channel
-commits and driver records represented separately. Its
-[source audit](../../docs/notes/leiosnotify-pipe-lookahead-source-audit.md)
-records upstream revisions, contracts and remaining obligations. A dedicated
+commits and driver records represented separately. A dedicated
 [lookahead CLI](Replay/LeiosNotifyPipeLookahead/README.md#normalized-input-and-cli-delivery)
 checks normalized local/paired driver-log prefixes.
 
@@ -142,7 +137,7 @@ The folder has its own guide, with the dependency DAG and the per-file statement
 
 ## `Parametric/` — the topology-generic (N-node) layer
 
-Replaces the diamond's four hand-written nodes by one graph-driven definition, and states the network properties over an arbitrary topology. 31 modules, grouped:
+Replaces the diamond's four hand-written nodes by one graph-driven definition, and states the network properties over an arbitrary topology. 30 modules, grouped:
 
 | Group | Modules | Purpose |
 |---|--:|---|
@@ -150,7 +145,7 @@ Replaces the diamond's four hand-written nodes by one graph-driven definition, a
 | Announcement safety (`Announce*`) | 12 | The campaign's headline: `announceSafeT` — *a network of honest relays never announces an unforged block* — at `⊑T` over the concrete per-link multiplexer, for **every** `Params` and `Topology`, with `LinkCfgWf p` (per-link config non-empty and duplicate-free) as its only premise. `AnnounceSafeNegative`/`AnnounceBad*` are the negative controls. Full assumption list: [`Parametric/AnnouncementSafety.md`](Parametric/AnnouncementSafety.md). |
 | Block provenance (`BlockProvenance*`) | 8 | Provenance as a **payload** invariant: the assume-guarantee carrier `Wf` ("every block I emit is well-announced, provided every block I was handed was") and its congruences, since every component in the chain is a relay; `BlockProvenanceSafe` bridges `Wf` to the announcement-safety carrier's `Safe` under the `Covers G` side condition. |
 | Topology instances (`LineInstance`, `StarInstance`, `DiamondInstance`, `LeiosInstance`) | 4 | A three-node line (derived `endpointsOf` via `mkTopology`), a five-node star (scaffolding test — `numNodes ≢ numLinks`, degree-1 and degree-4 nodes, node logic `Skip`), the four-node diamond plus **the faithfulness gate** (`systemOfCopyUniform (diamondLogic blkA) ≡ breakableSystem blkA` by `refl`, over both media), and the first concrete Leios scenario with non-trivial `EB`/`EBHash`/`Block` so `announceOK` is non-degenerate. |
-| `RelayLive`, `Spike/HideDiverge` | 2 | `RelayLive` is the **reachability witness** — without it every statement above `NodeLogic` would be vacuously true of a relay that cannot move (two such defects were found and fixed this way). `Spike/HideDiverge` settles the assembly lemma's precondition: hiding `ioES` over looping nodes does **not** diverge, because `ioES` hides only `input`/`output` and every peer cycle passes through an `api…` event. |
+| `RelayLive` | 1 | `RelayLive` is the **reachability witness** — without it every statement above `NodeLogic` would be vacuously true of a relay that cannot move (two such defects were found and fixed this way). |
 
 ## `Priority/` — Praos-over-Leios priority
 
@@ -160,17 +155,19 @@ BlockFetch (Praos) prioritised over LeiosFetch (Leios) at each link's send arbit
 
 Self-contained inside the subfolder, because the parent `Net`/`Net_Api` alphabet has no `mdone`: `NetT.agda` (168) is a local alphabet — the parent's eight wire channels plus a per-instance `mdone l d id` — `NetworkT.agda` (468) is the terminable medium (each copy cell runs normally until its own `mdone` fires, then terminates √), `NetworkTRefinement.agda` (888) is the single-instance terminable refinement carrier generic in the payload `Data`, and `FourNodeDiamondTerminable.lagda.md` (173) is the shutdown demo with local driver nodes. `mdone` is deliberately outside `ioES`, so it stays observable.
 
-## Probes / miscellaneous
+## `LeiosFetchKernel/` — upstream LeiosFetch defects
 
-| Module | Lines | Purpose |
-|---|--:|---|
-| `EvBothProbe.agda` | 131 | Feasibility probe showing the `evBoth` (par-`brBoth`) ⊓-overlap never fires in the single-channel `Network` compositions. |
+Standalone models of upstream LeiosFetch in the `ouroboros-consensus` fork: `Acquire*` (F1, duplicate acquisition), `Unservable` (F2), `StopAtDepth` (F3) and `StaleQueue` (F5), each with an issue write-up in `docs/`, Haskell reproduction tests and, for F1/F3/F5, a proposed fix. See [`LeiosFetchKernel/README.md`](LeiosFetchKernel/README.md).
+
+## `Replay/` — trace replay
+
+Two executables (`Main.agda` and `LeiosNotifyPipeLookahead/LookaheadMain.agda`) check normalized mini-protocol logs against first-order session specifications with protocol-specific PTree bridges, in local, interleaved and paired modes; raw-log adapters live in `LogProcessing/`. See [`Replay/README.md`](Replay/README.md).
 
 ## Link/direction model — status notes
 
 - **Link breakage is modelled.** Rather than a static feature of `Network`/`CopySpec`, a broken link is modelled *dynamically*, on top of the existing static `Link`/`Dir` medium, using the CSP interrupt operator `_△_` (`CSP/Operators.agda`) together with a new observable event `break : (l : Link) → Net_Api Data ⊤` (declared in `Net.agda`'s `Net_Api`, deliberately **not** in `ioES`, so it stays observable at the top level even after `∖ ioES` hides the wire traffic). `Network.agda` now exposes the per-link copy bundle `linkCopy : Link → NetProc` (used both by `CopySpec` and by the breakable medium). `NetCommon.agda` renames it into `Net_Api` (`linkMediumA l = RenNet.renameMap (linkCopy l)`) and interrupts each link with its own fault event: `breakableLinkA l = linkMediumA l △ (break l ⟶₀ Skip)` — link `l` runs normally until `break l` fires, after which it **terminates (√)** rather than deadlocking: the cell goes to `Skip`, so its `input`/`output` channels are permanently refused because the link has finished, not because it has stalled.  `CopySpecBreakableA = ⦀Fin numLinks breakableLinkA` composes every link independently-breakable. `FourNode/FourNodeDiamondBreakable.lagda.md` demonstrates this on the four-node diamond (see the scenario table above); a full composed-system trace remains intractable to normalise (same reason as `FourNode/FourNodeDiamond`), so only an isolated-medium witness (`break-fires`) is proved, showing `break linkBD` fires as a visible LTS step and drives the link to `Skip`.
 - **`NetworkVerification/` — ported to `Link × Dir` and green.** All 10 modules (the `NetworkRefinement*` expansion chain building `net≈DR : Network ≈DR CopySpec`, the deadlock-/divergence-freedom theorems, the renamed-`NetworkA` lifts, and the sanity checks) typecheck against the current `Link`/`Dir`/`linkConfig` medium with **0 postulates**; the link-indexed `NetworkLink ≈DR CopySpec` work (`NetworkLinkEquiv`/`NetworkLinkOffers` over `PerLink/`) is likewise complete and postulate-free. The single-channel instance is now `numLinks = 1`, `linkConfig _ = (lo , N2N_KeepAlive) ∷ []`.
-- **Not yet ported to `Link × Dir`.** The `BlockFetchRefinement/` subfolder, `EvBothProbe.agda`, and `NetModel.agda` were written against the earlier per-protocol `Conn` model and are kept in the tree for later re-porting; `Params`, `Base`, `Data`, `Net`, `Network`, `NetworkLink`, `NetCommon`, `NetworkPar`, the six mini-protocol peers, the `FourNode/` scenarios, and the `NetworkVerification/`, `Parametric/`, `Priority/` and `Terminable/` subfolders are current.
+- **Not yet ported to `Link × Dir`.** The `BlockFetchRefinement/` subfolder and `NetModel.agda` were written against the earlier per-protocol `Conn` model and are kept in the tree for later re-porting; `Params`, `Base`, `Data`, `Net`, `Network`, `NetworkLink`, `NetCommon`, `NetworkPar`, the six mini-protocol peers, the `FourNode/` scenarios, and the `NetworkVerification/`, `Parametric/`, `Priority/` and `Terminable/` subfolders are current.
 
 ## Typechecking
 

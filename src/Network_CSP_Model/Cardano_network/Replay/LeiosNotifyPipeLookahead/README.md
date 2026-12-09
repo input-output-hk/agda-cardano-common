@@ -8,8 +8,6 @@ productive PTree constructors live in
 the native entry point is
 [`Cardano_network.mini-protocols.node2node.LeiosNotifyPipeLookahead`](../../mini-protocols/node2node/LeiosNotifyPipeLookahead.agda).
 This directory consumes those models; the protocol modules never import Replay.
-Pinned source URLs and checksums are in
-[`sources.json`](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/sources.json).
 
 The [`tools/`](tools/README.md) subdirectory holds the CLI coordinators, the raw
 input helper, the capture preflight, the multi-host batch runner, the bounded
@@ -161,7 +159,22 @@ Most modules above have a `*Tests.agda` (and, where relevant, `*NativeTests.agda
 companion with concrete witnesses and negative controls. `Tests.agda`,
 `ClientTests.agda`, `DriverTests.agda`, `NodeTests.agda`, `NativeTests.agda`,
 `ClientNativeTests.agda` and `DriverNativeTests.agda` cover the source models
-and their PTrees directly.
+and their PTrees directly. The remaining test modules, by family:
+
+- paired decision and prechecks: `DriverDecide{,Native}Tests`,
+  `DriverSearchTests`, `DriverUniqueTests`, `{Local,Packet,PacketCount,Credit,Shutdown}PrecheckTests`,
+  `Driver{,Credit,Shutdown}PrecheckTests`, `ReadyGateOrderTests`,
+  `{,Unique,Node}BasisAdequacyTests`;
+- model-layer execution and bounds: `ClientCallbackBasisTests`,
+  `DriverBasisExecutionTests`, `DriverPrefixBoundsTests`,
+  `NodeClientExecutionTests`;
+- node policy: `NodeDriverDecideTests`, `NodeDriverNetworkTests`,
+  `NodeDriverWireCoreTests`, `NodeClientReportTests`;
+- native wire transport: `WireClientNativeTests`, plus the `Wire/` companions
+  `Wire/{Server,Client,Paired}Adapter{,Native}Tests`,
+  `Wire/{LoggerObservation,NodePolicyObservation,NodeClientPolicy}Tests`;
+- property bridges: `{Conservation,Shutdown,Scheduling,Progress,ServerDrain,PairedDrain}Tests`
+  and their `*NativeTests` counterparts.
 
 ## Bridge scope
 
@@ -230,7 +243,7 @@ global state graph:
   [BasisAdequacy](BasisAdequacy.agda) and [UniqueBasisAdequacy](UniqueBasisAdequacy.agda)
   prove that no original execution is lost.
 - Complete restricted hidden menus and the existing accessibility certificate
-  feed the generic [two-list decider](../../../Semantics/Replay/TwoListDecide.agda).
+  feed the generic two-list decider `Semantics.Replay.TwoListDecide` (csp-ptree).
 - [DriverSearchOrder](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/DriverSearchOrder.agda)
   orders the proof-bearing hidden moves by the remaining input; every move stays,
   so ordering affects cost, never the verdict.
@@ -293,7 +306,7 @@ The `node-client-control` profile checks
 [`NodeClientModel`](../../mini-protocols/node2node/LeiosNotifyPipeLookahead/NodeClientModel.agda) with unit
 return: depth 1000, forecast/stop source actions, normal handling and the
 unexpected-Canceled fault state. `Wire/NodeClientPolicy` instantiates the
-frontier decider [`Semantics.Replay.Frontier`](../../../Semantics/Replay/Frontier.agda)
+frontier decider `Semantics.Replay.Frontier` (csp-ptree)
 with finite sound and complete menus, inherited hidden accessibility and
 decidable policy-state equality; rejection excludes every matching initial
 source execution. The frontier keeps the set of states reachable by the
@@ -346,10 +359,9 @@ first post-Quit Canceled; and in paired mode FIFO consistency of the visible
 replies. It cannot check request credit, pipelining depth, notification/request
 counts, Votes or payload-level request/reply matching.
 
-The [October 29 replay note](../../../../docs/notes/leiosnotify-silenced-capture-replay.md)
-records one capture: all 2,221 local sessions and all 159 literal pairs are
+On the October 29 capture, all 2,221 local sessions and all 159 literal pairs are
 `accepted-prefix` under both server contracts. That uniform acceptance is weak
-conformance evidence; only the constructed controls in the note demonstrate
+conformance evidence; only constructed controls demonstrate
 discrimination. The capture contains neither Canceled before Quit nor a
 notification after a post-Quit Canceled, so it does not exercise the
 generic/node distinction. Replaying fresh captures under full observation
@@ -392,14 +404,7 @@ The protocol layer proves conservation (`ServerConservation`,
 scheduling bounds, conditional runtime completion and full fresh paired
 structural progress (`CommandFlow`, `ResponseFlow`, `ReplyLedger`,
 `ClientDrain`, `PairedDrain`). The bridges listed above lift each result to
-native traces. Exact statements and premises are in the
-[conservation](../../../../docs/notes/leiosnotify-pipe-lookahead-conservation.md),
-[shutdown](../../../../docs/notes/leiosnotify-pipe-lookahead-shutdown.md),
-[scheduling](../../../../docs/notes/leiosnotify-pipe-lookahead-scheduling.md),
-[progress](../../../../docs/notes/leiosnotify-pipe-lookahead-progress.md),
-[server-drain](../../../../docs/notes/leiosnotify-pipe-lookahead-server-drain.md)
-and [paired-drain](../../../../docs/notes/leiosnotify-pipe-lookahead-paired-drain.md)
-notes. Structural progress is proved; external responsiveness and failure
+native traces. Structural progress is proved; external responsiveness and failure
 conditions cannot be inferred from accepted finite logs.
 
 ## Controlled Haskell comparison
@@ -480,6 +485,4 @@ self-tests passed, with the fake checker and with the real binary.
 - Full-observation replay of real captures: no capture with RequestNext logged
   is available yet.
 
-The [numbered plan](../../../../docs/specs/leiosnotify-pipe-lookahead-plan.md)
-and the [source audit](../../../../docs/notes/leiosnotify-pipe-lookahead-source-audit.md)
-track these; earlier measurement records remain in git history.
+Earlier measurement records remain in git history.

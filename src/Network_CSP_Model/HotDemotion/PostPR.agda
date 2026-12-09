@@ -453,10 +453,10 @@ post-tight with wT-steps
 ... | mkSt _ f , ss , refl = _ , _ , ⟹-snoc (Steps⇒traces ss) (sRet refl) , refl , refl
 
 -- ===================== D2b: every maximal run reaches warm =====================
--- Runs are the library's maximal `Trace`s (finite √/stuck/div leaves or infinite), as in
--- LeiosNotifyQuitLive.  No fairness hypothesis is needed: the design's weak fairness for block
+-- Runs are the library's maximal `Trace`s (finite √/stuck/div leaves or infinite).
+-- No fairness hypothesis is needed: the design's weak fairness for block
 -- and txReq is vacuous here, since with blocks = txReqs = true the environment offers them in
--- every state where ChainSync / TxSubmission2 waits (same finding as quit-live-sys), and the
+-- every state where ChainSync / TxSubmission2 waits, and the
 -- timer is off, so every move lowers the rank and the run cannot avoid warm.
 
 -- the frame is a step on the warm event

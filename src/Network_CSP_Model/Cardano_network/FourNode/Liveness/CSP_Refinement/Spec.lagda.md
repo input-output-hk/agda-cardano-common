@@ -9,8 +9,7 @@ NodeA is received by NodeD; if both paths are broken, NodeD need not receive
 it.* Unlike the LTL version's **global** confinement hypothesis
 (`G ¬brkG1 ∨ G ¬brkG2`), the Spec here observes the `break` events and tracks
 path-wholeness **per state**, so the CSP statement needs no implication
-primitive. Design doc:
-`docs/superpowers/specs/2026-08-04-fournode-liveness-csp-refinement-design.md`.
+primitive.
 
 ```agda
 {-# OPTIONS --guardedness #-}

@@ -3,7 +3,7 @@
 17 November 2026. Gate status through increment 99, with the increment 100
 design prototype and [branch disparity review](../../reviews/connection-management-architecture-review-2026-11.md#11-model-source-and-proof-disparities).
 Documentation audit of [DESIGN §§1, 9–11](../design/DESIGN.md),
-[project state](../../../PROJECT_STATE.md), the area indexes and evidence below.
+the area indexes and evidence below.
 **G1 is met for the selected contracts, G3 for the initialized finite profiles, and G4 for the full raw supervised rendering; G0/G2 are met for the reviewed finite LocalLifecycle profile; G5 is met for the declared finite exploration/replay scopes.** A gate
 requires every acceptance item, not merely a strong result in one component.
 

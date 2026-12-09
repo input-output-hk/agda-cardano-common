@@ -9,8 +9,7 @@
 -- machine and agency follow the prototype, with `TxBitmap` represented as concrete
 -- offsets and `MsgLFPBlockTxs` carrying a positional `List Tx` in that requested order,
 -- without an echoed point or bitmap; the client restores the point and offsets from
--- its request (see decision D5 in
--- docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md).
+-- its request.
 -- The application API retains offset-indexed entries;
 -- pipelining and credits, vote weights, deadlines, equivocation and
 -- freshness are abstracted (peers are depth-1 alternating machines; the oracles

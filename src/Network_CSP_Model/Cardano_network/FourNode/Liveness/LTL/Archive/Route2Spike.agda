@@ -2,8 +2,7 @@
 
 ------------------------------------------------------------------------
 -- SPIKE MODULE — Praos Phase-2 route-2 (direct whole-system bisim)
--- FEASIBILITY.  Answers the three questions of
--- docs/superpowers/specs/2026-07-22-praos-phase2-route2-spike-design.md.
+-- FEASIBILITY.
 --
 --   * DISPOSABLE.  Imported by NOTHING; deleted after the findings are
 --     harvested into the report.  `--allow-unsolved-metas` / postulates are

@@ -5,7 +5,6 @@ implementation `1e332cd` and the pre-acceptance increment-58 worktree. The initi
 hand-off below retains its unperformed-check wording; subsequent model acceptance
 is recorded in [increment 58](../docs/lifecycle/Supervision.md#fifty-eighth-increment-acknowledged-collected-handler-birth-backing).
 This is no new implementation-defect claim. Current theorem status belongs to
-[project state](../../PROJECT_STATE.md) and
 [supervision](../docs/lifecycle/Supervision.md).
 
 ## Confirmed boundaries

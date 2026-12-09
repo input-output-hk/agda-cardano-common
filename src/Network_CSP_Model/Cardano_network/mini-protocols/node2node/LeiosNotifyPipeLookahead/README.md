@@ -31,15 +31,15 @@ retain the scopes documented below.
 The later [DriverSearchOrder](DriverSearchOrder.agda) and its
 [tests](DriverSearchOrderTests.agda) provide complete input-dependent enumeration
 of the existing hidden driver moves. They introduce no protocol policy or Replay
-dependency: stable sorting retains every source alternative. The replay layer
+dependency: stable sorting retains every source alternative. The shared
+[Selection](Selection.agda) helper (`select`, `select-complete`) lets a fixed
+natural-number tree channel index a state-dependent menu. The replay layer
 uses those all-state soundness/completeness facts in the generic ordered search;
 the comparison guide (historical investigation tooling removed)
 records practical improvements for the retained full shutdown histories and
 the limits of those measurements.
 
-The [lookahead replay design](../../../../../docs/specs/leiosnotify-lookahead-replay-design.md)
-records the source model and remaining checker work. The model follows the
-server control flow in consensus
+The model follows the server control flow in consensus
 [`2416493`](https://github.com/IntersectMBO/ouroboros-consensus/blob/2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b/ouroboros-consensus/src/ouroboros-consensus/LeiosDemoOnlyTestNotify.hs#L636-L723)
 and the sender/reader scheduling in its pinned
 [typed-protocols driver `9b46272`](https://github.com/IntersectMBO/typed-protocols/blob/9b4627221ae5d649f2303c6926a8dba3f9934658/typed-protocols/src/Network/TypedProtocol/Driver.hs#L427-L555).
@@ -61,11 +61,7 @@ controlled pinned Haskell peer/driver schedules now pass, with all 80 captured
 histories matched to checked Agda witnesses. T4.1.1 additionally proves universal
 server accounting and exact FIFO conservation, including pending hooks, with
 node-policy and native paired endpoints. Wider differential coverage, full
-node-callback validation and formal raw lexical/deployment correspondence remain outstanding. Immutable
-source URLs and inspected byte checksums are in [`sources.json`](sources.json).
-
-The next stages are numbered in the
-[T1 to T8 task plan](../../../../../docs/specs/leiosnotify-pipe-lookahead-plan.md).
+node-callback validation and formal raw lexical/deployment correspondence remain outstanding.
 
 ## Source correspondence
 
@@ -429,9 +425,7 @@ menu for erased successful client callbacks at unit return. Arbitrary signed
 depths reduce to their tested comparison cases without changing the target
 state; exact handler payloads and concurrent alternatives remain. This covers
 one hidden rule family per state, not all payload choices or a finite overall
-state graph. The
-[design](../../../../../docs/specs/leiosnotify-lookahead-replay-design.md#checked-prefix-bounds-and-callback-targets)
-states the theorems, regressions and remaining packet/state/search obligations.
+state graph.
 
 ### Input-relative paired replay model
 
@@ -574,7 +568,11 @@ liveness transfer follows.
 payload mapping and preserves all node rules under arbitrary total renaming,
 including the exact queue and its credits. [`NodeDriverWireCoreBasis`](NodeDriverWireCoreBasis.agda)
 restricts only newly eligible offers; existing selected/queued/handler values
-remain available even outside that basis. The replay-layer
+remain available even outside that basis.
+[`NodeDriverWireCoreExecution`](NodeDriverWireCoreExecution.agda) gives the
+finite successor menus over that basis (`after`, `taus`), reusing the original
+node selectors at every raw state, with `after-sound`/`after-complete` and
+`taus-complete`; the replay layer's `NodeDriverWireReplay` consumes them. The replay-layer
 [basis adequacy theorem](../../../Replay/LeiosNotifyPipeLookahead/NodeBasisAdequacy.agda)
 fixes every recorded payload and proves the fresh full-node wire language
 unchanged for every endpoint merge. Nonfresh starts retain an explicit
@@ -669,9 +667,7 @@ and retains actual server source/wire accounting. The separate replay
 `ConservationBridge` lifts them to all actual native paired finite traces via
 the existing inverse bridge. Its generic native target keeps its existing scope.
 
-The [conservation note](../../../../../docs/notes/leiosnotify-pipe-lookahead-conservation.md)
-gives exact statements, reachable controls and remaining T4 tasks. These are
-finite model safety properties; progress, machine arithmetic and client
+These are finite model safety properties; progress, machine arithmetic and client
 marker/completion resource bounds remain separate obligations.
 
 ## Shutdown and Done work guarantees
@@ -691,9 +687,8 @@ remain. Server Send-Done alone can precede client draining and packet delivery.
 Fresh paired runs witness both distinctions. `NodeShutdown` and the separate
 native `ShutdownBridge` retain the exact guarantees under their existing scopes.
 
-The [shutdown note](../../../../../docs/notes/leiosnotify-pipe-lookahead-shutdown.md)
-contains precise statements and counterexamples. All nine new modules pass safe
-checking through the two shutdown roots with strict zero-finding audits.
+All nine new modules pass safe checking through the two shutdown roots with
+strict zero-finding audits.
 Eventual progress, trace-hook scheduling and shutdown latency remain separate
 obligations; finite scheduling and operation bounds are now checked below.
 
@@ -717,8 +712,7 @@ exclusion and bounds actual native shutdown steps through existing inversion.
 
 The computed work view separates owed replies, completion tokens and unretired
 sends. Reachable controls distinguish these quantities and show that potential
-is a conservative budget, not exact work or elapsed time. See the
-[scheduling note](../../../../../docs/notes/leiosnotify-pipe-lookahead-scheduling.md).
+is a conservative budget, not exact work or elapsed time.
 Conditional completion and its remaining structural premise are described below.
 
 ## Conditional shutdown progress
@@ -741,8 +735,7 @@ Starvation, exceptions and premature EOF violate separate required conditions.
 General fresh paired progress through the earlier reply/marker drain is now
 proved by `PairedDrain` below. The theorem does not infer enabled progress from finite rank alone or
 deduce runtime liveness from a finite accepted log. It preserves the existing
-Haskell, production-policy, native-prefix and CSP-composition boundaries. See
-the [progress note](../../../../../docs/notes/leiosnotify-pipe-lookahead-progress.md).
+Haskell, production-policy, native-prefix and CSP-composition boundaries.
 
 The next component results now prove general fresh paired server progress.
 `ServerPhase` retains exact reader/flag shape; `ServerSendSlot` retains pending
@@ -756,8 +749,7 @@ closed client work empty. `ClientReplyAccounting` tracks exact outstanding wire
 replies separately from Quit-marker work and received-but-unpublished results.
 The T4.2.2.3.3 results below connect those facts to actual FIFO/pending-Receive
 packets and final Done order. The earlier fresh twenty-two-operation complete
-example remains distinct from the new universal theorem. See the
-[server-drain note](../../../../../docs/notes/leiosnotify-pipe-lookahead-server-drain.md).
+example remains distinct from the new universal theorem.
 
 `CommandFlow` proves physical Quit seals the initiator direction; `ResponseFlow`
 proves unique final Done and exact packet/hook delivery phases. `ReplyLedger`
@@ -774,8 +766,7 @@ bounds. Fresh delayed-Quit and held-handler examples instantiate the general
 theorem; missing-Done, dropped-reply and duplicate-Done targets are proved
 unreachable. A full production-policy delayed-Quit schedule has actual native
 and inhabited runtime witnesses. These results retain the previous successful-IO,
-entry-to-shutdown, production-policy and Haskell/CSP-refinement boundaries. See
-the [paired-drain note](../../../../../docs/notes/leiosnotify-pipe-lookahead-paired-drain.md).
+entry-to-shutdown, production-policy and Haskell/CSP-refinement boundaries.
 
 ## Validation
 
@@ -946,18 +937,13 @@ retained external runtime/implementation assumptions.
 
 ## Runtime investigation
 
-T5.2.2's [runtime profiles](../../../../../docs/notes/leiosnotify-pipe-lookahead-progress.md#pinned-haskell-blocking-and-failure-experiments)
-cover blocking, injected failures and credit/queue accounting. The topics link
+T5.2.2's runtime profiles cover blocking, injected failures and credit/queue
+accounting. The topics link
 committed records, reproduction commands and source pins, keeping runtime
 outcomes distinct from model guarantees. These finite fixtures do not establish a verified repair, full
 Haskell refinement or production-node severity.
 
-The [source audit](../../../../../docs/notes/leiosnotify-pipe-lookahead-source-audit.md#remaining-implementation-and-replay-obligations)
-collects the remaining runtime, representation and replay obligations. The
-[numbered plan](../../../../../docs/specs/leiosnotify-pipe-lookahead-plan.md#t5-investigate-potential-implementation-problems)
-tracks raw observation/capture evidence and stronger node-profile work.
-The source audit also holds the T5.3 classification and resource-candidate
-decision. The typed paired checker now completes its generic search scope;
+The typed paired checker now completes its generic search scope;
 Normalized profile/CLI delivery is implemented in the
 [replay guide](../../../Replay/LeiosNotifyPipeLookahead/README.md#normalized-input-and-cli-delivery);
 raw fidelity and complete captures remain open.

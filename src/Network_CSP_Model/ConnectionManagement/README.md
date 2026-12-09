@@ -1,7 +1,6 @@
 # Standalone connection-management model
 
-For the current goal, milestone status, evidence, and next action, see
-[Project state](../PROJECT_STATE.md). The design and source ledger below remain
+The design and source ledger below remain
 the authority for scope and source mappings.
 
 ## Documentation map
@@ -12,9 +11,10 @@ the authority for scope and source mappings.
 | Numbered results and reviews | [Review index](reviews/README.md) · [CM-P proofs](reviews/connection-management-csp-guarantees.md) · [CM-I findings](reviews/connection-management-identified-issues-summary.md) · [CM-TD progress findings](CM_Summary.md#5-timeout-deadlock-and-livelock) |
 | Design and plans | [Architecture and design](docs/design/DESIGN.md) · [Shutdown design contract](docs/design/DesignContract.md) · [Patched-main proof plan](docs/design/MainPropertiesPlan.md) · [Source migration plan](docs/design/BASELINE_MIGRATION_PLAN.md) |
 | Connection and governor lifecycles | [Supervision](docs/lifecycle/Supervision.md) · [Outbound](docs/lifecycle/Outbound.md) · [Inbound release](docs/lifecycle/InboundRelease.md) · [IG registration](docs/lifecycle/IGRegistration.md) · [Remote state](docs/lifecycle/RemoteState.md) · [Pruning](docs/lifecycle/Pruning.md) |
-| Handlers and resource origins | [Handler lifecycle](docs/handlers/HandlerLifecycle.md) · [Handler outcomes](docs/handlers/HandlerOutcomes.md) · [Handler validity](docs/handlers/HandlerValidity.md) · [Resource origins](docs/handlers/HandlerOrigin.md) · [Invocation registry](docs/handlers/OriginRegistry.md) |
+| Handlers and resource origins | [Handler lifecycle](docs/handlers/HandlerLifecycle.md) · [Handler outcomes](docs/handlers/HandlerOutcomes.md) · [Handler validity](docs/handlers/HandlerValidity.md) · [Handler references](docs/handlers/HandlerReferences.md) · [Capture retention](docs/handlers/HandlerCapture.md) · [Unique ownership](docs/handlers/HandlerUniqueOwnership.md) · [Resource origins](docs/handlers/HandlerOrigin.md) · [Origin monitor](docs/handlers/OriginMonitor.md) · [Allocation attribution](docs/handlers/AttributedOrigin.md) · [Invocation registry](docs/handlers/OriginRegistry.md) |
 | Source mapping and contracts | [Source ledger](docs/source/SourceLedger.md) · [Branch matrix](docs/source/BranchMatrix.md) · [Primitive contracts](docs/source/PrimitiveMatrix.md) · [Protocol contracts](docs/source/ProtocolContracts.md) · [Gate audit](docs/source/GateAudit.md) · [Migration profile](docs/source/MigrationProfile.md) |
 | Proof and implementation evidence | [CSP semantics](CSP/README.md) · [Exploration](Exploration/README.md) · [Haskell source replays](SourceReplay/README.md) · [Presentations](Presentations/README.md) |
+| Supporting modules, source inputs and design variants | [Further modules and folders](#further-modules-and-folders) · [SourceInputs/](SourceInputs/) · [Variants/](Variants/) |
 
 ## Model scope and progress
 
@@ -32,7 +32,7 @@ records the checked two-peer targets and exact bundle: source KeepAlive uses
 StartOnDemandAny, now supported by increment 92. The full configured
 [initialized outbound witness](Negative/FullConfiguredWitness.agda) extends the
 24-event diagnostic prefix. [Increment 94](docs/lifecycle/Supervision.md#ninety-fourth-increment-responder-contracts-and-full-configured-inbound-lifecycle)
-adds the configured initialized inbound responder run and OwnedCallers.
+adds the configured initialized inbound responder run and [OwnedCallers](Variants/OwnedCallers.agda).
 [Increment 95](docs/lifecycle/Supervision.md#ninety-fifth-increment-selected-source-inputs-and-policy-erasure-obstruction)
 checks selected V15/data/V2 inputs in both full runs and the four reached ranking
 decisions. [Increment 96](docs/lifecycle/Supervision.md#ninety-sixth-increment-source-policy-profile-and-seed-history-abstraction)
@@ -301,9 +301,8 @@ are also preserved across every finite combined execution, conditional on their
 initial presence. [Existing prepared and published chains](docs/lifecycle/Outbound.md#existing-prepared-and-published-chains-across-the-subsystem)
 also retain their handle descriptors and mux keys through all combined
 interleavings. These are historical reference-coherence results; wider
-handler/runtime validity still needs extension. The
-[goal tracker](../PROJECT_STATE.md) records the completed milestones and next
-workstream. Admission starts after accepted-socket handoff. The consumer continues from an explicitly abstracted handler publication
+handler/runtime validity still needs extension.
+Admission starts after accepted-socket handoff. The consumer continues from an explicitly abstracted handler publication
 to the CM return boundary, or an explicit impossible-state exception boundary.
 Cleanup starts at a handler-exit boundary, derived for opt-in tracked handlers, and includes socket
 close, map restoration, and the untimed TIME_WAIT finalizer. The earlier
@@ -1134,3 +1133,19 @@ couples these batches to the [full initialized outbound witness](Negative/FullCo
 [OwnedCallers certificate](Negative/InboundConfiguredCallers.agda). Increment 96 closes
 the selected-profile instantiation items in the [gate audit](docs/source/GateAudit.md), using
 source-120 runs and a checked abstraction for all finite reached seed histories.
+
+## Further modules and folders
+
+Top-level modules and folders not introduced above:
+
+| Module or folder | Role |
+| --- | --- |
+| [ConnectionOrder](ConnectionOrder.agda) | Source `ConnectionId` ordering: remote address before local, over the explicit family/host/port abstraction. |
+| [IGTypes](IGTypes.agda) | Source IG `Event`/`Terminated` payloads and responder descriptors (temperature, start mode, run result); payload execution stays abstract. |
+| [GovernorPool](GovernorPool.agda) | Governor-owned jobs coupled to the shared subsystem and actual CM caller unwind; one supervision scope only. |
+| [PeerSupervision](PeerSupervision.agda) | Physical PSA monitor threads and outer Async scopes over the governor pool. |
+| [ServerPeersRelays](ServerPeersRelays.agda) | Outer relays pool scope around the Server/PSA/governor composition; the runtime used by [Exploration](Exploration/README.md). |
+| [ProtocolContracts](ProtocolContracts.agda) · [ProtocolContracts2](ProtocolContracts2.agda) · [ProtocolContracts3](ProtocolContracts3.agda) | Captured-invocation lifecycle kernels: ChainSync/BlockFetch; TxSubmission2/KeepAlive; LeiosNotify/LeiosFetch with the shared ChainSync client. See [ProtocolContracts.md](docs/source/ProtocolContracts.md). |
+| [ProtocolContractJobs](ProtocolContractJobs.agda) · [ProtocolContractJobs2](ProtocolContractJobs2.agda) · [ProtocolContractJobs3](ProtocolContractJobs3.agda) | Conditional adapters binding each kernel's endpoints to captured physical mux jobs, checking protocol numbers (2/3, 4/8, 2/18/19) and directions on every use. |
+| [SourceInputs/](SourceInputs/) | Increment 95/96 source inputs: [Negotiation](SourceInputs/Negotiation.agda) (selected V15 offers), [Policy](SourceInputs/Policy.agda) (source 5/120 profile; existing fixtures are reduced-60), [Ranking](SourceInputs/Ranking.agda), [PolicyHistory](SourceInputs/PolicyHistory.agda), [DiffusionSeeds](SourceInputs/DiffusionSeeds.agda), [SeededSchedule](SourceInputs/SeededSchedule.agda), [SeededConfigured](SourceInputs/SeededConfigured.agda), [SourcePolicyBoundaries](SourceInputs/SourcePolicyBoundaries.agda) and the [Schedule](SourceInputs/Schedule.agda) helper. [SourcePolicyOutbound](SourceInputs/SourcePolicyOutbound.agda) and [SourcePolicyInbound](SourceInputs/SourcePolicyInbound.agda) are the complete source-policy runs; their numbered parts recheck each original edge under the 5/120 profile. See the [gate audit](docs/source/GateAudit.md). |
+| [Variants/](Variants/) | Design variants, excluded from the unrestricted source profile: [OwnedCallers](Variants/OwnedCallers.agda) (no raw foreign CM call starts), [ServerOwnedWorkers](Variants/ServerOwnedWorkers.agda) (own and join admission workers; insufficient, with counterexamples) and [ServerOwnedHandlers](Variants/ServerOwnedHandlers.agda) (adds a historical handler registry and second shutdown sweep). See the [design contract](docs/design/DesignContract.md) and [branch matrix](docs/source/BranchMatrix.md#later-design-variants-and-proof-only-additions). |

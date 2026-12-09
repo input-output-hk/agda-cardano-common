@@ -4,7 +4,6 @@ Update the same Beamer source for each briefing. The build writes the PDF at a
 stable path. Keep the briefing date on the title slide.
 
 - [Editable Beamer source](progress.tex)
-- [Built PDF](../../output/pdf/connection-management-progress.pdf)
 - [Numbered proof, finding and progress catalogues](../reviews/README.md)
 - [Timeout, deadlock, and livelock findings](../CM_Summary.md#5-timeout-deadlock-and-livelock)
 

@@ -60,8 +60,7 @@ including draining. Server sends have no such cap; their Block hash or BlockTxs
 count must still match the request. Thus server sends of a 700000-byte Block or
 a requested 17143-transaction reply above `txsCap` are accepted, while those
 client receives are rejected with `wire:` diagnostics. See the
-[stage-2 scope and reporting limits](../../Replay/README.md#stage-2-positional-model-and-replay-follow-ups)
-and [D5 and the stage-2 outcome](../../../../docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md#stage-2-outcome).
+[stage-2 scope and reporting limits](../../Replay/README.md#stage-2-positional-model-and-replay-follow-ups).
 
 **Stage 3D decoder caps.** The model producer receives then stops on a
 non-`decodable` transaction request: offsets must be strictly ascending and
@@ -107,10 +106,8 @@ statements, application carriers, pipe/replay spec and peer states.
 `Negative/FetchWedge.wedge-stuck` now concerns the retained blocking copy
 `ebServeBodyBlocking`; `wedge-throws` witnesses the shipped server consuming a
 negative read and stopping in the same scenario, at thread/store-pair scope.
-See the [Leios account](../../Parametric/Leios/README.md#stage-3bc-behavior),
-[counted bridge scope](../../Replay/README.md#stage-3bc-server-throw-and-stage-3d-counted-bridges),
-[stage-3B+C outcome](../../../../docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md#stage-3bc-outcome), and
-[stage-3E outcome and measurements](../../../../docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md#stage-3e-outcome).
+See the [Leios account](../../Parametric/Leios/README.md#stage-3bc-behavior)
+and [counted bridge scope](../../Replay/README.md#stage-3bc-server-throw-and-stage-3d-counted-bridges).
 These checks preserve model safety and no-livelock results; they do not establish
 delivery liveness, validity or implementation-wide conformance.
 

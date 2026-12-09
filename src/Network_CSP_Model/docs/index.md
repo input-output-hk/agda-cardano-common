@@ -1,7 +1,6 @@
 # Documentation index
 
-Start with the [library overview and setup](../README.md). For the active goal,
-acceptance evidence and next task, use [PROJECT_STATE.md](../PROJECT_STATE.md).
+Start with the [library overview and setup](../README.md).
 Topic pages below carry the maintained explanations; dated audits preserve the
 investigation history.
 
@@ -49,11 +48,13 @@ none substitutes for the others.
 
 | Topic | Reading entry point |
 | --- | --- |
-| Network assembly and mini-protocol coverage | [Module map](../Cardano_network/README.md), [protocol scope and claims](../Cardano_network/mini-protocols.md) |
+| Network assembly and mini-protocol coverage | [Module map](../Cardano_network/README.md), [protocol scope and claims](../Cardano_network/mini-protocols/node2node/model-notes.md) |
 | Medium refinement, equivalence and sanity probes | [Network verification](../Cardano_network/NetworkVerification/README.md) |
 | Four-node liveness routes | [Liveness overview](../Cardano_network/FourNode/Liveness/README.md); separate [LTL assumptions/status](../Cardano_network/FourNode/Liveness/LTL/BLOCKLIVENESS_STATUS.md) and [CSP-refinement assumptions/status](../Cardano_network/FourNode/Liveness/CSP_Refinement/STABR_STATUS.md) |
 | Parametric Leios systems and proof boundaries | [Leios overview](../Cardano_network/Parametric/Leios/README.md) |
 | Send priority | [Priority model](../Cardano_network/Priority/README.md) |
+| Upstream LeiosFetch defects | [LeiosFetch kernel findings](../Cardano_network/LeiosFetchKernel/README.md#findings); write-ups for [F1](../Cardano_network/LeiosFetchKernel/docs/issue-F1-duplicate-acquisition.md), [F2](../Cardano_network/LeiosFetchKernel/docs/issue-F2-unservable-offer.md), [F3](../Cardano_network/LeiosFetchKernel/docs/issue-F3-stop-at-full-depth.md), [F5](../Cardano_network/LeiosFetchKernel/docs/issue-F5-stale-queued-requests.md) and [F10](../Cardano_network/LeiosFetchKernel/docs/issue-F10-certrb-declared-size.md) |
+| Mini-protocol trace replay | [Replay overview](../Cardano_network/Replay/README.md), [usage guide](../Cardano_network/Replay/USAGE.md) |
 
 Use each area's own baseline and theorem premises. In particular, local
 postulate freedom, imported assumptions, no livelock and possible delivery

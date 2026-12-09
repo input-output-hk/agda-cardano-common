@@ -18,13 +18,14 @@ arriving, no Leios load":
 A standalone model in the style of `GovernorWedge/`: stdlib, `Process_Trees`, `CSP.Operators`,
 `Semantics.{LTS,Failures,LTL.*}` only. It does not import `Cardano_network`. Each hot
 mini-protocol is abstracted to its **termination behaviour after `Terminate`**. The
-LeiosNotify abstractions are justified in comments by the existing results (`blk-stall`
-for pre-PR; `LeiosNotifyPipelinedProps.pblk-afterQuit` for post-PR); a formal refinement
-link to those modules is out of scope (see §8).
+LeiosNotify abstractions are modelling assumptions: pre-PR, once RequestNext has been sent
+to a silent server the client is stuck and cannot quit; post-PR, once MsgQuit has been sent
+the quit completes without any Leios reply (pipelining depth 1). A formal refinement link to
+a peer model is out of scope (see §8).
 
 Not modelled: data content, the inbound governor (covered by `GovernorWedge/`), the
-established protocols beyond "they keep running" (`LeiosNotifyIsolation` covers that),
-churn, backoff, peer-sharing.
+established protocols beyond "they keep running" (assumed unaffected by a terminated
+LeiosNotify), churn, backoff, peer-sharing.
 
 ## 3. Events
 
@@ -52,7 +53,7 @@ Each hot protocol, from the moment `demote` writes `Terminate`:
 | TxSubmission2 | waiting in `StIdle`: `txReq → ret TX` | `TxOut:131-145`, `TxCodec:84` |
 | LeiosFetch | `ret LF` (nothing in flight in the scenario) | `LDL:726-734` |
 | LeiosNotify, pre-PR | requests outstanding: `lnReply → (… → ret LN)`; no other way out | `LN:525-533`, `LN:214` |
-| LeiosNotify, post-PR | `quit → lnQuitDone → ret LN` (no environment event needed) | PR 2344; `LeiosNotifyPipelined*` |
+| LeiosNotify, post-PR | `quit → lnQuitDone → ret LN` (no environment event needed) | PR 2344 (modelling assumption) |
 
 `Hot v = ChainSync ⦀ BlockFetch ⦀ TxSub ⦀ LeiosFetch ⦀ LeiosNotify v`, for `v ∈ {pre, post}`.
 
@@ -68,7 +69,7 @@ event that may fire at any time before `warm` (untimed model; same device as
 
 ## 5. Properties
 
-Notation: runs are the LTL library's maximal runs (`Trace`), as in `LeiosNotifyQuitLive`.
+Notation: runs are the LTL library's maximal runs (`Trace`).
 
 - **(D1) Pre-PR, no Leios load: Warm is unreachable.** For `Sys pre` with `Env` never
   offering `lnReply`: no trace contains `warm`. Every maximal run that does not deadlock
@@ -78,7 +79,7 @@ Notation: runs are the LTL library's maximal runs (`Trace`), as in `LeiosNotifyQ
   - (D2a) In every reachable state of `Sys post` before `tmo`, a trace leading to `warm`
     exists, using only `block`, `txReq` and protocol-internal events.
   - (D2b) Every maximal run of `Sys post` that is fair for `block` and `txReq` (weak
-    fairness, using `PFair` from `LeiosNotifyQuitLive`) and in which `tmo` does not fire
+    fairness) and in which `tmo` does not fire
     reaches `warm`.
 - **(D3) The remaining blockers (finding).** Post-PR, Warm is still unreachable if
   - `Env` never offers `txReq` (the remote TxSubmission2 never sends a blocking request), or
@@ -112,8 +113,8 @@ two postulates; D2b may import it).
 
 ## 8. Open points / later
 
-- Formal refinement link from the abstract LeiosNotify processes to the real peer models
-  (`LeiosNotifyQuit.blk-stall`, `LeiosNotifyPipelinedProps.pblk-afterQuit`).
+- Formal refinement link from the abstract LeiosNotify processes to a peer model that
+  discharges the §2 assumptions (pre-PR stall, post-PR quit without a Leios reply).
 - TxSubmission2 inbound policy: whether the remote can withhold `txReq` indefinitely is
   not traced (RESEARCH.md §5); D3 only shows the consequence if it does.
 - ChainSync's `StMustReply` limit (601–911 s) exceeds `deactivateTimeout` (300 s); the

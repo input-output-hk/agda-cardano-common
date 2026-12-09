@@ -1,8 +1,7 @@
 {-# OPTIONS --guardedness #-}
 
 ------------------------------------------------------------------------
--- Cardano network example — THE LOOPING RELAY NODE LOGIC (§4.3 of
--- `docs/superpowers/specs/2026-08-11-n-node-network-properties-design.md`).
+-- Cardano network example — THE LOOPING RELAY NODE LOGIC.
 --
 -- `Parametric.Node` supplies the *scaffolding* — `node n lg = linkBundles
 -- n ∥⇘ apiES ⇙ lg` — but leaves `lg` open; the only witnesses so far are

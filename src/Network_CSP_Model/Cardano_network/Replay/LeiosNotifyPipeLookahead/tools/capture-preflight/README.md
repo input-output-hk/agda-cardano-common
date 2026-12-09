@@ -23,9 +23,9 @@ contains these entries in `testnet/config/config.json`:
 
 The four specific `Silence` entries must be considered when inspecting the
 actual runtime configuration; observing the parent `Debug` setting is not enough.
-The [example overlay](notify-debug-overlay.example.json) changes those four
-entries to explicit `Debug` and `maxFrequency: 0`. It is an **unapplied fragment**,
-not a standalone node config. Merge the entries into a copy of the actual build's
+To log them, change those four entries to explicit `Debug` and
+`maxFrequency: 0` as an **unapplied fragment**, not a standalone node config.
+Merge the entries into a copy of the actual build's
 configuration, retaining its other fields, namespace spellings and backend
 settings. Review the effective tracer configuration and confirm emitted events
 with the preflight before a long capture. No external config is edited here.

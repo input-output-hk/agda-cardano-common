@@ -29,9 +29,7 @@ is unchanged. See [LogProcessing](LogProcessing/README.md#devnet-captures-withou
 for the capture requirements and command.
 
 Paired ChainSync, LeiosNotifyP, LeiosFetchP, BlockFetch and TxSubmission2 replay checks communication consistency between explicitly
-paired opposite endpoints. The [implementation note](../../../docs/notes/paired-chainsync-replay.md)
-documents its input grammar, certificates, tracer boundary and limitations;
-the [plan](../../../docs/specs/paired-trace-replay-plan.md) tracks remaining work.
+paired opposite endpoints.
 
 ## Current-schema LeiosFetch replay (2026-11-11)
 
@@ -79,9 +77,7 @@ all-offset chunked requests, and client stops on oversized or mismatched EBs and
 failed reply checks. A client-thread stop also silences that link's shared Notify
 client. See the [Leios behavior and scope](../Parametric/Leios/README.md#stage-3bc-behavior).
 Application carriers, peer states, `LeiosFetchPipe`, the replay spec, node-level
-safety and no-livelock statements are unchanged. The
-[stage-3B+C outcome](../../../docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md#stage-3bc-outcome)
-records the helper changes, accepted rulings and measured checks.
+safety and no-livelock statements are unchanged.
 
 Only a **client Send** of BlockTxsRequest requires `T (canonical (offsets b))`:
 every decoded offset is below `maxTxs` (`17142`). The diagnostic is
@@ -325,8 +321,7 @@ The [silenced observation](LeiosNotifyPipeLookahead/README.md#silenced-observati
 and Votes (Leios testnet config `614b10d2`). Its local verdicts are exact for the
 erased languages. A paired `undetermined` means only that the canonical
 reconstruction failed; it is not a refutation. Under it, the
-[October 29 capture](../../../docs/notes/leiosnotify-silenced-capture-replay.md)
-is accepted as a prefix in every local session and literal pair. That is weak
+October 29 capture is accepted as a prefix in every local session and literal pair. That is weak
 conformance evidence: silenced acceptance constrains only the Quit/Canceled/Done
 order and, in pairs, FIFO consistency of the visible replies. It is not
 full-observation acceptance.
@@ -382,8 +377,6 @@ or a TxHash inhabitant for TxSubmission2. The PTree-to-replay direction needs
 neither. The final observation still erases payload contents beyond the
 retained control fields. These are explicit peer/FIFO products, with no claim
 about the existing node/mux assembly or Haskell refinement.
-See [the paired control note](../../../docs/notes/paired-control-replay.md)
-for examples, observation limits and validation.
 
 ## Exact-field paired Notify bridge
 
@@ -393,8 +386,7 @@ all depths. Its native peer/FIFO target uses `LeiosNotifyExactParams.exactParams
 summary carriers preserve every normalized Notify field, including ordered and
 repeated vote entries. This is a concrete representation of retained summaries,
 not a full-block or signature-validity theorem, nor an arbitrary-Params bridge.
-Fetch's exact-field composed bridge remains open. See the
-[exact Notify bridge note](../../../docs/notes/leiosnotify-exact-paired-bridge.md).
+Fetch's exact-field composed bridge remains open.
 
 ## Paired LeiosNotifyP and LeiosFetchP
 
@@ -416,8 +408,7 @@ by an exact weak-language normalization theorem.
 correspondence:** they erase some fields checked here, and
 the original Notify peers still alternate at depth one. The new
 `LeiosNotifyPipe` extension now has local kind/direction equivalence at every
-depth, with explicit native payload witnesses for completeness. See the
-[bounded Notify bridge note](../../../docs/notes/leiosnotify-pipeline-bridge.md).
+depth, with explicit native payload witnesses for completeness.
 The next layer now supplies actual peer/FIFO PTree compositions using the
 shared `CSP/AsyncPair` library, with proved operational trace correspondence.
 Fetch additionally has a store-backed target and inherited projected server
@@ -425,8 +416,6 @@ legality; a formal counterexample shows why its unconstrained bare server
 cannot be used directly for checker soundness. Those older target scopes still require exact log-observation and joint
 completeness proofs; the separate summary-preserving Notify result above
 provides both for its explicitly stated native instance.
-See [the Leios paired note](../../../docs/notes/paired-leios-replay.md) for
-input examples, manifest grammar, exact fields, proofs and validation.
 
 ## Paired ChainSync pilot
 
@@ -483,8 +472,7 @@ inhabited PTree witnesses and negative controls.
 adaptation now includes this protocol by default and fails precisely when
 blocking or reply-emptiness evidence is missing. An enriched tracer can supply
 those fields. Use `--exclude-txsubmission2` explicitly to normalize only the
-other protocols. See [the TxSubmission2 note](../../../docs/notes/txsubmission2-replay.md)
-for the pinned sources, exact grammar, validation and devnet coverage audit.
+other protocols.
 
 ## ChainSync client and server
 
@@ -515,8 +503,6 @@ termination; wire Done remains visible. These are standalone-peer results.
 The current adapter still lacks a verified
 boundary for mini-protocol restarts on surviving connections: two supplied
 devnet streams reject a new FindIntersect after an outstanding AwaitReply.
-See [the ChainSync note](../../../docs/notes/chainsync-replay.md) for exact source
-pins, transition rules, checks, snapshot hashes and rejection analysis.
 
 ## Module naming
 
@@ -543,6 +529,35 @@ The naming cleanup changes module paths and imports only; it does not change
 protocol definitions, theorem statements, CLI arguments, or log formats.
 Downstream Agda imports must use the new names; there are no compatibility
 modules at the old paths.
+
+### Module map
+
+Modules not described elsewhere in this README, by protocol. The suffixes are
+used uniformly:
+
+- `*Paired{Model,Trace,Parts,Packets,Canonical,Sound}`: the composed peer/FIFO
+  bridge. `Model` connects the existing peer PTrees through two initially empty
+  exact-payload FIFOs; `Trace`/`Parts` instantiate the protocol-independent
+  composition proofs (finite traces and single steps); `Packets` relates
+  full-payload medium traces to the control-only queue abstraction; `Canonical`
+  supplies compatible erased payload witnesses for both peers; `Sound` is
+  soundness of that product for paired replay.
+- `*Paired{Report,Parse}`, `PairedParse`, `PairedReport`: the shared fresh-pair
+  input grammar (endpoint and source line retained) and source-mapped paired
+  verdict reporting.
+- `*ClientParts` / `*ServerParts` / `*StepView`: structural inversion and
+  forward steps of an existing PTree, or an inductive view of the functional
+  replay transitions, used by the bridges.
+- `*Tests`, `*BridgeTests`, `*ModelTests`: inhabited runs and negative controls
+  for the module of the same stem.
+
+| Protocol | Modules |
+| --- | --- |
+| BlockFetch | `BlockFetchPaired{Model,Trace,Parts,Packets,Canonical,Sound,Report}`, `BlockFetchClientParts`, `BlockFetchServerReport` (standalone server reporting), `BlockFetch{Client,Server,Interleaved,Paired,PairedBridge}Tests` |
+| ChainSync | `ChainSyncPaired{Model,Trace,Parts,Packets,Canonical,Sound,Parse,Report}`, `ChainSyncClientParts`, `ChainSyncStepView`, `ChainSync{,Paired,PairedBridge}Tests` |
+| TxSubmission2 | `TxSubmission2Paired{Model,Trace,Parts,Packets,Canonical,Sound,Report}`, `TxSubmission2ServerParts`, `TxSubmission2StepView`, `TxSubmission2Parse` (strict control grammar), `TxSubmission2{,Paired,PairedBridge}Tests` |
+| LeiosNotifyP | `LeiosNotifyPaired{Model,Trace,Parts,Session,Report}`, `LeiosNotifyExact{Observation,Packets,Canonical,Local,Sound}` (the exact-field bridge above), `LeiosNotifyPipeParts` (bounded peer phase steps), `LeiosNotifyParse`, `LeiosNotify{Paired,PairedModel,PairedBridge,PipeBridge}Tests` |
+| LeiosFetchP | `LeiosFetchPaired{Model,Trace,Parts,Session,Report}`, `LeiosFetchPairedStoreModel` (store-backed server composition), `LeiosFetchDecide` (τ-accessibility certificate for the session spec), `LeiosFetchObservationTransport`, `LeiosFetchWireBridge`, `LeiosFetchClientParts`, `LeiosFetchOutParts`, server-soundness pieces `LeiosFetchServer{Probe,Rel,SimEv}`, `LeiosFetchInterleavedReport`, `LeiosFetch{,Decide,Wire,Words,Paired,PairedModel,PairedStore}Tests` |
 
 ## BlockFetch client and server
 
@@ -587,13 +602,12 @@ existing one/two-bound forms retain those defaults for omitted arguments.
 role-specific entry points; the latter still rejects a depth argument.
 
 Each product component is checked independently. Acceptance does not match
-one endpoint's sends to another endpoint's receives. See [the BlockFetch implementation note](../../../docs/notes/blockfetch-pipeline.md)
-for source pins, theorem scope and testing commands.
+one endpoint's sends to another endpoint's receives.
 
 ## One model for interleaved sessions
 
 `Sessions.agda` folds the generic heterogeneous product in
-`Semantics/Replay/Interleave.agda` into a finite session model. The manifest
+`Semantics.Replay.Interleave` (csp-ptree) into a finite session model. The manifest
 fixes each session's role and initial state. A tagged event changes only its
 session; a silent step advances one component. Each component retains its own
 protocol state and applicable bound; no event can consume another session's
@@ -649,8 +663,7 @@ cannot certify it: the first observed announcement has no request credit.
 No requests are synthesized. The lookahead checker's silenced observation
 accepts the same capture as prefixes, with the weaker meaning described in
 [Lookahead Notify replay](#lookahead-notify-replay). Fetch replies missing hash/slot/bitmap fields are
-a separate input limitation. See [the shutdown note](../../../docs/notes/leiosnotify-quit-cancel.md) for the
-validation record and capture results.
+a separate input limitation.
 
 ## Configurable Notify pipeline depth (2026-10-14)
 

@@ -83,10 +83,8 @@ performance or deployed implementation refinement.
 ## Raw capture preparation and correspondence
 
 Start with the [capture preflight guide](capture-preflight/README.md). The
-inspected local testnet config silences RequestNext and Votes in both directions;
-the [example overlay](capture-preflight/notify-debug-overlay.example.json) is an
-unapplied fragment for review against the actual deployed configuration. The
-strict October 29 rescan confirms the old missing-request diagnosis, without
+inspected local testnet config silences RequestNext and Votes in both directions.
+The strict October 29 rescan confirms the old missing-request diagnosis, without
 attributing that capture to the inspected config or rejecting the protocol.
 
 The [raw helper guide](raw-input/README.md) specifies the accepted envelope,
@@ -114,9 +112,8 @@ manifest format; it takes the endpoint fields `node`, `connection`, `generation`
 manifest. Pairing and fresh/ordered/lossless assertions must have an operator's
 stated basis. Keep unknown deployed revisions unknown.
 
-Copy the [raw bindings example](raw-replay-bindings.example.json), retain exactly
-the roles in the replay manifest, and replace selectors/maps with the actual
-selection. Detailed-map paths resolve relative to this bindings file. Then run:
+In the raw bindings file, retain exactly the roles in the replay manifest and
+use selectors/maps for the actual selection. Detailed-map paths resolve relative to this bindings file. Then run:
 
 ```sh
 python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/replay_raw_lookahead.py \

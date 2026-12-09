@@ -45,7 +45,7 @@ Three workstreams can proceed safely:
 CM-SF2 and CM-SF3 are serialized with CM-SF1 because they edit the same mux/tracer
 constructors, branches and exhaustive proof cases. Design and source inspection
 can run concurrently; semantic mutations cannot. The coordinator owns integration,
-acceptance review, this plan and PROJECT_STATE.md.
+acceptance review and this plan.
 
 **Run one Agda process at a time across all workstreams.** Validation requires an
 explicit coordinator handoff. Agents may search, edit disjoint files and perform

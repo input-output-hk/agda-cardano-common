@@ -16,9 +16,7 @@ both directions) — KeepAlive/TxSubmission/Leios are unconfigured, so no peers
 or medium cells are instantiated for them. `A` produces a block; it is
 announced (ChainSync) and served (BlockFetch) to `B` and `C`, which relay it
 onward to `D`. Each node's mini-protocol peers are *API-driven*: application
-logic engages their `apiCS`/`apiBF` events to advance the protocol FSMs. See
-the design doc
-`docs/superpowers/specs/2026-07-03-four-node-scenario-node-logic-design.md`.
+logic engages their `apiCS`/`apiBF` events to advance the protocol FSMs.
 
 ```agda
 {-# OPTIONS --guardedness #-}

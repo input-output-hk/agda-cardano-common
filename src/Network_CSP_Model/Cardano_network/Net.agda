@@ -66,8 +66,7 @@ Link = Fin numLinks
 -- the carrier `ApiPCar m` is computed from the *value* `m`, so the index
 -- is small — no `--large-indices` (which Agda 2.8 deems unsafe). Event
 -- identity (and hence `Net_Api-≟`) is `Link`/`Dir` + tag only; the
--- payload lives in the carrier, not the identity. See
--- `docs/superpowers/specs/2026-06-24-carrier-indexed-api-design.md`.
+-- payload lives in the carrier, not the identity.
 ------------------------------------------------------------------------
 
 -- KeepAlive: SendKAMsgKeepAlive.Cookie / SendKAMsgDone /

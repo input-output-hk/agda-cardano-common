@@ -48,7 +48,6 @@ open import Cardano_network.Base
 -- PROJECTION in the 62 modules that `open Params p` AND `open import Data p` (measured
 -- at `Net.agda:50`, `numLinks`).  `Tx` is therefore taken from `Params` by the modules
 -- that used to take it from here; only the plain alias `DecEq-Tx` below is re-exported.
--- see docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md, decision D5
 open Params p
 
 ------------------------------------------------------------------------
@@ -77,7 +76,6 @@ data Vote : Set where
 -- A TX BITMAP: a finite set of OFFSETS into an endorser block's tx-reference table
 -- `LeiosParams.ebTxs`.  The prototype's `TxBitmaps = [(Word16, Word64)]` is a COMPRESSED
 -- bitmap; compression is representation, not protocol, so the model carries the offsets.
--- see docs/specs/2026-11-11-leiosfetch-upstream-alignment-design.md, decision D5
 TxBitmap : Set
 TxBitmap = List ℕ
 

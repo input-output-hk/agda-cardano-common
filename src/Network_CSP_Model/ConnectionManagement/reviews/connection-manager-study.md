@@ -251,7 +251,7 @@ Generic trace, interrupt, renaming, parallel, iteration and divergence laws shou
 
 For each reused item, record its original assumptions and whether it is an independent utility, an adapted definition, a proof technique, or a scenario to re-establish. Recheck its validity against the pinned implementation. Historical witnesses do not automatically become reachable executions of the combined model. [L1], [L2]
 
-The earlier comparisons with pipelined Notify and Leios safety/liveness developments remain background references, not implementation dependencies or transferred theorems. [L3], [L4], [L5]
+The earlier comparisons with Leios safety/liveness developments remain background references, not implementation dependencies or transferred theorems. [L4], [L5]
 
 ## 10. Properties for finding problems
 
@@ -367,11 +367,10 @@ All GitHub references below use the revisions studied. Local links point to the 
 [S19]: https://github.com/IntersectMBO/ouroboros-network/blob/96ee6e0e689770b5a3d664c59f2d13b05c5d9c4d/ouroboros-network/framework/tests-lib/Test/Ouroboros/Network/ConnectionManager/Utils.hs
 [L1]: ../../GovernorWedge/README.md
 [L2]: ../../HotDemotion/README.md
-[L3]: ../../Cardano_network/Parametric/Leios/LeiosNotifyPipelined.agda
 [L4]: ../../Cardano_network/Parametric/Leios/README.md
 [L5]: ../../Cardano_network/Parametric/Leios/NoLivelock/NoLivelockL.agda
 
-Reference key: S0 specification; S1 dependency pin; S2–S4 CM maps, states, and core; S5–S7 IG and notification queue; S8–S10 peer actions, policies, and mux; S11–S13 Leios protocols and integration; S14–S15 registries; S16 assertion configuration; S17 base bundle; S18–S19 simulator tests; S20–S23 Server and OG; S24–S26 peer monitoring, map-lock semantics and IG batch/shutdown. L1–L5 identify the local developments discussed above.
+Reference key: S0 specification; S1 dependency pin; S2–S4 CM maps, states, and core; S5–S7 IG and notification queue; S8–S10 peer actions, policies, and mux; S11–S13 Leios protocols and integration; S14–S15 registries; S16 assertion configuration; S17 base bundle; S18–S19 simulator tests; S20–S23 Server and OG; S24–S26 peer monitoring, map-lock semantics and IG batch/shutdown. L1, L2, L4 and L5 identify the local developments discussed above.
 
 [S20]: https://github.com/IntersectMBO/ouroboros-network/blob/96ee6e0e689770b5a3d664c59f2d13b05c5d9c4d/ouroboros-network/framework/lib/Ouroboros/Network/Server.hs
 [S21]: https://github.com/IntersectMBO/ouroboros-network/blob/96ee6e0e689770b5a3d664c59f2d13b05c5d9c4d/ouroboros-network/lib/Ouroboros/Network/PeerSelection/Governor.hs

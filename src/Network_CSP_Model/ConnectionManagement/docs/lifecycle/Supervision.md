@@ -373,7 +373,7 @@ pins, injected contracts, IO/IOSim distinctions and their finite evidence limits
 | Agent A — acquisition profile | Audit initialized outbound acquisition profiles/writers and expose a small actual-event origin interface; keep prefix/effect proofs independent of birth inversion. |
 | Agent B — thin composition | Compose the justified outbound branch with automatic reconstruction, retaining the actual prefix, fork and suffix and the explicit profile boundary. |
 | Agent C — controls/evidence | Prepare concrete outbound/interference controls under `/tmp`; preserve the preloaded acquisition control and scope source claims to their pinned evidence. |
-| Coordinator — integration/checks | Own shared APIs, the dependent `Negative/ServerPeersOrigins.agda` endpoint, docs/index and `PROJECT_STATE.md`; serialize checks and integrate the batch. |
+| Coordinator — integration/checks | Own shared APIs, the dependent `Negative/ServerPeersOrigins.agda` endpoint and docs/index; serialize checks and integrate the batch. |
 
 Parallelize disjoint proof editing, source reading and lightweight evidence work.
 **Run one Agda process at a time** from this library root with bounded heap/cgroup
@@ -389,7 +389,7 @@ This section begins the historical implementation record, starting with SI1/SI2.
 Dated “next,” “current” and “uncommitted” statements below retain their original
 checkpoint meaning. Increments 45–52 were subsequently committed in `6878713`;
 use the [current overview](#current-composed-lifecycle-certificates) for reconciled
-claims and [PROJECT_STATE.md](../../../PROJECT_STATE.md) for continuation.
+claims.
 
 `GovernorPool` couples the ordinary `Subsystem` and production peer-policy stage
 to `JobPoolLifecycle Body`. Successful raw fork/register, body-return, queue and
@@ -7684,8 +7684,8 @@ At the round-three checkpoint the remaining proof gaps were:
 These are unproved invariants, not checked counterexamples or claimed model
 limitations. CM-I4c is not fully proved. No existing theorem statement, model
 rule, initializer or source pin was changed. The only existing Agda file edited
-is the owned round-two fixture, by adding certificates. `PROJECT_STATE.md` and
-unrelated user files remain unchanged.
+is the owned round-two fixture, by adding certificates. Unrelated user files
+remain unchanged.
 
 Round-three final validation (Agda 2.8.0, serial, required RTS limits):
 
@@ -10280,7 +10280,7 @@ the seven final invocations. No memory stop or final warning occurred.
 
 One-file local proof audit: zero findings; `git diff --check` passes. All new
 local Markdown filesystem targets resolve. The wider changed-document link scan
-finds two pre-existing links to missing `plan2.md` (in PROJECT_STATE and GateAudit);
+finds two pre-existing links to missing `plan2.md` (one in GateAudit);
 no plan file was invented or historical link silently rewritten. No existing Agda source changed, no theorem statement
 was weakened, and no postulate, hole or unsafe pragma was added. The audit is
 a local static scan, not a transitive term-level axiom audit. The heavy queue
@@ -10607,8 +10607,8 @@ Local proof audit: **nine files / zero findings** (no new holes/postulates/trust
 primitives/unsafe pragmas); this is not a transitive term-level axiom audit.
 Existing Agda source diff is empty. `git diff --check` and all nine new-source
 whitespace scans pass. Five-page local path checking covers **1,204 targets**
-and finds only the two historical missing `plan2.md` references (PROJECT_STATE
-and GateAudit); no new missing local target. The new increment-95 fragment links
+and finds only the two historical missing `plan2.md` references (one
+in GateAudit); no new missing local target. The new increment-95 fragment links
 resolve; external URLs were not fetched. No pre-existing source imports the
 new fixtures, so existing heavy reverse closures are not invalidated.
 
@@ -10891,7 +10891,7 @@ progress and complete node shutdown are not asserted.
 ### Files to commit (increment 96)
 
 Exactly **43 paths**, relative to `Network_CSP_Model`: 37 new Agda modules and
-six tracked documentation files. `PROJECT_STATE.md` remains locally ignored.
+six tracked documentation files.
 
 ```text
 ConnectionManagement/BranchMatrix.md
@@ -11505,8 +11505,8 @@ The requested Haskell branch creation failed because `.git` is mounted
 read-only; HEAD remains detached at the pin. No local branch/commit or push was
 made. The edited source is durable and the standalone patch is saved. No git
 command ran in the Agda repository, and no configuration symlink was changed.
-The user's read-only scope for other Agda-repo files leaves `PROJECT_STATE.md`
-and the existing index unchanged; this increment is the continuation record.
+The user's read-only scope for other Agda-repo files leaves the existing
+index unchanged; this increment is the continuation record.
 
 Exact Agda-repository files to commit:
 

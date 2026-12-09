@@ -5,8 +5,7 @@
 --
 --   * DISPOSABLE.  Imported by NOTHING; deleted after the findings are
 --     harvested into the real campaign.  `--allow-unsolved-metas` /
---     postulates are permitted HERE ONLY (per the spike design doc
---     docs/superpowers/specs/2026-07-15-fournode-liveness-spike-design.md).
+--     postulates are permitted HERE ONLY.
 --   * NEVER steps `breakableSystem` or any whole-node composite (the
 --     documented ≈2.5 min / ≈20 GB single-step wall) — all probing is on
 --     the generic layer, on `deadlock`, or on hand-built frames.
