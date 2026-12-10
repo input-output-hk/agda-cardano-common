@@ -14,12 +14,8 @@
 -- (`produce-OO-api`, the produce analogue of M1's `consume-OO-api`) is
 -- also proved here.
 --
--- What is NOT here (and is the remaining M3 obligation): the flipped
--- BUNDLE bisim `miniProtocols l lo hi ≈DR specBundleFlip l`.  The eight
--- per-peer ≈DR proofs bake their dir literal (`Tks l = … kaSnxt l lo`,
--- relation ctors carry `l lo`/`l hi`), so they must be re-established at
--- the flipped dir (server at hi, client at lo) — a mechanical dir-swap
--- copy of the M1 peer-bisim modules, cf. the M3 report handoff.
+-- `PipePairAssemblyFlip` combines the twelve flipped per-peer proofs into
+-- the bundle bisim `miniProtocols l lo hi ≈DR specBundleFlip l`.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)
@@ -59,7 +55,9 @@ open import Cardano_network.NetworkVerification.Liveness.NodeDOffers
         ; kaClientSpec-onLink; kaServerSpec-onLink
         ; csClientSpec-onLink; csServerSpec-onLink
         ; bfClientSpec-onLink; bfServerSpec-onLink
-        ; tsClientSpec-onLink; tsServerSpec-onLink )
+        ; tsClientSpec-onLink; tsServerSpec-onLink
+        ; lnClientSpec-onLink; lnServerSpec-onLink
+        ; lfClientSpec-onLink; lfServerSpec-onLink )
 
 module Cardano_network.NetworkVerification.Liveness.NodeAOffers where
 
@@ -72,7 +70,7 @@ linkAB≢linkAC ()
 -- PRODUCE-side driver confinement (the produce analogue of `consume-OO-api`).
 ------------------------------------------------------------------------
 
--- the produce driver confines TIGHTLY to apiES (only apiCS/apiBF fire; all ∈ apiES)
+-- the produce driver confines to apiES, including the two driven done callbacks
 produce-OO-api : (l : Link) (d : Dir) (blk : Block₃)
                → OffersOnly apiAlpha (produce l d blk)
 produce-OO-api l d blk =
@@ -83,7 +81,9 @@ produce-OO-api l d blk =
           (λ _ →
             OffersOnly-Output tt
               (OffersOnly-Output tt
-                (OffersOnly-Output tt OffersOnly-Skip))))))
+                (OffersOnly-Output tt
+                  (OffersOnly-Prefix₀ (λ _ → tt)
+                    (OffersOnly-Prefix₀ (λ _ → tt) OffersOnly-Skip))))))))
 
 -- the consume BODY confines to apiES (= the left leg of M1's `consume-OO-api`,
 -- exposed without the trailing `>> Skip` so the bind-coupled relay can reuse it)
@@ -115,9 +115,11 @@ specBundleFlip l =
   kaClientSpec l lo ⦀ (kaServerSpec l hi
     ⦀ (csClientSpec l lo ⦀ (csServerSpec l hi
     ⦀ (bfClientSpec l lo ⦀ (bfServerSpec l hi
-    ⦀ (tsClientSpec l lo ⦀ tsServerSpec l hi))))))
+    ⦀ (tsClientSpec l lo ⦀ (tsServerSpec l hi
+    ⦀ (lnClientSpec l lo ⦀ (lnServerSpec l hi
+    ⦀ (lfClientSpec l lo ⦀ lfServerSpec l hi))))))))))
 
--- the flipped spec bundle offers only link-`l` events (8-fold OffersOnly-⦀)
+-- the twelve-peer flipped spec bundle folds OffersOnly-⦀ over one link alphabet
 specBundleFlip-onLink : (l : Link) → OffersOnly (apiLinkAlpha l) (specBundleFlip l)
 specBundleFlip-onLink l =
   OffersOnly-⦀ (kaClientSpec-onLink l lo)
@@ -126,4 +128,8 @@ specBundleFlip-onLink l =
     (OffersOnly-⦀ (csServerSpec-onLink l hi)
     (OffersOnly-⦀ (bfClientSpec-onLink l lo)
     (OffersOnly-⦀ (bfServerSpec-onLink l hi)
-    (OffersOnly-⦀ (tsClientSpec-onLink l lo) (tsServerSpec-onLink l hi)))))))
+    (OffersOnly-⦀ (tsClientSpec-onLink l lo)
+    (OffersOnly-⦀ (tsServerSpec-onLink l hi)
+    (OffersOnly-⦀ (lnClientSpec-onLink l lo)
+    (OffersOnly-⦀ (lnServerSpec-onLink l hi)
+    (OffersOnly-⦀ (lfClientSpec-onLink l lo) (lfServerSpec-onLink l hi)))))))))))
