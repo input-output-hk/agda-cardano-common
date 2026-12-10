@@ -920,6 +920,85 @@ tsServerSpec : Link → Dir → NetTree
 tsServerSpec l d = tableSpec (record { isFin = tsSfin ; nxt = tsSnxt l d }) tsInit
 
 ------------------------------------------------------------------------
+-- LeiosNotify server (producer) spec (dir sv; sends stamped FromResponder):
+-- await a request off the wire, then either terminate (Done) or deliver
+-- exactly one of the four api-chosen notifications, returning to idle.
+-- Mirrors `LeiosNotify.serverStep` renamed through `ιLN`.
+------------------------------------------------------------------------
+
+-- LN server positions
+data LNsPos : Set where
+  lnsIdle  : LNsPos               -- awaiting a request from the wire
+  lnsBusy  : LNsPos               -- offer the four notification api triggers
+  lnsDdone : LNsPos               -- the server-local done event
+  lnsWann  : Header → LNsPos      -- wire-send of MsgLNBlockAnnouncement h
+  lnsWoff  : Point → LNsPos       -- wire-send of MsgLNBlockOffer q
+  lnsWtxo  : Point → LNsPos       -- wire-send of MsgLNBlockTxsOffer q
+  lnsWvot  : List Vote → LNsPos   -- wire-send of MsgLNVotesOffer vs
+  lnsTerm  : LNsPos               -- √ after the done handshake
+
+-- LN server terminal positions
+lnSfin : LNsPos → Bool
+lnSfin lnsTerm = true
+lnSfin _       = false
+
+-- LN server next-state table (mirrors `LeiosNotify.serverStep` renamed)
+lnSnxt : Link → Dir → LNsPos
+       → (at : AnyTypes (Net_Api Payload)) → ContinueType at (Maybe LNsPos)
+lnSnxt l d lnsIdle (_ , output l′ d′ N2N_LeiosNotify)
+      (t , m , len , leiosNotify MsgLNRequestNext) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lnsBusy
+... | _        | _        = nothing
+lnSnxt l d lnsIdle (_ , output l′ d′ N2N_LeiosNotify)
+      (t , m , len , leiosNotify MsgLNDone) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lnsDdone
+... | _        | _        = nothing
+lnSnxt l d lnsDdone (_ , done l′ d′ N2N_LeiosNotify) _ with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lnsTerm
+... | _        | _        = nothing
+lnSnxt l d lnsBusy (_ , apiLN l′ d′ sendLNBlockAnnouncement) h with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lnsWann h)
+... | _        | _        = nothing
+lnSnxt l d lnsBusy (_ , apiLN l′ d′ sendLNBlockOffer) q with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lnsWoff q)
+... | _        | _        = nothing
+lnSnxt l d lnsBusy (_ , apiLN l′ d′ sendLNBlockTxsOffer) q with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lnsWtxo q)
+... | _        | _        = nothing
+lnSnxt l d lnsBusy (_ , apiLN l′ d′ sendLNVotesOffer) vs with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lnsWvot vs)
+... | _        | _        = nothing
+lnSnxt l d (lnsWann h) (_ , input l′ d′ N2N_LeiosNotify) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromResponder , length₀ , leiosNotify (MsgLNBlockAnnouncement h))
+...     | yes _ = just lnsIdle
+...     | no  _ = nothing
+lnSnxt l d (lnsWann h) (_ , input l′ d′ N2N_LeiosNotify) pl | _ | _ = nothing
+lnSnxt l d (lnsWoff q) (_ , input l′ d′ N2N_LeiosNotify) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromResponder , length₀ , leiosNotify (MsgLNBlockOffer q))
+...     | yes _ = just lnsIdle
+...     | no  _ = nothing
+lnSnxt l d (lnsWoff q) (_ , input l′ d′ N2N_LeiosNotify) pl | _ | _ = nothing
+lnSnxt l d (lnsWtxo q) (_ , input l′ d′ N2N_LeiosNotify) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromResponder , length₀ , leiosNotify (MsgLNBlockTxsOffer q))
+...     | yes _ = just lnsIdle
+...     | no  _ = nothing
+lnSnxt l d (lnsWtxo q) (_ , input l′ d′ N2N_LeiosNotify) pl | _ | _ = nothing
+lnSnxt l d (lnsWvot vs) (_ , input l′ d′ N2N_LeiosNotify) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromResponder , length₀ , leiosNotify (MsgLNVotesOffer vs))
+...     | yes _ = just lnsIdle
+...     | no  _ = nothing
+lnSnxt l d (lnsWvot vs) (_ , input l′ d′ N2N_LeiosNotify) pl | _ | _ = nothing
+lnSnxt l d _ _ = λ _ → nothing
+
+-- the LN server spec peer
+lnServerSpec : Link → Dir → NetTree
+lnServerSpec l d = tableSpec (record { isFin = lnSfin ; nxt = lnSnxt l d }) lnsIdle
+
+------------------------------------------------------------------------
 -- The spec `pipeSpec l d` — the FINAL SHAPE (see the header): the eight
 -- τ-free spec peers in `miniProtocols`' exact `⦀` nesting, synchronised
 -- on apiES with the VERBATIM driver.
