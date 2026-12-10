@@ -273,8 +273,8 @@ parameter but baked into the chosen spec — capacity 2 for `BFabstractP`,
 capacity 3 for `BFnetSpec`, each matching its implementation term rather than a
 configurable window.
 
-*Verified* — `BlockFetchRefinement/`, with no postulates in any of the five
-modules:
+*Verified* — The nine modules listed below in `BlockFetchRefinement/` contain
+no postulates.
 
 - `BlockFetchAbsRefinement.agda` (3776) — `clientServerBF ∖ msgBF` and
   `BFabstract ∖ msgBF` are both divergence-free, giving the `⊇D` half of
@@ -283,10 +283,22 @@ modules:
   `clientServerBF ∖ msgBF ≈DR BFabstractP ∖ msgBF`, directly as a
   divergence-respecting weak bisimulation (a strict expansion cannot match the
   reordered pair of hidden τ's; the header explains why).
-- `BlockFetchNetRefinement.agda` (3612) + `BlockFetchNetRefinementNet.agda`
-  (930 — the 106-node `Good` graph giving `net-noDiv`) +
-  `BlockFetchNetRefinementBisim.agda` (8562) —
-  `BFnetSpec ∖ bfMsgES ≈DR networkBF ∖ ioBF`.
+- `BlockFetchNetRefinement.agda` (3612) provides the local divergence-freedom
+  lemmas `nd-*` and silent-step inversions `net*-τ` for the copy-medium network.
+  Its `spec3-noDiv` proves divergence freedom for every weakly reachable state
+  of `BFnetSpec ∖ bfMsgES`.
+- `BlockFetchNetRefinementNet.agda` proves `net-noDiv` for every weakly
+  reachable state of `networkBF`, whose definition already hides `ioBF`.
+  In `BlockFetchNetRefinementNet/`, `Cfg.agda` gives the 106 inductive
+  configurations and proves they are divergence-free. `Tau.agda` and
+  `Ev.agda` prove closure under silent and visible steps. `Ev.agda` uses the
+  step lemmas in `Helpers.agda`. The wrapper turns this closure into the
+  guarded `Good` invariant `good-R`. The four new or updated modules
+  typechecked in 91.61 seconds across four fresh checks with dependencies
+  cached. `Tau.agda` peaked at 5.6 GB RSS, the highest of the four checks.
+  The final wrapper check took 9.65 seconds.
+- `BlockFetchNetRefinementBisim.agda` (8562) proves
+  `BFnetSpec ∖ bfMsgES ≈DR networkBF`.
 
 Scope caveat: these are stated over `BFAbsEv`/`BFNetEv`, BlockFetch's own
 abstract alphabets, which carry no `Link`/`Dir`. `README.md:199-205` records this

@@ -663,7 +663,7 @@ LivenessSpec = ∀ (b : Block₃) → LSpec b true true ⊑FD (breakableSystemOf
    on a measure over a hand-written state decode (template:
    `NetworkVerification/NetworkRefinementGen.agda:2241-2247`; closest
    precedent: `BlockFetchNetRefinementBisim.agda:8550-8562` with
-   `BlockFetchNetRefinementNet.agda:929`). There is **no `MAcc` closure
+   `BlockFetchNetRefinementNet.agda:49`). There is **no `MAcc` closure
    calculus** — `CSP/Laws/DivFree/Closure.agda:28-33` explicitly declines the
    hide case, since hiding is "genuinely conditional" — so the decode and
    measure are bespoke work. Feasibility caution, stated precisely: in the one
