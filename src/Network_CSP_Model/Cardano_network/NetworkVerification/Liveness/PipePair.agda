@@ -33,7 +33,7 @@
 --     NO medium, NO hide; the io (wire) events are FREE solo-visible
 --     offers.  Under free io the KA client's api/wire loop DOES free-run,
 --     so `pipeSpec` exhibits it, together with the full io-visible
---     surface of all eight peers.  `break` is a medium event and leaves
+--     surface of all twelve peers.  `break` is a medium event and leaves
 --     M1 entirely (M4/M5's concern).
 --
 -- FINAL SPEC SHAPE (record prominently — M2/M4/M5 consume this):
@@ -42,13 +42,15 @@
 --   pipeSpec l d = ( kaClientSpec l d  ⦀ (kaServerSpec l sv
 --                  ⦀ (csClientSpec l d ⦀ (csServerSpec l sv
 --                  ⦀ (bfClientSpec l d ⦀ (bfServerSpec l sv
---                  ⦀ (tsClientSpec l d ⦀ tsServerSpec l sv)))))))
+--                  ⦀ (tsClientSpec l d ⦀ (tsServerSpec l sv
+--                  ⦀ (lnClientSpec l d ⦀ (lnServerSpec l sv
+--                  ⦀ (lfClientSpec l d ⦀ lfServerSpec l sv)))))))))))
 --                    ∥⇘ apiES ⇙ (consume l d >> Skip)          [sv = flipDir d]
 --
 -- where each `x{Client,Server}Spec` is a τ-FREE position-indexed react
 -- FSM over `Net_Api Payload` (a pure next-state TABLE interpreted by the
 -- one guarded builder `tableSpec`), mirroring that peer's FSM with the
--- rename (`ιKA`/`ιCS`/`ιBF`/`ιTS`) applied and the `iter` loop-τs erased.
+-- rename (`ιKA`/`ιCS`/`ιBF`/`ιTS`/`ιLN`/`ιLF`) applied and the `iter` loop-τs erased.
 -- The KA loop is exhibited by `kcClient → kcWmsg c → kcAwait c → kcClient`
 -- (visible apiKA request, wire send, wire response — perpetual, with the
 -- `sendKADone` exit to √).  The driver is kept VERBATIM (`consume l d >>
@@ -58,16 +60,16 @@
 -- RECORDED DEVIATION (proof architecture): `pipeSpec` is COMPOSITIONAL
 -- (the same `⦀`/`∥⇘apiES⇙` shape as `pipe`, with each renamed iter-peer
 -- replaced by its τ-free table FSM), NOT a monolithic flat FSM.  A flat
--- product FSM over eight io-free peers is neither small nor useful, while
+-- product FSM over twelve io-free peers is neither small nor useful, while
 -- this shape (a) erases exactly the τ/rename/iter noise, (b) lets
--- `pipe≈DR` be assembled from EIGHT small per-peer rename-erasure bisims
+-- `pipe≈DR` be assembled from twelve small per-peer rename-erasure bisims
 -- via the PROVEN congruences `cong-⦀` and `cong-Par⊤-L`
 -- (`CSP.Laws.Bisim.DRCongruence`; `Sep` discharged from `OffersOnly` —
 -- pairwise-disjoint peer alphabets; the driver offers only apiES events),
 -- with NO composite stepping at all, and (c) keeps M2's `⦀`-assembly and
 -- M4's medium-attach untouched.  The perLink recipe still governs the
 -- INTERNALS of each per-peer bisim.  The spec side is fully τ-free
--- (helps M5's Realisableᴿ); the impl side's only τs are the eight
+-- (helps M5's Realisableᴿ); the impl side's only τs are the twelve
 -- peers' `iter` loop re-entry sils.
 --
 -- M2-facing contract (names stable): `pipe`, `pipeSpec`,
@@ -120,7 +122,7 @@ open import Cardano_network.Data p
 -- the tag/channel constructors and DecEq instances are all in scope
 open import Cardano_network.Net p
 
--- the mini-protocol peer bundle (all eight renamed peers on the link) plus the
+-- the mini-protocol peer bundle (all twelve renamed peers on the link) plus the
 -- impl peers + their event injections (needed for the impl-side OffersOnly 2(b))
 open import Cardano_network.NetworkPar p
   using ( miniProtocols
@@ -194,7 +196,7 @@ flipDir hi = lo
 -- The real composite `pipe l d` (option-1 / spike-§Q2 slicing).
 ------------------------------------------------------------------------
 
--- the node-side pipeline: the eight-peer bundle synchronised (on apiES)
+-- the node-side pipeline: the twelve-peer bundle synchronised (on apiES)
 -- with the `consume` driver — NO medium, NO hide (io events free-visible).
 -- For (l , d) = (linkBD , hi) this is exactly `nodeD`'s BD half.
 pipe : (l : Link) (d : Dir)
@@ -999,7 +1001,297 @@ lnServerSpec : Link → Dir → NetTree
 lnServerSpec l d = tableSpec (record { isFin = lnSfin ; nxt = lnSnxt l d }) lnsIdle
 
 ------------------------------------------------------------------------
--- The spec `pipeSpec l d` — the FINAL SHAPE (see the header): the eight
+-- LeiosNotify client (consumer) spec (dir d; sends stamped FromInitiator):
+-- request the next notification (or Done) via api, put the request on
+-- the wire, then hand exactly one received notification to the
+-- application and return to idle.
+-- Mirrors `LeiosNotify.clientStep` renamed through `ιLN`.
+------------------------------------------------------------------------
+
+-- LN client positions
+data LNcPos : Set where
+  lncIdle  : LNcPos               -- offer the two request api triggers
+  lncWreq  : LNcPos               -- wire-send of MsgLNRequestNext
+  lncWdone : LNcPos               -- wire-send of MsgLNDone
+  lncBusy  : LNcPos               -- awaiting a notification from the wire
+  lncAann  : Header → LNcPos      -- api emit of recvLNBlockAnnouncement h
+  lncAoff  : Point → LNcPos       -- api emit of recvLNBlockOffer q
+  lncAtxo  : Point → LNcPos       -- api emit of recvLNBlockTxsOffer q
+  lncAvot  : List Vote → LNcPos   -- api emit of recvLNVotesOffer vs
+  lncTerm  : LNcPos               -- √ after the done send
+
+-- LN client terminal positions
+lnCfin : LNcPos → Bool
+lnCfin lncTerm = true
+lnCfin _       = false
+
+-- LN client next-state table (mirrors `LeiosNotify.clientStep` renamed)
+lnCnxt : Link → Dir → LNcPos
+       → (at : AnyTypes (Net_Api Payload)) → ContinueType at (Maybe LNcPos)
+lnCnxt l d lncIdle (_ , apiLN l′ d′ sendLNRequestNext) _ with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lncWreq
+... | _        | _        = nothing
+lnCnxt l d lncIdle (_ , apiLN l′ d′ sendLNDone) _ with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lncWdone
+... | _        | _        = nothing
+lnCnxt l d lncWreq (_ , input l′ d′ N2N_LeiosNotify) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromInitiator , length₀ , leiosNotify MsgLNRequestNext)
+...     | yes _ = just lncBusy
+...     | no  _ = nothing
+lnCnxt l d lncWreq (_ , input l′ d′ N2N_LeiosNotify) pl | _ | _ = nothing
+lnCnxt l d lncWdone (_ , input l′ d′ N2N_LeiosNotify) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromInitiator , length₀ , leiosNotify MsgLNDone)
+...     | yes _ = just lncTerm
+...     | no  _ = nothing
+lnCnxt l d lncWdone (_ , input l′ d′ N2N_LeiosNotify) pl | _ | _ = nothing
+lnCnxt l d lncBusy (_ , output l′ d′ N2N_LeiosNotify)
+      (t , m , len , leiosNotify (MsgLNBlockAnnouncement h)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lncAann h)
+... | _        | _        = nothing
+lnCnxt l d lncBusy (_ , output l′ d′ N2N_LeiosNotify)
+      (t , m , len , leiosNotify (MsgLNBlockOffer q)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lncAoff q)
+... | _        | _        = nothing
+lnCnxt l d lncBusy (_ , output l′ d′ N2N_LeiosNotify)
+      (t , m , len , leiosNotify (MsgLNBlockTxsOffer q)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lncAtxo q)
+... | _        | _        = nothing
+lnCnxt l d lncBusy (_ , output l′ d′ N2N_LeiosNotify)
+      (t , m , len , leiosNotify (MsgLNVotesOffer vs)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lncAvot vs)
+... | _        | _        = nothing
+lnCnxt l d (lncAann h) (_ , apiLN l′ d′ recvLNBlockAnnouncement) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with x ≟ h
+...   | yes _ = just lncIdle
+...   | no  _ = nothing
+lnCnxt l d (lncAann h) (_ , apiLN l′ d′ recvLNBlockAnnouncement) x | _ | _ = nothing
+lnCnxt l d (lncAoff q) (_ , apiLN l′ d′ recvLNBlockOffer) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with x ≟ q
+...   | yes _ = just lncIdle
+...   | no  _ = nothing
+lnCnxt l d (lncAoff q) (_ , apiLN l′ d′ recvLNBlockOffer) x | _ | _ = nothing
+lnCnxt l d (lncAtxo q) (_ , apiLN l′ d′ recvLNBlockTxsOffer) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with x ≟ q
+...   | yes _ = just lncIdle
+...   | no  _ = nothing
+lnCnxt l d (lncAtxo q) (_ , apiLN l′ d′ recvLNBlockTxsOffer) x | _ | _ = nothing
+lnCnxt l d (lncAvot vs) (_ , apiLN l′ d′ recvLNVotesOffer) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with _≟_ ⦃ DecEqI.DecEq-List ⦄ x vs
+...   | yes _ = just lncIdle
+...   | no  _ = nothing
+lnCnxt l d (lncAvot vs) (_ , apiLN l′ d′ recvLNVotesOffer) x | _ | _ = nothing
+lnCnxt l d _ _ = λ _ → nothing
+
+-- the LN client spec peer
+lnClientSpec : Link → Dir → NetTree
+lnClientSpec l d = tableSpec (record { isFin = lnCfin ; nxt = lnCnxt l d }) lncIdle
+
+------------------------------------------------------------------------
+-- LeiosFetch server (producer) spec (dir sv; sends stamped FromResponder):
+-- await a request off the wire, then deliver the requested
+-- object via api + wire send (the block-range request streams `Next`s
+-- until a `Last`); a Done request ends it.
+-- Mirrors `LeiosFetch.serverStep` renamed through `ιLF`.
+------------------------------------------------------------------------
+
+-- LF server positions
+data LFsPos : Set where
+  lfsIdle  : LFsPos                      -- awaiting a request from the wire
+  lfsBlock : LFsPos                      -- offer the EB delivery api trigger
+  lfsVotes : LFsPos                      -- offer the vote delivery api trigger
+  lfsRange : LFsPos                      -- offer the two block-range api triggers
+  lfsDdone : LFsPos                      -- the server-local done event
+  lfsWblk  : EB → LFsPos                 -- wire-send of MsgLFBlock b
+  lfsWvd   : List VoteBlob → LFsPos      -- wire-send of MsgLFVoteDelivery vs
+  lfsWnext : Block → List Tx → LFsPos    -- wire-send of MsgLFNextBlockAndTxsInRange b ts
+  lfsWlast : Block → List Tx → LFsPos    -- wire-send of MsgLFLastBlockAndTxsInRange b ts
+  lfsTerm  : LFsPos                      -- √ after the done handshake
+
+-- LF server terminal positions
+lfSfin : LFsPos → Bool
+lfSfin lfsTerm = true
+lfSfin _       = false
+
+-- LF server next-state table (mirrors `LeiosFetch.serverStep` renamed)
+lfSnxt : Link → Dir → LFsPos
+       → (at : AnyTypes (Net_Api Payload)) → ContinueType at (Maybe LFsPos)
+lfSnxt l d lfsIdle (_ , output l′ d′ N2N_LeiosFetch)
+      (t , m , len , leiosFetch (MsgLFBlockRequest _)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lfsBlock
+... | _        | _        = nothing
+lfSnxt l d lfsIdle (_ , output l′ d′ N2N_LeiosFetch)
+      (t , m , len , leiosFetch (MsgLFVotesRequest _)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lfsVotes
+... | _        | _        = nothing
+lfSnxt l d lfsIdle (_ , output l′ d′ N2N_LeiosFetch)
+      (t , m , len , leiosFetch (MsgLFBlockRangeRequest _)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lfsRange
+... | _        | _        = nothing
+lfSnxt l d lfsIdle (_ , output l′ d′ N2N_LeiosFetch)
+      (t , m , len , leiosFetch MsgLFDone) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lfsDdone
+... | _        | _        = nothing
+lfSnxt l d lfsDdone (_ , done l′ d′ N2N_LeiosFetch) _ with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lfsTerm
+... | _        | _        = nothing
+lfSnxt l d lfsBlock (_ , apiLF l′ d′ sendLFBlock) b with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfsWblk b)
+... | _        | _        = nothing
+lfSnxt l d lfsVotes (_ , apiLF l′ d′ sendLFVoteDelivery) vs with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfsWvd vs)
+... | _        | _        = nothing
+lfSnxt l d lfsRange (_ , apiLF l′ d′ sendLFNextBlockAndTxsInRange) (b , ts)
+      with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfsWnext b ts)
+... | _        | _        = nothing
+lfSnxt l d lfsRange (_ , apiLF l′ d′ sendLFLastBlockAndTxsInRange) (b , ts)
+      with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfsWlast b ts)
+... | _        | _        = nothing
+lfSnxt l d (lfsWblk b) (_ , input l′ d′ N2N_LeiosFetch) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromResponder , length₀ , leiosFetch (MsgLFBlock b))
+...     | yes _ = just lfsIdle
+...     | no  _ = nothing
+lfSnxt l d (lfsWblk b) (_ , input l′ d′ N2N_LeiosFetch) pl | _ | _ = nothing
+lfSnxt l d (lfsWvd vs) (_ , input l′ d′ N2N_LeiosFetch) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromResponder , length₀ , leiosFetch (MsgLFVoteDelivery vs))
+...     | yes _ = just lfsIdle
+...     | no  _ = nothing
+lfSnxt l d (lfsWvd vs) (_ , input l′ d′ N2N_LeiosFetch) pl | _ | _ = nothing
+lfSnxt l d (lfsWnext b ts) (_ , input l′ d′ N2N_LeiosFetch) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromResponder , length₀ , leiosFetch (MsgLFNextBlockAndTxsInRange b ts))
+...     | yes _ = just lfsRange
+...     | no  _ = nothing
+lfSnxt l d (lfsWnext b ts) (_ , input l′ d′ N2N_LeiosFetch) pl | _ | _ = nothing
+lfSnxt l d (lfsWlast b ts) (_ , input l′ d′ N2N_LeiosFetch) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromResponder , length₀ , leiosFetch (MsgLFLastBlockAndTxsInRange b ts))
+...     | yes _ = just lfsIdle
+...     | no  _ = nothing
+lfSnxt l d (lfsWlast b ts) (_ , input l′ d′ N2N_LeiosFetch) pl | _ | _ = nothing
+lfSnxt l d _ _ = λ _ → nothing
+
+-- the LF server spec peer
+lfServerSpec : Link → Dir → NetTree
+lfServerSpec l d = tableSpec (record { isFin = lfSfin ; nxt = lfSnxt l d }) lfsIdle
+
+------------------------------------------------------------------------
+-- LeiosFetch client (consumer) spec (dir d; sends stamped FromInitiator):
+-- request an EB / votes / a block range (or Done) via api,
+-- put the request on the wire, then hand the delivered object(s) to the
+-- application (the range streams `Next`s until a `Last`).
+-- Mirrors `LeiosFetch.clientStep` renamed through `ιLF`.
+------------------------------------------------------------------------
+
+-- LF client positions
+data LFcPos : Set where
+  lfcIdle  : LFcPos                       -- offer the four request api triggers
+  lfcWblk  : EBHash → LFcPos              -- wire-send of MsgLFBlockRequest pt
+  lfcWvot  : List Vote → LFcPos           -- wire-send of MsgLFVotesRequest vs
+  lfcWrng  : ChainRange → LFcPos          -- wire-send of MsgLFBlockRangeRequest r
+  lfcWdone : LFcPos                       -- wire-send of MsgLFDone
+  lfcBlock : LFcPos                       -- EB delivery awaited
+  lfcVotes : LFcPos                       -- vote delivery awaited
+  lfcRange : LFcPos                       -- block-range streaming awaited
+  lfcAblk  : EB → LFcPos                  -- api emit of recvLFBlock b
+  lfcAvd   : List VoteBlob → LFcPos       -- api emit of recvLFVoteDelivery vs
+  lfcAnext : Block × List Tx → LFcPos     -- api emit of recvLFRangeBlock (Next)
+  lfcAlast : Block × List Tx → LFcPos     -- api emit of recvLFRangeBlock (Last)
+  lfcTerm  : LFcPos                       -- √ after the done send
+
+-- LF client terminal positions
+lfCfin : LFcPos → Bool
+lfCfin lfcTerm = true
+lfCfin _       = false
+
+-- LF client next-state table (mirrors `LeiosFetch.clientStep` renamed)
+lfCnxt : Link → Dir → LFcPos
+       → (at : AnyTypes (Net_Api Payload)) → ContinueType at (Maybe LFcPos)
+lfCnxt l d lfcIdle (_ , apiLF l′ d′ sendLFBlockRequest) pt with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfcWblk pt)
+... | _        | _        = nothing
+lfCnxt l d lfcIdle (_ , apiLF l′ d′ sendLFVotesRequest) vs with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfcWvot vs)
+... | _        | _        = nothing
+lfCnxt l d lfcIdle (_ , apiLF l′ d′ sendLFBlockRangeRequest) r with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfcWrng r)
+... | _        | _        = nothing
+lfCnxt l d lfcIdle (_ , apiLF l′ d′ sendLFDone) _ with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just lfcWdone
+... | _        | _        = nothing
+lfCnxt l d (lfcWblk pt) (_ , input l′ d′ N2N_LeiosFetch) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromInitiator , length₀ , leiosFetch (MsgLFBlockRequest pt))
+...     | yes _ = just lfcBlock
+...     | no  _ = nothing
+lfCnxt l d (lfcWblk pt) (_ , input l′ d′ N2N_LeiosFetch) pl | _ | _ = nothing
+lfCnxt l d (lfcWvot vs) (_ , input l′ d′ N2N_LeiosFetch) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromInitiator , length₀ , leiosFetch (MsgLFVotesRequest vs))
+...     | yes _ = just lfcVotes
+...     | no  _ = nothing
+lfCnxt l d (lfcWvot vs) (_ , input l′ d′ N2N_LeiosFetch) pl | _ | _ = nothing
+lfCnxt l d (lfcWrng r) (_ , input l′ d′ N2N_LeiosFetch) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromInitiator , length₀ , leiosFetch (MsgLFBlockRangeRequest r))
+...     | yes _ = just lfcRange
+...     | no  _ = nothing
+lfCnxt l d (lfcWrng r) (_ , input l′ d′ N2N_LeiosFetch) pl | _ | _ = nothing
+lfCnxt l d lfcWdone (_ , input l′ d′ N2N_LeiosFetch) pl with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl
+      with pl ≟ (time₀ , FromInitiator , length₀ , leiosFetch MsgLFDone)
+...     | yes _ = just lfcTerm
+...     | no  _ = nothing
+lfCnxt l d lfcWdone (_ , input l′ d′ N2N_LeiosFetch) pl | _ | _ = nothing
+lfCnxt l d lfcBlock (_ , output l′ d′ N2N_LeiosFetch)
+      (t , m , len , leiosFetch (MsgLFBlock b)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfcAblk b)
+... | _        | _        = nothing
+lfCnxt l d lfcVotes (_ , output l′ d′ N2N_LeiosFetch)
+      (t , m , len , leiosFetch (MsgLFVoteDelivery vs)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfcAvd vs)
+... | _        | _        = nothing
+lfCnxt l d lfcRange (_ , output l′ d′ N2N_LeiosFetch)
+      (t , m , len , leiosFetch (MsgLFNextBlockAndTxsInRange b ts)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfcAnext (b , ts))
+... | _        | _        = nothing
+lfCnxt l d lfcRange (_ , output l′ d′ N2N_LeiosFetch)
+      (t , m , len , leiosFetch (MsgLFLastBlockAndTxsInRange b ts)) with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = just (lfcAlast (b , ts))
+... | _        | _        = nothing
+lfCnxt l d (lfcAblk b) (_ , apiLF l′ d′ recvLFBlock) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with x ≟ b
+...   | yes _ = just lfcIdle
+...   | no  _ = nothing
+lfCnxt l d (lfcAblk b) (_ , apiLF l′ d′ recvLFBlock) x | _ | _ = nothing
+lfCnxt l d (lfcAvd vs) (_ , apiLF l′ d′ recvLFVoteDelivery) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with _≟_ ⦃ DecEqI.DecEq-List ⦄ x vs
+...   | yes _ = just lfcIdle
+...   | no  _ = nothing
+lfCnxt l d (lfcAvd vs) (_ , apiLF l′ d′ recvLFVoteDelivery) x | _ | _ = nothing
+lfCnxt l d (lfcAnext bt) (_ , apiLF l′ d′ recvLFRangeBlock) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with _≟_ ⦃ DecEqI.DecEq-× ⦄ x bt
+...   | yes _ = just lfcRange
+...   | no  _ = nothing
+lfCnxt l d (lfcAnext bt) (_ , apiLF l′ d′ recvLFRangeBlock) x | _ | _ = nothing
+lfCnxt l d (lfcAlast bt) (_ , apiLF l′ d′ recvLFRangeBlock) x with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl with _≟_ ⦃ DecEqI.DecEq-× ⦄ x bt
+...   | yes _ = just lfcIdle
+...   | no  _ = nothing
+lfCnxt l d (lfcAlast bt) (_ , apiLF l′ d′ recvLFRangeBlock) x | _ | _ = nothing
+lfCnxt l d _ _ = λ _ → nothing
+
+-- the LF client spec peer
+lfClientSpec : Link → Dir → NetTree
+lfClientSpec l d = tableSpec (record { isFin = lfCfin ; nxt = lfCnxt l d }) lfcIdle
+
+------------------------------------------------------------------------
+-- The spec `pipeSpec l d` — the FINAL SHAPE (see the header): the twelve
 -- τ-free spec peers in `miniProtocols`' exact `⦀` nesting, synchronised
 -- on apiES with the VERBATIM driver.
 ------------------------------------------------------------------------
@@ -1011,20 +1303,22 @@ pipeSpec l d =
   ( kaClientSpec l d ⦀ (kaServerSpec l (flipDir d)
       ⦀ (csClientSpec l d ⦀ (csServerSpec l (flipDir d)
       ⦀ (bfClientSpec l d ⦀ (bfServerSpec l (flipDir d)
-      ⦀ (tsClientSpec l d ⦀ tsServerSpec l (flipDir d))))))) )
+      ⦀ (tsClientSpec l d ⦀ (tsServerSpec l (flipDir d)
+      ⦀ (lnClientSpec l d ⦀ (lnServerSpec l (flipDir d)
+      ⦀ (lfClientSpec l d ⦀ lfServerSpec l (flipDir d))))))))))) )
   ∥⇘ apiES ⇙ (consume l d >> Skip)
 
 ------------------------------------------------------------------------
 -- OFFERSONLY LAYER (assembly prerequisite).
 --
--- The `pipe≈DR` assembly (7×`cong-⦀` + 1×`cong-Par⊤-L`) discharges each
+-- The twelve-peer assembly (11×`cong-⦀` + 1×`cong-Par⊤-L`) discharges each
 -- `Sep` side-condition from `OffersOnly` (via `sep-from-OffersOnly`): each
--- of the eight peers confines its visible offers to a per-(protocol,dir)
--- alphabet, and those eight alphabets are pairwise disjoint, so no two
+-- of the twelve peers confines its visible offers to a per-(protocol,dir)
+-- alphabet, and those twelve alphabets are pairwise disjoint, so no two
 -- peers ever both-offer a non-sync event.  This section builds the
 -- SPEC-side confinement: a GENERIC `tableSpec-OffersOnly` lemma (uniform
 -- over any table whose fired edges lie in α) + the per-(protocol,dir)
--- alphabet machinery + the pairwise-disjointness lemma + the eight
+-- alphabet machinery + the pairwise-disjointness lemma + the twelve
 -- spec-peer instances + the driver's confinement.
 ------------------------------------------------------------------------
 
@@ -1131,10 +1425,10 @@ tableSpec-OffersOnly α T inα q .OffersOnly.step st | false | sTau {i = i} {a =
 ------------------------------------------------------------------------
 -- Per-(protocol,dir) alphabets and their pairwise disjointness.
 --
--- Each of the eight peers confines its offers to the events of ONE
+-- Each of the twelve peers confines its offers to the events of ONE
 -- (protocol, dir) slot.  A client (dir d) and its same-protocol server
 -- (dir `flipDir d`) get DISTINCT slots (different dir), and distinct
--- protocols get distinct slots — so all eight slots are pairwise
+-- protocols get distinct slots — so all twelve slots are pairwise
 -- distinct and the alphabets pairwise disjoint, which is exactly what
 -- `sep-from-OffersOnly` needs to discharge every `Sep ∅ES` in the
 -- assembly.
@@ -1150,6 +1444,8 @@ slot (_ , apiKA  _ d _) = just (N2N_KeepAlive , d)
 slot (_ , apiCS  _ d _) = just (N2N_ChainSync , d)
 slot (_ , apiBF  _ d _) = just (N2N_BlockFetch , d)
 slot (_ , apiTS  _ d _) = just (N2N_TxSubmission , d)
+slot (_ , apiLN  _ d _) = just (N2N_LeiosNotify , d)
+slot (_ , apiLF  _ d _) = just (N2N_LeiosFetch , d)
 slot _                  = nothing
 
 -- the alphabet of one peer: exactly the events of its (protocol, dir) slot
@@ -1206,9 +1502,8 @@ consume-OffersOnly l d =
 -- appearing events); wire-`output` clauses additionally decompose the
 -- structured payload (Messages wrapper + constructor) that the table matches.
 --
--- These lemmas are SCRIPT-GENERATED (mirroring the repo's mkDR precedent):
--- the generator `.superpowers/sdd/gen-edge-lemmas.py` emits exactly this
--- block from a per-peer firing table; only the generated Agda is committed.
+-- These lemmas are SCRIPT-GENERATED from per-peer firing tables. The
+-- Leios blocks carry their regeneration commands in their headers.
 ------------------------------------------------------------------------
 -- KA client: every fired edge is an apiKA/wire event on (N2N_KeepAlive , d)
 ka-c-edge : (l : Link) (d : Dir)
@@ -3587,6 +3882,1238 @@ tsServerSpec-OffersOnly : (l : Link) (d : Dir)
                         → OffersOnly (peerAlpha N2N_TxSubmission d) (tsServerSpec l d)
 tsServerSpec-OffersOnly l d =
   tableSpec-OffersOnly (peerAlpha N2N_TxSubmission d) _ (ts-s-edge l d) tsInit
+
+-- BEGIN GENERATED: edge lns peer
+-- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lns peer
+-- Every fired edge is in the (N2N_LeiosNotify , d) peer slot.
+ln-s-edge : (l : Link) (d : Dir)
+          → ∀ q at a {q′} → lnSnxt l d q at a ≡ just q′
+          → peerAlpha N2N_LeiosNotify d at a
+ln-s-edge l d lnsIdle (_ , input _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_ChainSync) a ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_BlockFetch) a ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_TxSubmission) a ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_KeepAlive) a ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , keepAlive _) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , blockFetch _) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , chainSync _) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , txSubmission _) ()
+ln-s-edge l d lnsIdle (_ , output l′ d′ N2N_LeiosNotify) (_ , _ , _ , leiosNotify MsgLNRequestNext) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosNotify (MsgLNBlockAnnouncement _)) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosNotify (MsgLNBlockOffer _)) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosNotify (MsgLNBlockTxsOffer _)) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosNotify (MsgLNVotesOffer _)) ()
+ln-s-edge l d lnsIdle (_ , output l′ d′ N2N_LeiosNotify) (_ , _ , _ , leiosNotify MsgLNDone) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosNotifyP _) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosFetch _) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosFetchP _) ()
+ln-s-edge l d lnsIdle (_ , output _ _ N2N_LeiosFetch) a ()
+ln-s-edge l d lnsIdle (_ , sndmsg _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , rcvmsg _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , tx _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , sndack _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , rcvack _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , ack _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , done _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , apiCS _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , apiBF _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , apiTS _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , apiKA _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , apiLN _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , apiLF _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , apiLP _ _ _) a ()
+ln-s-edge l d lnsIdle (_ , break _) a ()
+ln-s-edge l d lnsBusy (_ , input _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , output _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , sndmsg _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , rcvmsg _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , tx _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , sndack _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , rcvack _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , ack _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , done _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , apiCS _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , apiBF _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , apiTS _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , apiKA _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , apiLN _ _ sendLNRequestNext) a ()
+ln-s-edge l d lnsBusy (_ , apiLN _ _ sendLNDone) a ()
+ln-s-edge l d lnsBusy (_ , apiLN l′ d′ sendLNBlockAnnouncement) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d lnsBusy (_ , apiLN l′ d′ sendLNBlockOffer) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d lnsBusy (_ , apiLN l′ d′ sendLNBlockTxsOffer) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d lnsBusy (_ , apiLN l′ d′ sendLNVotesOffer) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d lnsBusy (_ , apiLN _ _ recvLNBlockAnnouncement) a ()
+ln-s-edge l d lnsBusy (_ , apiLN _ _ recvLNBlockOffer) a ()
+ln-s-edge l d lnsBusy (_ , apiLN _ _ recvLNBlockTxsOffer) a ()
+ln-s-edge l d lnsBusy (_ , apiLN _ _ recvLNVotesOffer) a ()
+ln-s-edge l d lnsBusy (_ , apiLF _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , apiLP _ _ _) a ()
+ln-s-edge l d lnsBusy (_ , break _) a ()
+ln-s-edge l d lnsDdone (_ , input _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , output _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , sndmsg _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , rcvmsg _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , tx _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , sndack _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , rcvack _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , ack _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , done _ _ N2N_ChainSync) a ()
+ln-s-edge l d lnsDdone (_ , done _ _ N2N_BlockFetch) a ()
+ln-s-edge l d lnsDdone (_ , done _ _ N2N_TxSubmission) a ()
+ln-s-edge l d lnsDdone (_ , done _ _ N2N_KeepAlive) a ()
+ln-s-edge l d lnsDdone (_ , done l′ d′ N2N_LeiosNotify) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d lnsDdone (_ , done _ _ N2N_LeiosFetch) a ()
+ln-s-edge l d lnsDdone (_ , apiCS _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , apiBF _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , apiTS _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , apiKA _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , apiLN _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , apiLF _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , apiLP _ _ _) a ()
+ln-s-edge l d lnsDdone (_ , break _) a ()
+ln-s-edge l d (lnsWann h) (_ , input _ _ N2N_ChainSync) a ()
+ln-s-edge l d (lnsWann h) (_ , input _ _ N2N_BlockFetch) a ()
+ln-s-edge l d (lnsWann h) (_ , input _ _ N2N_TxSubmission) a ()
+ln-s-edge l d (lnsWann h) (_ , input _ _ N2N_KeepAlive) a ()
+ln-s-edge l d (lnsWann h) (_ , input l′ d′ N2N_LeiosNotify) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d (lnsWann h) (_ , input _ _ N2N_LeiosFetch) a ()
+ln-s-edge l d (lnsWann h) (_ , output _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , sndmsg _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , rcvmsg _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , tx _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , sndack _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , rcvack _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , ack _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , done _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , apiCS _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , apiBF _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , apiTS _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , apiKA _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , apiLN _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , apiLF _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , apiLP _ _ _) a ()
+ln-s-edge l d (lnsWann h) (_ , break _) a ()
+ln-s-edge l d (lnsWoff q) (_ , input _ _ N2N_ChainSync) a ()
+ln-s-edge l d (lnsWoff q) (_ , input _ _ N2N_BlockFetch) a ()
+ln-s-edge l d (lnsWoff q) (_ , input _ _ N2N_TxSubmission) a ()
+ln-s-edge l d (lnsWoff q) (_ , input _ _ N2N_KeepAlive) a ()
+ln-s-edge l d (lnsWoff q) (_ , input l′ d′ N2N_LeiosNotify) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d (lnsWoff q) (_ , input _ _ N2N_LeiosFetch) a ()
+ln-s-edge l d (lnsWoff q) (_ , output _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , sndmsg _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , rcvmsg _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , tx _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , sndack _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , rcvack _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , ack _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , done _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , apiCS _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , apiBF _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , apiTS _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , apiKA _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , apiLN _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , apiLF _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , apiLP _ _ _) a ()
+ln-s-edge l d (lnsWoff q) (_ , break _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , input _ _ N2N_ChainSync) a ()
+ln-s-edge l d (lnsWtxo q) (_ , input _ _ N2N_BlockFetch) a ()
+ln-s-edge l d (lnsWtxo q) (_ , input _ _ N2N_TxSubmission) a ()
+ln-s-edge l d (lnsWtxo q) (_ , input _ _ N2N_KeepAlive) a ()
+ln-s-edge l d (lnsWtxo q) (_ , input l′ d′ N2N_LeiosNotify) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d (lnsWtxo q) (_ , input _ _ N2N_LeiosFetch) a ()
+ln-s-edge l d (lnsWtxo q) (_ , output _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , sndmsg _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , rcvmsg _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , tx _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , sndack _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , rcvack _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , ack _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , done _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , apiCS _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , apiBF _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , apiTS _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , apiKA _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , apiLN _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , apiLF _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , apiLP _ _ _) a ()
+ln-s-edge l d (lnsWtxo q) (_ , break _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , input _ _ N2N_ChainSync) a ()
+ln-s-edge l d (lnsWvot vs) (_ , input _ _ N2N_BlockFetch) a ()
+ln-s-edge l d (lnsWvot vs) (_ , input _ _ N2N_TxSubmission) a ()
+ln-s-edge l d (lnsWvot vs) (_ , input _ _ N2N_KeepAlive) a ()
+ln-s-edge l d (lnsWvot vs) (_ , input l′ d′ N2N_LeiosNotify) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-s-edge l d (lnsWvot vs) (_ , input _ _ N2N_LeiosFetch) a ()
+ln-s-edge l d (lnsWvot vs) (_ , output _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , sndmsg _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , rcvmsg _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , tx _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , sndack _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , rcvack _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , ack _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , done _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , apiCS _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , apiBF _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , apiTS _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , apiKA _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , apiLN _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , apiLF _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , apiLP _ _ _) a ()
+ln-s-edge l d (lnsWvot vs) (_ , break _) a ()
+ln-s-edge l d lnsTerm (_ , input _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , output _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , sndmsg _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , rcvmsg _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , tx _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , sndack _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , rcvack _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , ack _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , done _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , apiCS _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , apiBF _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , apiTS _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , apiKA _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , apiLN _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , apiLF _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , apiLP _ _ _) a ()
+ln-s-edge l d lnsTerm (_ , break _) a ()
+-- END GENERATED: edge lns peer
+
+-- Confine the spec's visible offers to the (N2N_LeiosNotify , d) slot.
+lnServerSpec-OffersOnly : (l : Link) (d : Dir)
+                        → OffersOnly (peerAlpha N2N_LeiosNotify d) (lnServerSpec l d)
+lnServerSpec-OffersOnly l d =
+  tableSpec-OffersOnly (peerAlpha N2N_LeiosNotify d) _ (ln-s-edge l d) lnsIdle
+
+-- BEGIN GENERATED: edge lnc peer
+-- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lnc peer
+-- Every fired edge is in the (N2N_LeiosNotify , d) peer slot.
+ln-c-edge : (l : Link) (d : Dir)
+          → ∀ q at a {q′} → lnCnxt l d q at a ≡ just q′
+          → peerAlpha N2N_LeiosNotify d at a
+ln-c-edge l d lncIdle (_ , input _ _ _) a ()
+ln-c-edge l d lncIdle (_ , output _ _ _) a ()
+ln-c-edge l d lncIdle (_ , sndmsg _ _ _) a ()
+ln-c-edge l d lncIdle (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d lncIdle (_ , tx _ _ _) a ()
+ln-c-edge l d lncIdle (_ , sndack _ _ _) a ()
+ln-c-edge l d lncIdle (_ , rcvack _ _ _) a ()
+ln-c-edge l d lncIdle (_ , ack _ _ _) a ()
+ln-c-edge l d lncIdle (_ , done _ _ _) a ()
+ln-c-edge l d lncIdle (_ , apiCS _ _ _) a ()
+ln-c-edge l d lncIdle (_ , apiBF _ _ _) a ()
+ln-c-edge l d lncIdle (_ , apiTS _ _ _) a ()
+ln-c-edge l d lncIdle (_ , apiKA _ _ _) a ()
+ln-c-edge l d lncIdle (_ , apiLN l′ d′ sendLNRequestNext) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d lncIdle (_ , apiLN l′ d′ sendLNDone) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d lncIdle (_ , apiLN _ _ sendLNBlockAnnouncement) a ()
+ln-c-edge l d lncIdle (_ , apiLN _ _ sendLNBlockOffer) a ()
+ln-c-edge l d lncIdle (_ , apiLN _ _ sendLNBlockTxsOffer) a ()
+ln-c-edge l d lncIdle (_ , apiLN _ _ sendLNVotesOffer) a ()
+ln-c-edge l d lncIdle (_ , apiLN _ _ recvLNBlockAnnouncement) a ()
+ln-c-edge l d lncIdle (_ , apiLN _ _ recvLNBlockOffer) a ()
+ln-c-edge l d lncIdle (_ , apiLN _ _ recvLNBlockTxsOffer) a ()
+ln-c-edge l d lncIdle (_ , apiLN _ _ recvLNVotesOffer) a ()
+ln-c-edge l d lncIdle (_ , apiLF _ _ _) a ()
+ln-c-edge l d lncIdle (_ , apiLP _ _ _) a ()
+ln-c-edge l d lncIdle (_ , break _) a ()
+ln-c-edge l d lncWreq (_ , input _ _ N2N_ChainSync) a ()
+ln-c-edge l d lncWreq (_ , input _ _ N2N_BlockFetch) a ()
+ln-c-edge l d lncWreq (_ , input _ _ N2N_TxSubmission) a ()
+ln-c-edge l d lncWreq (_ , input _ _ N2N_KeepAlive) a ()
+ln-c-edge l d lncWreq (_ , input l′ d′ N2N_LeiosNotify) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d lncWreq (_ , input _ _ N2N_LeiosFetch) a ()
+ln-c-edge l d lncWreq (_ , output _ _ _) a ()
+ln-c-edge l d lncWreq (_ , sndmsg _ _ _) a ()
+ln-c-edge l d lncWreq (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d lncWreq (_ , tx _ _ _) a ()
+ln-c-edge l d lncWreq (_ , sndack _ _ _) a ()
+ln-c-edge l d lncWreq (_ , rcvack _ _ _) a ()
+ln-c-edge l d lncWreq (_ , ack _ _ _) a ()
+ln-c-edge l d lncWreq (_ , done _ _ _) a ()
+ln-c-edge l d lncWreq (_ , apiCS _ _ _) a ()
+ln-c-edge l d lncWreq (_ , apiBF _ _ _) a ()
+ln-c-edge l d lncWreq (_ , apiTS _ _ _) a ()
+ln-c-edge l d lncWreq (_ , apiKA _ _ _) a ()
+ln-c-edge l d lncWreq (_ , apiLN _ _ _) a ()
+ln-c-edge l d lncWreq (_ , apiLF _ _ _) a ()
+ln-c-edge l d lncWreq (_ , apiLP _ _ _) a ()
+ln-c-edge l d lncWreq (_ , break _) a ()
+ln-c-edge l d lncWdone (_ , input _ _ N2N_ChainSync) a ()
+ln-c-edge l d lncWdone (_ , input _ _ N2N_BlockFetch) a ()
+ln-c-edge l d lncWdone (_ , input _ _ N2N_TxSubmission) a ()
+ln-c-edge l d lncWdone (_ , input _ _ N2N_KeepAlive) a ()
+ln-c-edge l d lncWdone (_ , input l′ d′ N2N_LeiosNotify) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d lncWdone (_ , input _ _ N2N_LeiosFetch) a ()
+ln-c-edge l d lncWdone (_ , output _ _ _) a ()
+ln-c-edge l d lncWdone (_ , sndmsg _ _ _) a ()
+ln-c-edge l d lncWdone (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d lncWdone (_ , tx _ _ _) a ()
+ln-c-edge l d lncWdone (_ , sndack _ _ _) a ()
+ln-c-edge l d lncWdone (_ , rcvack _ _ _) a ()
+ln-c-edge l d lncWdone (_ , ack _ _ _) a ()
+ln-c-edge l d lncWdone (_ , done _ _ _) a ()
+ln-c-edge l d lncWdone (_ , apiCS _ _ _) a ()
+ln-c-edge l d lncWdone (_ , apiBF _ _ _) a ()
+ln-c-edge l d lncWdone (_ , apiTS _ _ _) a ()
+ln-c-edge l d lncWdone (_ , apiKA _ _ _) a ()
+ln-c-edge l d lncWdone (_ , apiLN _ _ _) a ()
+ln-c-edge l d lncWdone (_ , apiLF _ _ _) a ()
+ln-c-edge l d lncWdone (_ , apiLP _ _ _) a ()
+ln-c-edge l d lncWdone (_ , break _) a ()
+ln-c-edge l d lncBusy (_ , input _ _ _) a ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_ChainSync) a ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_BlockFetch) a ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_TxSubmission) a ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_KeepAlive) a ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , keepAlive _) ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , blockFetch _) ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , chainSync _) ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , txSubmission _) ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosNotify MsgLNRequestNext) ()
+ln-c-edge l d lncBusy (_ , output l′ d′ N2N_LeiosNotify) (_ , _ , _ , leiosNotify (MsgLNBlockAnnouncement _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d lncBusy (_ , output l′ d′ N2N_LeiosNotify) (_ , _ , _ , leiosNotify (MsgLNBlockOffer _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d lncBusy (_ , output l′ d′ N2N_LeiosNotify) (_ , _ , _ , leiosNotify (MsgLNBlockTxsOffer _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d lncBusy (_ , output l′ d′ N2N_LeiosNotify) (_ , _ , _ , leiosNotify (MsgLNVotesOffer _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosNotify MsgLNDone) ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosNotifyP _) ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosFetch _) ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosNotify) (_ , _ , _ , leiosFetchP _) ()
+ln-c-edge l d lncBusy (_ , output _ _ N2N_LeiosFetch) a ()
+ln-c-edge l d lncBusy (_ , sndmsg _ _ _) a ()
+ln-c-edge l d lncBusy (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d lncBusy (_ , tx _ _ _) a ()
+ln-c-edge l d lncBusy (_ , sndack _ _ _) a ()
+ln-c-edge l d lncBusy (_ , rcvack _ _ _) a ()
+ln-c-edge l d lncBusy (_ , ack _ _ _) a ()
+ln-c-edge l d lncBusy (_ , done _ _ _) a ()
+ln-c-edge l d lncBusy (_ , apiCS _ _ _) a ()
+ln-c-edge l d lncBusy (_ , apiBF _ _ _) a ()
+ln-c-edge l d lncBusy (_ , apiTS _ _ _) a ()
+ln-c-edge l d lncBusy (_ , apiKA _ _ _) a ()
+ln-c-edge l d lncBusy (_ , apiLN _ _ _) a ()
+ln-c-edge l d lncBusy (_ , apiLF _ _ _) a ()
+ln-c-edge l d lncBusy (_ , apiLP _ _ _) a ()
+ln-c-edge l d lncBusy (_ , break _) a ()
+ln-c-edge l d (lncAann h) (_ , input _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , output _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , sndmsg _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , tx _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , sndack _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , rcvack _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , ack _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , done _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , apiCS _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , apiBF _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , apiTS _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , apiKA _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ sendLNRequestNext) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ sendLNDone) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ sendLNBlockAnnouncement) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ sendLNBlockOffer) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ sendLNBlockTxsOffer) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ sendLNVotesOffer) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN l′ d′ recvLNBlockAnnouncement) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ recvLNBlockOffer) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ recvLNBlockTxsOffer) a ()
+ln-c-edge l d (lncAann h) (_ , apiLN _ _ recvLNVotesOffer) a ()
+ln-c-edge l d (lncAann h) (_ , apiLF _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , apiLP _ _ _) a ()
+ln-c-edge l d (lncAann h) (_ , break _) a ()
+ln-c-edge l d (lncAoff q) (_ , input _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , output _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , sndmsg _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , tx _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , sndack _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , rcvack _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , ack _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , done _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , apiCS _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , apiBF _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , apiTS _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , apiKA _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ sendLNRequestNext) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ sendLNDone) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ sendLNBlockAnnouncement) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ sendLNBlockOffer) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ sendLNBlockTxsOffer) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ sendLNVotesOffer) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ recvLNBlockAnnouncement) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN l′ d′ recvLNBlockOffer) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ recvLNBlockTxsOffer) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLN _ _ recvLNVotesOffer) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLF _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , apiLP _ _ _) a ()
+ln-c-edge l d (lncAoff q) (_ , break _) a ()
+ln-c-edge l d (lncAtxo q) (_ , input _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , output _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , sndmsg _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , tx _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , sndack _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , rcvack _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , ack _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , done _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiCS _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiBF _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiTS _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiKA _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ sendLNRequestNext) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ sendLNDone) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ sendLNBlockAnnouncement) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ sendLNBlockOffer) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ sendLNBlockTxsOffer) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ sendLNVotesOffer) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ recvLNBlockAnnouncement) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ recvLNBlockOffer) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN l′ d′ recvLNBlockTxsOffer) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d (lncAtxo q) (_ , apiLN _ _ recvLNVotesOffer) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLF _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , apiLP _ _ _) a ()
+ln-c-edge l d (lncAtxo q) (_ , break _) a ()
+ln-c-edge l d (lncAvot vs) (_ , input _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , output _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , sndmsg _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , tx _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , sndack _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , rcvack _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , ack _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , done _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiCS _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiBF _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiTS _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiKA _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ sendLNRequestNext) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ sendLNDone) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ sendLNBlockAnnouncement) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ sendLNBlockOffer) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ sendLNBlockTxsOffer) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ sendLNVotesOffer) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ recvLNBlockAnnouncement) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ recvLNBlockOffer) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN _ _ recvLNBlockTxsOffer) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLN l′ d′ recvLNVotesOffer) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+ln-c-edge l d (lncAvot vs) (_ , apiLF _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , apiLP _ _ _) a ()
+ln-c-edge l d (lncAvot vs) (_ , break _) a ()
+ln-c-edge l d lncTerm (_ , input _ _ _) a ()
+ln-c-edge l d lncTerm (_ , output _ _ _) a ()
+ln-c-edge l d lncTerm (_ , sndmsg _ _ _) a ()
+ln-c-edge l d lncTerm (_ , rcvmsg _ _ _) a ()
+ln-c-edge l d lncTerm (_ , tx _ _ _) a ()
+ln-c-edge l d lncTerm (_ , sndack _ _ _) a ()
+ln-c-edge l d lncTerm (_ , rcvack _ _ _) a ()
+ln-c-edge l d lncTerm (_ , ack _ _ _) a ()
+ln-c-edge l d lncTerm (_ , done _ _ _) a ()
+ln-c-edge l d lncTerm (_ , apiCS _ _ _) a ()
+ln-c-edge l d lncTerm (_ , apiBF _ _ _) a ()
+ln-c-edge l d lncTerm (_ , apiTS _ _ _) a ()
+ln-c-edge l d lncTerm (_ , apiKA _ _ _) a ()
+ln-c-edge l d lncTerm (_ , apiLN _ _ _) a ()
+ln-c-edge l d lncTerm (_ , apiLF _ _ _) a ()
+ln-c-edge l d lncTerm (_ , apiLP _ _ _) a ()
+ln-c-edge l d lncTerm (_ , break _) a ()
+-- END GENERATED: edge lnc peer
+
+-- Confine the spec's visible offers to the (N2N_LeiosNotify , d) slot.
+lnClientSpec-OffersOnly : (l : Link) (d : Dir)
+                        → OffersOnly (peerAlpha N2N_LeiosNotify d) (lnClientSpec l d)
+lnClientSpec-OffersOnly l d =
+  tableSpec-OffersOnly (peerAlpha N2N_LeiosNotify d) _ (ln-c-edge l d) lncIdle
+
+-- BEGIN GENERATED: edge lfs peer
+-- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lfs peer
+-- Every fired edge is in the (N2N_LeiosFetch , d) peer slot.
+lf-s-edge : (l : Link) (d : Dir)
+          → ∀ q at a {q′} → lfSnxt l d q at a ≡ just q′
+          → peerAlpha N2N_LeiosFetch d at a
+lf-s-edge l d lfsIdle (_ , input _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_ChainSync) a ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_BlockFetch) a ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_TxSubmission) a ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_KeepAlive) a ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosNotify) a ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , keepAlive _) ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , blockFetch _) ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , chainSync _) ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , txSubmission _) ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosNotify _) ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosNotifyP _) ()
+lf-s-edge l d lfsIdle (_ , output l′ d′ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlockRequest _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlock _)) ()
+lf-s-edge l d lfsIdle (_ , output l′ d′ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFVotesRequest _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFVoteDelivery _)) ()
+lf-s-edge l d lfsIdle (_ , output l′ d′ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlockRangeRequest _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFNextBlockAndTxsInRange _ _)) ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFLastBlockAndTxsInRange _ _)) ()
+lf-s-edge l d lfsIdle (_ , output l′ d′ N2N_LeiosFetch) (_ , _ , _ , leiosFetch MsgLFDone) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsIdle (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetchP _) ()
+lf-s-edge l d lfsIdle (_ , sndmsg _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , tx _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , sndack _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , rcvack _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , ack _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , done _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , apiCS _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , apiBF _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , apiTS _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , apiKA _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , apiLN _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , apiLF _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , apiLP _ _ _) a ()
+lf-s-edge l d lfsIdle (_ , break _) a ()
+lf-s-edge l d lfsBlock (_ , input _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , output _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , sndmsg _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , tx _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , sndack _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , rcvack _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , ack _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , done _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , apiCS _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , apiBF _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , apiTS _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , apiKA _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , apiLN _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ sendLFBlockRequest) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ sendLFVotesRequest) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ sendLFBlockRangeRequest) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ sendLFDone) a ()
+lf-s-edge l d lfsBlock (_ , apiLF l′ d′ sendLFBlock) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ sendLFVoteDelivery) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ sendLFNextBlockAndTxsInRange) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ sendLFLastBlockAndTxsInRange) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ recvLFBlock) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ recvLFVoteDelivery) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ recvLFRangeBlock) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ reqLFBlockRequest) a ()
+lf-s-edge l d lfsBlock (_ , apiLF _ _ reqLFVotesRequest) a ()
+lf-s-edge l d lfsBlock (_ , apiLP _ _ _) a ()
+lf-s-edge l d lfsBlock (_ , break _) a ()
+lf-s-edge l d lfsVotes (_ , input _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , output _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , sndmsg _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , tx _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , sndack _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , rcvack _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , ack _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , done _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , apiCS _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , apiBF _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , apiTS _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , apiKA _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , apiLN _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ sendLFBlockRequest) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ sendLFVotesRequest) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ sendLFBlockRangeRequest) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ sendLFDone) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ sendLFBlock) a ()
+lf-s-edge l d lfsVotes (_ , apiLF l′ d′ sendLFVoteDelivery) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ sendLFNextBlockAndTxsInRange) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ sendLFLastBlockAndTxsInRange) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ recvLFBlock) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ recvLFVoteDelivery) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ recvLFRangeBlock) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ reqLFBlockRequest) a ()
+lf-s-edge l d lfsVotes (_ , apiLF _ _ reqLFVotesRequest) a ()
+lf-s-edge l d lfsVotes (_ , apiLP _ _ _) a ()
+lf-s-edge l d lfsVotes (_ , break _) a ()
+lf-s-edge l d lfsRange (_ , input _ _ _) a ()
+lf-s-edge l d lfsRange (_ , output _ _ _) a ()
+lf-s-edge l d lfsRange (_ , sndmsg _ _ _) a ()
+lf-s-edge l d lfsRange (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d lfsRange (_ , tx _ _ _) a ()
+lf-s-edge l d lfsRange (_ , sndack _ _ _) a ()
+lf-s-edge l d lfsRange (_ , rcvack _ _ _) a ()
+lf-s-edge l d lfsRange (_ , ack _ _ _) a ()
+lf-s-edge l d lfsRange (_ , done _ _ _) a ()
+lf-s-edge l d lfsRange (_ , apiCS _ _ _) a ()
+lf-s-edge l d lfsRange (_ , apiBF _ _ _) a ()
+lf-s-edge l d lfsRange (_ , apiTS _ _ _) a ()
+lf-s-edge l d lfsRange (_ , apiKA _ _ _) a ()
+lf-s-edge l d lfsRange (_ , apiLN _ _ _) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ sendLFBlockRequest) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ sendLFVotesRequest) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ sendLFBlockRangeRequest) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ sendLFDone) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ sendLFBlock) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ sendLFVoteDelivery) a ()
+lf-s-edge l d lfsRange (_ , apiLF l′ d′ sendLFNextBlockAndTxsInRange) (_ , _) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsRange (_ , apiLF l′ d′ sendLFLastBlockAndTxsInRange) (_ , _) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ recvLFBlock) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ recvLFVoteDelivery) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ recvLFRangeBlock) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ reqLFBlockRequest) a ()
+lf-s-edge l d lfsRange (_ , apiLF _ _ reqLFVotesRequest) a ()
+lf-s-edge l d lfsRange (_ , apiLP _ _ _) a ()
+lf-s-edge l d lfsRange (_ , break _) a ()
+lf-s-edge l d lfsDdone (_ , input _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , output _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , sndmsg _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , tx _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , sndack _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , rcvack _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , ack _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , done _ _ N2N_ChainSync) a ()
+lf-s-edge l d lfsDdone (_ , done _ _ N2N_BlockFetch) a ()
+lf-s-edge l d lfsDdone (_ , done _ _ N2N_TxSubmission) a ()
+lf-s-edge l d lfsDdone (_ , done _ _ N2N_KeepAlive) a ()
+lf-s-edge l d lfsDdone (_ , done _ _ N2N_LeiosNotify) a ()
+lf-s-edge l d lfsDdone (_ , done l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d lfsDdone (_ , apiCS _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , apiBF _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , apiTS _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , apiKA _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , apiLN _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , apiLF _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , apiLP _ _ _) a ()
+lf-s-edge l d lfsDdone (_ , break _) a ()
+lf-s-edge l d (lfsWblk b) (_ , input _ _ N2N_ChainSync) a ()
+lf-s-edge l d (lfsWblk b) (_ , input _ _ N2N_BlockFetch) a ()
+lf-s-edge l d (lfsWblk b) (_ , input _ _ N2N_TxSubmission) a ()
+lf-s-edge l d (lfsWblk b) (_ , input _ _ N2N_KeepAlive) a ()
+lf-s-edge l d (lfsWblk b) (_ , input _ _ N2N_LeiosNotify) a ()
+lf-s-edge l d (lfsWblk b) (_ , input l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d (lfsWblk b) (_ , output _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , sndmsg _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , tx _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , sndack _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , rcvack _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , ack _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , done _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , apiCS _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , apiBF _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , apiTS _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , apiKA _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , apiLN _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , apiLF _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , apiLP _ _ _) a ()
+lf-s-edge l d (lfsWblk b) (_ , break _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , input _ _ N2N_ChainSync) a ()
+lf-s-edge l d (lfsWvd vs) (_ , input _ _ N2N_BlockFetch) a ()
+lf-s-edge l d (lfsWvd vs) (_ , input _ _ N2N_TxSubmission) a ()
+lf-s-edge l d (lfsWvd vs) (_ , input _ _ N2N_KeepAlive) a ()
+lf-s-edge l d (lfsWvd vs) (_ , input _ _ N2N_LeiosNotify) a ()
+lf-s-edge l d (lfsWvd vs) (_ , input l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d (lfsWvd vs) (_ , output _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , sndmsg _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , tx _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , sndack _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , rcvack _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , ack _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , done _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , apiCS _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , apiBF _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , apiTS _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , apiKA _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , apiLN _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , apiLF _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , apiLP _ _ _) a ()
+lf-s-edge l d (lfsWvd vs) (_ , break _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , input _ _ N2N_ChainSync) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , input _ _ N2N_BlockFetch) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , input _ _ N2N_TxSubmission) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , input _ _ N2N_KeepAlive) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , input _ _ N2N_LeiosNotify) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , input l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d (lfsWnext b ts) (_ , output _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , sndmsg _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , tx _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , sndack _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , rcvack _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , ack _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , done _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , apiCS _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , apiBF _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , apiTS _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , apiKA _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , apiLN _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , apiLF _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , apiLP _ _ _) a ()
+lf-s-edge l d (lfsWnext b ts) (_ , break _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , input _ _ N2N_ChainSync) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , input _ _ N2N_BlockFetch) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , input _ _ N2N_TxSubmission) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , input _ _ N2N_KeepAlive) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , input _ _ N2N_LeiosNotify) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , input l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-s-edge l d (lfsWlast b ts) (_ , output _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , sndmsg _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , tx _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , sndack _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , rcvack _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , ack _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , done _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , apiCS _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , apiBF _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , apiTS _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , apiKA _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , apiLN _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , apiLF _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , apiLP _ _ _) a ()
+lf-s-edge l d (lfsWlast b ts) (_ , break _) a ()
+lf-s-edge l d lfsTerm (_ , input _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , output _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , sndmsg _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , rcvmsg _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , tx _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , sndack _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , rcvack _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , ack _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , done _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , apiCS _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , apiBF _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , apiTS _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , apiKA _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , apiLN _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , apiLF _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , apiLP _ _ _) a ()
+lf-s-edge l d lfsTerm (_ , break _) a ()
+-- END GENERATED: edge lfs peer
+
+-- Confine the spec's visible offers to the (N2N_LeiosFetch , d) slot.
+lfServerSpec-OffersOnly : (l : Link) (d : Dir)
+                        → OffersOnly (peerAlpha N2N_LeiosFetch d) (lfServerSpec l d)
+lfServerSpec-OffersOnly l d =
+  tableSpec-OffersOnly (peerAlpha N2N_LeiosFetch d) _ (lf-s-edge l d) lfsIdle
+
+-- BEGIN GENERATED: edge lfc peer
+-- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lfc peer
+-- Every fired edge is in the (N2N_LeiosFetch , d) peer slot.
+lf-c-edge : (l : Link) (d : Dir)
+          → ∀ q at a {q′} → lfCnxt l d q at a ≡ just q′
+          → peerAlpha N2N_LeiosFetch d at a
+lf-c-edge l d lfcIdle (_ , input _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , output _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , sndmsg _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , tx _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , sndack _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , rcvack _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , ack _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , done _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , apiCS _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , apiBF _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , apiTS _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , apiKA _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , apiLN _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , apiLF l′ d′ sendLFBlockRequest) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcIdle (_ , apiLF l′ d′ sendLFVotesRequest) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcIdle (_ , apiLF l′ d′ sendLFBlockRangeRequest) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcIdle (_ , apiLF l′ d′ sendLFDone) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ sendLFBlock) a ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ sendLFVoteDelivery) a ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ sendLFNextBlockAndTxsInRange) a ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ sendLFLastBlockAndTxsInRange) a ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ recvLFBlock) a ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ recvLFVoteDelivery) a ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ recvLFRangeBlock) a ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ reqLFBlockRequest) a ()
+lf-c-edge l d lfcIdle (_ , apiLF _ _ reqLFVotesRequest) a ()
+lf-c-edge l d lfcIdle (_ , apiLP _ _ _) a ()
+lf-c-edge l d lfcIdle (_ , break _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , input _ _ N2N_ChainSync) a ()
+lf-c-edge l d (lfcWblk pt) (_ , input _ _ N2N_BlockFetch) a ()
+lf-c-edge l d (lfcWblk pt) (_ , input _ _ N2N_TxSubmission) a ()
+lf-c-edge l d (lfcWblk pt) (_ , input _ _ N2N_KeepAlive) a ()
+lf-c-edge l d (lfcWblk pt) (_ , input _ _ N2N_LeiosNotify) a ()
+lf-c-edge l d (lfcWblk pt) (_ , input l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d (lfcWblk pt) (_ , output _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , sndmsg _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , tx _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , sndack _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , rcvack _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , ack _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , done _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , apiCS _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , apiBF _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , apiTS _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , apiKA _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , apiLN _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , apiLF _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , apiLP _ _ _) a ()
+lf-c-edge l d (lfcWblk pt) (_ , break _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , input _ _ N2N_ChainSync) a ()
+lf-c-edge l d (lfcWvot vs) (_ , input _ _ N2N_BlockFetch) a ()
+lf-c-edge l d (lfcWvot vs) (_ , input _ _ N2N_TxSubmission) a ()
+lf-c-edge l d (lfcWvot vs) (_ , input _ _ N2N_KeepAlive) a ()
+lf-c-edge l d (lfcWvot vs) (_ , input _ _ N2N_LeiosNotify) a ()
+lf-c-edge l d (lfcWvot vs) (_ , input l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d (lfcWvot vs) (_ , output _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , sndmsg _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , tx _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , sndack _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , rcvack _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , ack _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , done _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , apiCS _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , apiBF _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , apiTS _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , apiKA _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , apiLN _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , apiLF _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , apiLP _ _ _) a ()
+lf-c-edge l d (lfcWvot vs) (_ , break _) a ()
+lf-c-edge l d (lfcWrng r) (_ , input _ _ N2N_ChainSync) a ()
+lf-c-edge l d (lfcWrng r) (_ , input _ _ N2N_BlockFetch) a ()
+lf-c-edge l d (lfcWrng r) (_ , input _ _ N2N_TxSubmission) a ()
+lf-c-edge l d (lfcWrng r) (_ , input _ _ N2N_KeepAlive) a ()
+lf-c-edge l d (lfcWrng r) (_ , input _ _ N2N_LeiosNotify) a ()
+lf-c-edge l d (lfcWrng r) (_ , input l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d (lfcWrng r) (_ , output _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , sndmsg _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , tx _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , sndack _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , rcvack _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , ack _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , done _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , apiCS _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , apiBF _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , apiTS _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , apiKA _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , apiLN _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , apiLF _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , apiLP _ _ _) a ()
+lf-c-edge l d (lfcWrng r) (_ , break _) a ()
+lf-c-edge l d lfcWdone (_ , input _ _ N2N_ChainSync) a ()
+lf-c-edge l d lfcWdone (_ , input _ _ N2N_BlockFetch) a ()
+lf-c-edge l d lfcWdone (_ , input _ _ N2N_TxSubmission) a ()
+lf-c-edge l d lfcWdone (_ , input _ _ N2N_KeepAlive) a ()
+lf-c-edge l d lfcWdone (_ , input _ _ N2N_LeiosNotify) a ()
+lf-c-edge l d lfcWdone (_ , input l′ d′ N2N_LeiosFetch) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcWdone (_ , output _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , sndmsg _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , tx _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , sndack _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , rcvack _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , ack _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , done _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , apiCS _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , apiBF _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , apiTS _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , apiKA _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , apiLN _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , apiLF _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , apiLP _ _ _) a ()
+lf-c-edge l d lfcWdone (_ , break _) a ()
+lf-c-edge l d lfcBlock (_ , input _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_ChainSync) a ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_BlockFetch) a ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_TxSubmission) a ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_KeepAlive) a ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosNotify) a ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , keepAlive _) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , blockFetch _) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , chainSync _) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , txSubmission _) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosNotify _) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosNotifyP _) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlockRequest _)) ()
+lf-c-edge l d lfcBlock (_ , output l′ d′ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlock _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFVotesRequest _)) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFVoteDelivery _)) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlockRangeRequest _)) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFNextBlockAndTxsInRange _ _)) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFLastBlockAndTxsInRange _ _)) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch MsgLFDone) ()
+lf-c-edge l d lfcBlock (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetchP _) ()
+lf-c-edge l d lfcBlock (_ , sndmsg _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , tx _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , sndack _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , rcvack _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , ack _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , done _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , apiCS _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , apiBF _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , apiTS _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , apiKA _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , apiLN _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , apiLF _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , apiLP _ _ _) a ()
+lf-c-edge l d lfcBlock (_ , break _) a ()
+lf-c-edge l d lfcVotes (_ , input _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_ChainSync) a ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_BlockFetch) a ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_TxSubmission) a ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_KeepAlive) a ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosNotify) a ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , keepAlive _) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , blockFetch _) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , chainSync _) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , txSubmission _) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosNotify _) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosNotifyP _) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlockRequest _)) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlock _)) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFVotesRequest _)) ()
+lf-c-edge l d lfcVotes (_ , output l′ d′ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFVoteDelivery _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlockRangeRequest _)) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFNextBlockAndTxsInRange _ _)) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFLastBlockAndTxsInRange _ _)) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch MsgLFDone) ()
+lf-c-edge l d lfcVotes (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetchP _) ()
+lf-c-edge l d lfcVotes (_ , sndmsg _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , tx _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , sndack _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , rcvack _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , ack _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , done _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , apiCS _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , apiBF _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , apiTS _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , apiKA _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , apiLN _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , apiLF _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , apiLP _ _ _) a ()
+lf-c-edge l d lfcVotes (_ , break _) a ()
+lf-c-edge l d lfcRange (_ , input _ _ _) a ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_ChainSync) a ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_BlockFetch) a ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_TxSubmission) a ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_KeepAlive) a ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosNotify) a ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , keepAlive _) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , blockFetch _) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , chainSync _) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , txSubmission _) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosNotify _) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosNotifyP _) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlockRequest _)) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlock _)) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFVotesRequest _)) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFVoteDelivery _)) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFBlockRangeRequest _)) ()
+lf-c-edge l d lfcRange (_ , output l′ d′ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFNextBlockAndTxsInRange _ _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcRange (_ , output l′ d′ N2N_LeiosFetch) (_ , _ , _ , leiosFetch (MsgLFLastBlockAndTxsInRange _ _)) eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetch MsgLFDone) ()
+lf-c-edge l d lfcRange (_ , output _ _ N2N_LeiosFetch) (_ , _ , _ , leiosFetchP _) ()
+lf-c-edge l d lfcRange (_ , sndmsg _ _ _) a ()
+lf-c-edge l d lfcRange (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d lfcRange (_ , tx _ _ _) a ()
+lf-c-edge l d lfcRange (_ , sndack _ _ _) a ()
+lf-c-edge l d lfcRange (_ , rcvack _ _ _) a ()
+lf-c-edge l d lfcRange (_ , ack _ _ _) a ()
+lf-c-edge l d lfcRange (_ , done _ _ _) a ()
+lf-c-edge l d lfcRange (_ , apiCS _ _ _) a ()
+lf-c-edge l d lfcRange (_ , apiBF _ _ _) a ()
+lf-c-edge l d lfcRange (_ , apiTS _ _ _) a ()
+lf-c-edge l d lfcRange (_ , apiKA _ _ _) a ()
+lf-c-edge l d lfcRange (_ , apiLN _ _ _) a ()
+lf-c-edge l d lfcRange (_ , apiLF _ _ _) a ()
+lf-c-edge l d lfcRange (_ , apiLP _ _ _) a ()
+lf-c-edge l d lfcRange (_ , break _) a ()
+lf-c-edge l d (lfcAblk b) (_ , input _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , output _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , sndmsg _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , tx _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , sndack _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , rcvack _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , ack _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , done _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiCS _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiBF _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiTS _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiKA _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLN _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ sendLFBlockRequest) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ sendLFVotesRequest) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ sendLFBlockRangeRequest) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ sendLFDone) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ sendLFBlock) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ sendLFVoteDelivery) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ sendLFNextBlockAndTxsInRange) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ sendLFLastBlockAndTxsInRange) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF l′ d′ recvLFBlock) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ recvLFVoteDelivery) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ recvLFRangeBlock) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ reqLFBlockRequest) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLF _ _ reqLFVotesRequest) a ()
+lf-c-edge l d (lfcAblk b) (_ , apiLP _ _ _) a ()
+lf-c-edge l d (lfcAblk b) (_ , break _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , input _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , output _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , sndmsg _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , tx _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , sndack _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , rcvack _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , ack _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , done _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiCS _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiBF _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiTS _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiKA _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLN _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ sendLFBlockRequest) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ sendLFVotesRequest) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ sendLFBlockRangeRequest) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ sendLFDone) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ sendLFBlock) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ sendLFVoteDelivery) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ sendLFNextBlockAndTxsInRange) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ sendLFLastBlockAndTxsInRange) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ recvLFBlock) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF l′ d′ recvLFVoteDelivery) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ recvLFRangeBlock) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ reqLFBlockRequest) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLF _ _ reqLFVotesRequest) a ()
+lf-c-edge l d (lfcAvd vs) (_ , apiLP _ _ _) a ()
+lf-c-edge l d (lfcAvd vs) (_ , break _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , input _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , output _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , sndmsg _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , tx _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , sndack _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , rcvack _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , ack _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , done _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiCS _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiBF _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiTS _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiKA _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLN _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ sendLFBlockRequest) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ sendLFVotesRequest) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ sendLFBlockRangeRequest) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ sendLFDone) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ sendLFBlock) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ sendLFVoteDelivery) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ sendLFNextBlockAndTxsInRange) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ sendLFLastBlockAndTxsInRange) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ recvLFBlock) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ recvLFVoteDelivery) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF l′ d′ recvLFRangeBlock) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ reqLFBlockRequest) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLF _ _ reqLFVotesRequest) a ()
+lf-c-edge l d (lfcAnext bt) (_ , apiLP _ _ _) a ()
+lf-c-edge l d (lfcAnext bt) (_ , break _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , input _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , output _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , sndmsg _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , tx _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , sndack _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , rcvack _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , ack _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , done _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiCS _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiBF _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiTS _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiKA _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLN _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ sendLFBlockRequest) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ sendLFVotesRequest) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ sendLFBlockRangeRequest) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ sendLFDone) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ sendLFBlock) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ sendLFVoteDelivery) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ sendLFNextBlockAndTxsInRange) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ sendLFLastBlockAndTxsInRange) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ recvLFBlock) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ recvLFVoteDelivery) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF l′ d′ recvLFRangeBlock) a eq with l′ ≟ l | d′ ≟ d
+... | yes refl | yes refl = refl
+... | yes refl | no _ = case eq of λ ()
+... | no _     | _     = case eq of λ ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ reqLFBlockRequest) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLF _ _ reqLFVotesRequest) a ()
+lf-c-edge l d (lfcAlast bt) (_ , apiLP _ _ _) a ()
+lf-c-edge l d (lfcAlast bt) (_ , break _) a ()
+lf-c-edge l d lfcTerm (_ , input _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , output _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , sndmsg _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , rcvmsg _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , tx _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , sndack _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , rcvack _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , ack _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , done _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , apiCS _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , apiBF _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , apiTS _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , apiKA _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , apiLN _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , apiLF _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , apiLP _ _ _) a ()
+lf-c-edge l d lfcTerm (_ , break _) a ()
+-- END GENERATED: edge lfc peer
+
+-- Confine the spec's visible offers to the (N2N_LeiosFetch , d) slot.
+lfClientSpec-OffersOnly : (l : Link) (d : Dir)
+                        → OffersOnly (peerAlpha N2N_LeiosFetch d) (lfClientSpec l d)
+lfClientSpec-OffersOnly l d =
+  tableSpec-OffersOnly (peerAlpha N2N_LeiosFetch d) _ (lf-c-edge l d) lfcIdle
 
 ------------------------------------------------------------------------
 -- Item 2(a): OffersOnly transported through an injective alphabet rename.
