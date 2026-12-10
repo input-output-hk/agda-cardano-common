@@ -77,10 +77,14 @@
 --
 -- STATUS: PROVED.  The proof term `pipe≈DR : (l) → pipe l hi ≈DR pipeSpec l hi`
 -- and the two goal terms `goalBD-proof : goalBD` / `goalCD-proof : goalCD`
--- live in `PipePairAssembly` (the 8 per-peer bisims live in
--- `PipePairPeersKB`/`KB2`/`Peers3`/`Peers4`/`Peers5`/`Peers6`, the CS/TS
--- impl-side OffersOnly in `PipePairPeers2`; assembled by 7×cong-⦀ +
--- cong-Par⊤ apiES over `sep-from-OffersOnly`/`peerAlpha-Disj` + `sep-R`).
+-- live in `PipePairAssembly`. The twelve per-peer bisims live in
+-- `PipePairPeersKB`, `PipePairPeersKB2`, `PipePairPeers3`–`PipePairPeers6`,
+-- `PipePairPeersLNs`, `PipePairPeersLNc`, `PipePairPeersLFs`, and
+-- `PipePairPeersLFc`. `PipePairPeers2` supplies implementation-side
+-- `OffersOnly` for CS/TS. `PipePairAssembly` derives it for the four Leios
+-- peers with `≈DR-OO` from each per-peer bisim and spec-side `OffersOnly`.
+-- The assembly uses `cong-⦀` for the bundle and `cong-Par⊤ apiES` for the
+-- driver, with separation from `sep-from-OffersOnly`/`peerAlpha-Disj` and `sep-R`.
 --
 -- Postulate-free in these modules; transitively rests on the repo's
 -- certified König-step baseline (Par-Diverges→ via cong-Par⊤/cong-⦀,
@@ -6517,9 +6521,8 @@ bfClient-OO l = OffersOnly-mono (bf-img⊆ hi) (RenBF-OO.ren-OffersOnly (bfClien
 -- The M2-facing contract goal TYPE.
 ------------------------------------------------------------------------
 
--- the divergence-respecting weak bisimulation the milestone proves;
--- the proof term `pipe≈DR : (l) → PipeBisim l hi` is PROVED in
--- `PipePairAssembly` (via 8 per-peer rename/iter-erasure bisims + cong-⦀/cong-Par⊤)
+-- `PipePairAssembly` proves `pipe≈DR : (l) → PipeBisim l hi` using twelve
+-- per-peer rename/iter-erasure bisims and `cong-⦀`/`cong-Par⊤`.
 PipeBisim : (l : Link) (d : Dir) → Set _
 PipeBisim l d = pipe l d ≈DR pipeSpec l d
 

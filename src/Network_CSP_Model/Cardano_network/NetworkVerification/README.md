@@ -101,23 +101,12 @@ Outside the `Network ≈DR CopySpec` chain above:
 
 Milestones M1–M4 of the FourNode liveness campaign (no README of its own).
 
-**Status: stale from `PipePairAssembly` onwards.** These modules were written
-against an eight-peer `NetworkPar.miniProtocols` (KA/CS/BF/TS). The bundle now
-also carries the four LeiosNotify/LeiosFetch peers, but `pipeSpec`,
-`specBundle` and `specBundleFlip` still list only the eight. As stated,
-`goalBD`/`goalCD` and `b0flip` are false: the LN/LF server offers a visible
-wire receive that the spec cannot match. So `PipePairAssembly` fails to
-typecheck, and so does everything that imports it (`NodeDOffers`, `NodeAOffers`,
-`PipePairAssemblyFlip`, `NodeD`, `NodeA`, `NodeBC`, `System`). The eight
-per-peer bisims and the eight-peer sub-bundle bisim (`b0`'s fold) are
-unaffected. The table below describes the intended content.
-
 | Module(s) | Content |
 |---|---|
 | [`PipePair`](Liveness/PipePair.agda) | M1 contract surface: the node-side consume pipeline `pipe l d` (no medium, no hide), its τ-free `pipeSpec`, the spec tables and the generic `OffersOnly`/rename transport. |
-| [`PipePairPeersKB`](Liveness/PipePairPeersKB.agda), [`PipePairPeersKB2`](Liveness/PipePairPeersKB2.agda), [`PipePairPeers2`](Liveness/PipePairPeers2.agda)–[`PipePairPeers6`](Liveness/PipePairPeers6.agda) | Per-peer `≈DR` bisims (KA/BF/CS/TS × client/server, `∀ l`) for the straight orientation (server `lo`, client `hi`), and the CS/TS impl-side `OffersOnly` (`PipePairPeers2`). |
-| [`PipePairAssembly`](Liveness/PipePairAssembly.agda) | Glues the eight per-peer bisims and the driver into `pipe l hi ≈DR pipeSpec l hi` (`goalBD`/`goalCD`). |
-| `PipePairFlip{KAs,KAc,BFs,BFc,CSs,CSc,TSs,TSc}` (e.g. [`PipePairFlipKAs`](Liveness/PipePairFlipKAs.agda)) | The same per-peer bisims in the flipped orientation (server `hi`, client `lo`). |
+| [`PipePairPeersKB`](Liveness/PipePairPeersKB.agda), [`PipePairPeersKB2`](Liveness/PipePairPeersKB2.agda), [`PipePairPeers2`](Liveness/PipePairPeers2.agda)–[`PipePairPeers6`](Liveness/PipePairPeers6.agda), `PipePairPeers{LNs,LNc,LFs,LFc}` | Per-peer `≈DR` bisims (KA/BF/CS/TS/LN/LF × client/server, `∀ l`) for the straight orientation (server `lo`, client `hi`), and the CS/TS impl-side `OffersOnly` (`PipePairPeers2`). |
+| [`PipePairAssembly`](Liveness/PipePairAssembly.agda) | Glues the twelve per-peer bisims and the driver into `pipe l hi ≈DR pipeSpec l hi` (`goalBD`/`goalCD`). |
+| `PipePairFlip{KAs,KAc,BFs,BFc,CSs,CSc,TSs,TSc,LNs,LNc,LFs,LFc}` (e.g. [`PipePairFlipKAs`](Liveness/PipePairFlipKAs.agda)) | The same per-peer bisims in the flipped orientation (server `hi`, client `lo`). |
 | [`PipePairFlipBFsFSim`](Liveness/PipePairFlipBFsFSim.agda) | Cost experiment: `bfServerSpec l hi ⊑FD BFserverA l hi` via the one-way `Semantics.FailureSim` route (one stability obligation instead of three backward ones). |
 | [`PipePairAssemblyFlip`](Liveness/PipePairAssemblyFlip.agda) | `b0flip : miniProtocols l lo hi ≈DR specBundleFlip l`. |
 | [`NodeDOffers`](Liveness/NodeDOffers.agda), [`NodeAOffers`](Liveness/NodeAOffers.agda) | Link-refined `OffersOnly` (`apiLinkAlpha l`) for the consume- and produce-side bundles and drivers. |

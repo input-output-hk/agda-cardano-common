@@ -1127,8 +1127,8 @@ Four things about that command, each of them measured:
 * A cold four-node estate rebuild costs **~45 minutes** and peaks at **22.17 GB**. Once
   warm, each Leios endpoint is 20-25 s.
 
-The `NetworkVerification/Liveness/PipePair*` chain is RED, pre-existing and predating
-this work, and is in no endpoint's closure here.
+The `NetworkVerification/Liveness/PipePair*` chain typechecks after the twelve-peer
+bundle repair and remains outside the endpoint closures covered here.
 
 ---
 

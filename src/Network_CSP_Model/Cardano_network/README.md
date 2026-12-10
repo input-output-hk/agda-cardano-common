@@ -124,7 +124,7 @@ The folder has its own guide, with the dependency DAG and the per-file statement
 | `NetworkVerification/NetworkLinkEquiv.agda` | 165 | The headline `NetworkLink ≈DR CopySpec` (and `≈FD`/`⊑FD`/`spec⊑FD-Link`), one application of `cong-⦀Fin` over `NetworkLinkOffers` fed by the per-link `perLink` of `PerLink/`. **0 postulates**; holds for any per-link `≢ [] × Unique` config, with the all-singleton results as corollaries. |
 | `NetworkVerification/NetworkLinkSanity.agda` | 66 | Instantiates the postulate-free all-singleton `NetworkLink ≈FD CopySpec` at a two-link scenario (KeepAlive on link 0, BlockFetch on link 1), `Data := ⊤`. |
 | `NetworkVerification/PerLink/` | 5 modules | The per-link obligation `perLink : (l : Link) → linkConfig l ≢ [] → Unique (linkConfig l) → NetOneLink l ≈DR linkCopy l`, built `State` → `Decode` → `Leaf` → `Fold` → `Exp` (the `⦀⋆`-fold expansion). |
-| `NetworkVerification/Liveness/` | 25 modules | Node-level liveness groundwork for the diamond (`NodeA`/`NodeBC`/`NodeD`, their offer lemmas, and the `PipePair*` failure-simulation chain). |
+| `NetworkVerification/Liveness/` | 33 modules | Node-level liveness groundwork for the diamond (`NodeA`/`NodeBC`/`NodeD`, their offer lemmas, and the `PipePair*` failure-simulation chain). |
 | `NetworkVerification/LivenessSpike.agda` | 232 | A **disposable** feasibility spike for the four-node liveness campaign (imported by nothing; unsolved metas / postulates permitted there only). |
 
 ## Verification — BlockFetch refinements
