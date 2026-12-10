@@ -47,7 +47,7 @@ open import Class.DecEq using (DecEq; _≟_)
 
 open import Process_Trees
 
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base
   using (IDs; N2N_BlockFetch; N2N_LeiosFetch; Dir; lo; Mode; FromInitiator; OneTx; decOneTx)
 
@@ -73,6 +73,7 @@ p₀ = record
   ; time₀    = U.tt ; length₀ = U.tt
   ; numLinks = 1
   ; linkConfig = λ _ → (lo , N2N_BlockFetch) ∷ (lo , N2N_LeiosFetch) ∷ []
+  ; linkConfig-unique = λ _ → uniqueCfg _
   ; decCookie = decEq⊤ ; decBlock = decEq⊤ ; decLSlot = decEq⊤
   ; decVoterId = decEq⊤ ; decVoteBlob = decEq⊤
   ; decTime = decEq⊤ ; decLength = decEq⊤

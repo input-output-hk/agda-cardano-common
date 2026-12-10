@@ -25,8 +25,12 @@ open import Data.List using (List)
 open import Data.Product using (_×_)
 open import Data.Maybe using (Maybe)
 open import Class.DecEq using (DecEq)
+open import Data.Product.Properties using (≡-dec)
+open import Data.List.Relation.Unary.Unique.Propositional using (Unique)
+open import Relation.Binary.Definitions using (DecidableEquality)
+open import Relation.Nullary.Decidable using (True; toWitness)
 
-open import Cardano_network.Base using (IDs; Dir)
+open import Cardano_network.Base using (IDs; Dir; DecEq-Dir; DecEq-IDs)
 
 record Params : Set₁ where
   field
@@ -40,8 +44,15 @@ record Params : Set₁ where
     -- number of TCP links (the Link index is `Fin numLinks`)
     numLinks : ℕ
     -- per-link active mini-protocol instances: which (direction, protocol)
-    -- pairs actually run on each link (unlisted ⇒ that instance is absent)
+    -- pairs actually run on each link (unlisted ⇒ that instance is absent).
+    -- Duplicates are rejected at construction by `linkConfig-unique`: `CopySpec`
+    -- builds one copy cell per occurrence, so a duplicated `(Dir, IDs)` entry would
+    -- lose per-instance FIFO.  Non-emptiness is NOT enforced here; it remains a
+    -- premise of the general medium/system equivalences (`linkConfig l ≢ []`).
+    -- see Cardano_network/README.md ("Configuration premise").
     linkConfig : Fin numLinks → List (Dir × IDs)
+    -- every link's configuration is duplicate-free (discharge with `uniqueCfg`)
+    linkConfig-unique : ∀ l → Unique (linkConfig l)
 
     ------------------------------------------------------------------
     -- THE THREE HASH-IDENTIFIED OBJECTS.  Every object the protocols move is
@@ -100,3 +111,13 @@ record Params : Set₁ where
   -- see ADR 2026-09-21 (leios-tx-closure-and-object-identities)
   Txid : Set
   Txid = TxHash
+
+-- decidable equality of a link-configuration entry `(Dir, IDs)`
+cfgEntry-≟ : DecidableEquality (Dir × IDs)
+cfgEntry-≟ = ≡-dec (DecEq._≟_ DecEq-Dir) (DecEq._≟_ DecEq-IDs)
+
+open import Data.List.Relation.Unary.Unique.DecPropositional cfgEntry-≟ using (unique?)
+
+-- discharge `Unique xs` for a concrete configuration list by decision
+uniqueCfg : (xs : List (Dir × IDs)) → {True (unique? xs)} → Unique xs
+uniqueCfg xs {w} = toWitness w

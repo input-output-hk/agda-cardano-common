@@ -8,7 +8,7 @@ open import Data.List using ([]; _∷_)
 open import Data.Maybe using (Maybe; just; nothing)
 open import Data.Product using (_×_; _,_)
 open import Data.Unit using (tt)
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base using (lo; hi; N2N_LeiosNotify)
 open import Cardano_network.Replay.ReplayParams using (replayParams)
 import Cardano_network.Replay.LeiosNotifySession as Log
@@ -31,6 +31,7 @@ exactParams = record replayParams
   ; announcedEB = announcedHash
   ; txSize = λ _ → 0
   ; linkConfig = λ _ → (lo , N2N_LeiosNotify) ∷ (hi , N2N_LeiosNotify) ∷ []
+  ; linkConfig-unique = λ _ → uniqueCfg _
   ; decBlock = DecEqI.DecEq-Maybe
       ⦃ DecEqI.DecEq-× ⦃ DecEqI.DecEq-ℕ ⦄
         ⦃ DecEqI.DecEq-× ⦃ DecEqI.DecEq-ℕ ⦄ ⦃ DecEqI.DecEq-ℕ ⦄ ⦄ ⦄

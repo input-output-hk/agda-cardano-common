@@ -18,7 +18,7 @@ open import Relation.Nullary using (yes)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Class.DecEq using (DecEq)
 
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base
   using (Dir; IDs; lo; hi; N2N_KeepAlive; N2N_BlockFetch; OneTx; decOneTx)
 
@@ -40,6 +40,7 @@ p2 = record
   ; numLinks = 2
   ; linkConfig = λ { fzero        → (lo , N2N_KeepAlive)  ∷ []
                    ; (fsuc fzero) → (hi , N2N_BlockFetch) ∷ [] }
+  ; linkConfig-unique = λ { fzero → uniqueCfg _ ; (fsuc fzero) → uniqueCfg _ }
   ; decCookie = decEq⊤ ; decBlock = decEq⊤
   ; decLSlot = decEq⊤ ; decVoterId = decEq⊤
   ; decVoteBlob = decEq⊤ ; decTime = decEq⊤ ; decLength = decEq⊤

@@ -26,7 +26,7 @@ open import Cardano_network.Data replayParams
   using (TxBitmap; leiosFetchP; MsgLFPBlockTxs; MsgLFPBlockTxsRequest;
          DecEq-TxsRequest; DecEq-TxsReply; DecEq-Payload)
 open import Cardano_network.Net replayParams
-  using (lfpRecvBlockTxs; lfpSendBlockTxs; lfpReqBlockTxsRequest)
+  using (lfpRecvBlockTxs; lfpSendBlockTxs; lfpReqBlockTxsRequest; lfpSendBlockTxsRequest)
 open import Cardano_network.mini-protocols.node2node.LeiosFetchP replayParams
   using (LFPEv; LFPEv-≟; LFPState; Rr; stIdle; stBlockTxs;
          clientStepP; serverStepP; receiveLFP; sendLFP; apiLPev)
@@ -123,6 +123,22 @@ module TransactionOrder where
           (tt , FromResponder , tt , D.leiosFetchP (D.MsgLFPBlockTxs (true ∷ false ∷ [])))
           (O.Ret (inj₁ L.stIdle))) )
   transactionOrderPreserved = refl
+
+-- Inspect the idle client's tx-closure API request on its own link and direction.
+clientRequest : TxBitmap → Maybe StepProc
+clientRequest bm = Op.viewV (PTree.force (clientStepP fzero lo stIdle))
+  (_ , apiLPev fzero lo lfpSendBlockTxsRequest) (q , bm)
+
+-- Duplicate offsets are refused at the API, so no undecodable request is sent.
+duplicateClientRequestRefused : clientRequest (3 ∷ 3 ∷ []) ≡ nothing
+duplicateClientRequestRefused = refl
+
+-- Canonical offsets are sent unchanged and the client waits for that closure.
+canonicalClientRequestSent : clientRequest (3 ∷ 5 ∷ []) ≡ just
+  (Op.Output ⦃ DecEq-Payload ⦄ (sendLFP fzero lo)
+    (time₀ , FromInitiator , length₀ , leiosFetchP (MsgLFPBlockTxsRequest q (3 ∷ 5 ∷ [])))
+    (Op.Ret (inj₁ (stBlockTxs q (3 ∷ 5 ∷ [])))))
+canonicalClientRequestSent = refl
 
 -- Inspect a server request received on its own link and direction.
 serverRequest : TxBitmap → Maybe StepProc

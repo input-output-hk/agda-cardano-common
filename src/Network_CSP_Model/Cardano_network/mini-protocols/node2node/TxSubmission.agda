@@ -13,6 +13,12 @@
 -- NonBlocking or RequestTxs) ⇒ submitter replies; submitter MsgDone from the
 -- blocking-txids state ends it.  "Pipelined" api tags = the NonBlocking
 -- variant (no actual concurrency; sequential).
+--
+-- The stock peers admit an empty `MsgTSReplyTxIds []` after a blocking
+-- request (the prototype's `BlockingReplyList` is non-empty) — a deliberate
+-- over-approximation of the stock bundle.  The non-empty rule is enforced by
+-- `TxSubmission2Pipe.submitterStep` and the pipelined requester; see
+-- model-notes.md.
 ------------------------------------------------------------------------
 
 open import Cardano_network.Params using (Params)
@@ -206,6 +212,7 @@ clientStep l d stTxIdsBlocking = pchoice v
   where
   v : (at : AnyTypes TSEv)
     → ContinueType at (Maybe (PTree TSEv (ExtI TSEv) (TSState ⊎ Rr)))
+  -- accepts any id list, including [] (over-approximation; see header)
   v (_ , apiTSev l′ d′ sendTSReplyTxIds) txids with l′ ≟ l | d′ ≟ d
   ... | yes refl | yes refl = just
         (sendTS l d ! (time₀ , FromInitiator , length₀ , txSubmission (MsgTSReplyTxIds txids)) ⟶
@@ -297,6 +304,7 @@ serverStep l d stTxIdsBlocking = pchoice v
   where
   v : (at : AnyTypes TSEv)
     → ContinueType at (Maybe (PTree TSEv (ExtI TSEv) (TSState ⊎ Rr)))
+  -- accepts any id list, including [] (over-approximation; see header)
   v (_ , receiveTS l′ d′) (_ , _ , _ , txSubmission (MsgTSReplyTxIds txids)) with l′ ≟ l | d′ ≟ d
   ... | yes refl | yes refl = just (Ret (inj₁ stIdle))
   ... | _        | _        = nothing
@@ -359,6 +367,7 @@ serverStepR l d stTxIdsBlocking = pchoice v
   where
   v : (at : AnyTypes TSEv)
     → ContinueType at (Maybe (PTree TSEv (ExtI TSEv) (TSState ⊎ Rr)))
+  -- accepts any id list, including [] (over-approximation; see header)
   v (_ , receiveTS l′ d′) (_ , _ , _ , txSubmission (MsgTSReplyTxIds txids)) with l′ ≟ l | d′ ≟ d
   ... | yes refl | yes refl = just
         (Output ⦃ DecEqI.DecEq-List ⦄ (apiTSev l d recvTSReplyTxIds) txids (Ret (inj₁ stIdle)))

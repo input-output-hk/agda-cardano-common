@@ -47,7 +47,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Class.DecEq using (DecEq)
 import Class.DecEq.Instances as DecEqI
 
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base
 open import Cardano_network.Parametric.Topology using (Topology; mkTopology)
 import Cardano_network.Parametric.Leios.LeiosParams as LeiosP
@@ -97,6 +97,7 @@ leiosLParams = record
   { Cookie = U.⊤ ; Block = Maybe Bool ; LSlot = U.⊤
   ; VoterId = Fin 3 ; VoteBlob = LVoteBlob
   ; numLinks = 2 ; linkConfig = λ _ → leiosLCfg
+  ; linkConfig-unique = λ _ → uniqueCfg leiosLCfg
   ; decCookie = leiosLDecEq⊤ ; decBlock = leiosLDecEqBlock
   ; decLSlot = leiosLDecEq⊤ ; decVoterId = leiosLDecEqVoter
   ; decVoteBlob = leiosLDecEqBlob

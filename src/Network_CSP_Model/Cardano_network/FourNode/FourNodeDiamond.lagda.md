@@ -33,7 +33,7 @@ import Class.DecEq.Instances as DecEqI
 
 open import Level using (0ℓ)
 open import Process_Trees using (PTree; AnyTypes; ExtI)
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base
 
 module Cardano_network.FourNode.FourNodeDiamond where
@@ -99,6 +99,7 @@ p = record
   { Cookie = U.⊤ ; Block = Block₃ ; LSlot = U.⊤
   ; VoterId = U.⊤ ; VoteBlob = U.⊤
   ; numLinks = 4 ; linkConfig = λ _ → uniformCfg
+  ; linkConfig-unique = λ _ → uniqueCfg uniformCfg
   ; decCookie = decEq⊤ ; decBlock = DecEq-Block₃
   ; decLSlot = decEq⊤ ; decVoterId = decEq⊤
   ; decVoteBlob = decEq⊤

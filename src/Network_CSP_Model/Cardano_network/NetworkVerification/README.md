@@ -18,6 +18,16 @@ all-singleton results (`netLink≈DR-single` / `netLink≈FD-single`) are now
 corollaries. The whole subsystem is axiom-free modulo only the FD layer's
 certified König/classical inputs, as everywhere else.
 
+**Configuration premise.** The general results here (`perLink` and the
+`netLink≈*` family) assume every link's `linkConfig` is non-empty and
+duplicate-free: a duplicated `(Dir, IDs)` entry gives `CopySpec` two independent
+copy cells for one instance, losing its FIFO order. Uniqueness is now enforced
+by the `Params` field `linkConfig-unique`, but these theorems still carry the
+premise explicitly for now; non-emptiness is not enforced. `NetworkDeadlockFree`'s
+`CopySpec` liveness needs no such premise. Full statement, other consumers
+(`MediumEquivA`, `BreakableSystemEquiv`, `LinkCfgWf`) and discharges:
+[the network medium](../README.md#the-network-medium).
+
 ## The master key
 
 Everything rests on one theorem — a **divergence-respecting weak bisimulation**
@@ -89,7 +99,18 @@ Outside the `Network ≈DR CopySpec` chain above:
 
 ### `Liveness/` — node-level ≈DR groundwork for the FourNode diamond
 
-Milestones M1–M4 of the FourNode liveness campaign (no README of its own):
+Milestones M1–M4 of the FourNode liveness campaign (no README of its own).
+
+**Status: stale from `PipePairAssembly` onwards.** These modules were written
+against an eight-peer `NetworkPar.miniProtocols` (KA/CS/BF/TS). The bundle now
+also carries the four LeiosNotify/LeiosFetch peers, but `pipeSpec`,
+`specBundle` and `specBundleFlip` still list only the eight. As stated,
+`goalBD`/`goalCD` and `b0flip` are false: the LN/LF server offers a visible
+wire receive that the spec cannot match. So `PipePairAssembly` fails to
+typecheck, and so does everything that imports it (`NodeDOffers`, `NodeAOffers`,
+`PipePairAssemblyFlip`, `NodeD`, `NodeA`, `NodeBC`, `System`). The eight
+per-peer bisims and the eight-peer sub-bundle bisim (`b0`'s fold) are
+unaffected. The table below describes the intended content.
 
 | Module(s) | Content |
 |---|---|

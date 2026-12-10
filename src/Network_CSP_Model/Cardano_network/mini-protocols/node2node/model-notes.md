@@ -25,7 +25,7 @@ anywhere in the source, and only in a comment.
 | `N2N_LeiosNotify` | 18 (`LeiosNotify.agda:13`) | `LeiosNotify.agda` | 255 | yes — carries the announcement in `announceSafeT` |
 | `N2N_LeiosFetch` | 19 (`LeiosFetch.agda:13`) | `LeiosFetch.agda` | 380 | yes — the dominated side of the priority order |
 | `N2N_LeiosNotify` | 18 (`LeiosNotifyP.agda:12`) | `LeiosNotifyP.agda` | 286 | yes — the prototype port; carries the offers and votes of S1/S2/S2′ |
-| `N2N_LeiosFetch` | 19 (`LeiosFetchP.agda:12`) | `LeiosFetchP.agda` | 308 | yes — the prototype port; the reporting producer of the S1 fetch path |
+| `N2N_LeiosFetch` | 19 (`LeiosFetchP.agda:12`) | `LeiosFetchP.agda` | 330 | yes — the prototype port; the reporting producer of the S1 fetch path |
 
 The last two rows are the **prototype** peers (`leios-prototype` branch of
 `ouroboros-consensus`, `LeiosDemoOnlyTest{Notify,Fetch}.hs`). They reuse the same
@@ -65,8 +65,10 @@ client receives are rejected with `wire:` diagnostics. See the
 **Stage 3D decoder caps.** The model producer receives then stops on a
 non-`decodable` transaction request: offsets must be strictly ascending and
 below `64 * maxBitmapEntries = 17152`. This includes the final word's padding
-bits. Honest client sends and the FIFO pipe keep the narrower `canonical`
-condition (offsets below `maxTxs = 17142`). The model client receives then stops
+bits. Both model clients, the depth-1 `LeiosFetchP` client and the FIFO pipe
+(`LeiosFetchPipe`), refuse a non-`canonical` API request at the send (offsets
+strictly ascending and below `maxTxs = 17142`), so neither sends a request that
+makes the producer stop. The model client receives then stops
 on a reply count above 17142, before the handler count check; the drain refuses
 such replies. Decoder-failing receives are absent from the replay observation.
 Generic honest-node canonicity needs `length (ebTxs h) ≤ maxTxs` for every
@@ -314,6 +316,21 @@ sequential**. There is no in-flight window and no pipelining depth. The `ℕ × 
 acknowledge/request counts are carried through api and wire but never
 constrained, and `Tx`/`Txid` are opaque.
 
+*Empty blocking reply (stock bundle):* the stock peers in `TxSubmission.agda`
+(used by the uniform `miniProtocols` bundle, `NetworkPar` and the four-node
+development) admit an empty `MsgTSReplyTxIds []` after a blocking request: the
+submitter's `stTxIdsBlocking` clause sends any api-supplied id list (`:205-213`),
+and the requester's `stTxIdsBlocking` receive accepts any list (`:296-301`). The
+prototype's `BlockingReplyList` is non-empty, so this is a deliberate
+over-approximation. The faithful rule is in `TxSubmission2Pipe.agda`:
+`submitterStep` sends only `MsgTSReplyTxIds (x ∷ xs)` in `stTxIdsBlocking` and is
+otherwise `clientStep` (`:28-43`), and the pipelined requester's `blocking` menu
+receives only non-empty replies (`:96-100`). Since `submitterStep` differs from
+the stock submitter only by refusing the empty blocking reply, its traces are
+included in the stock submitter's — by construction, not proved as a theorem.
+Trace/safety results over the stock bundle therefore carry over to it;
+refusal-based results (deadlock freedom, liveness) do not transfer automatically.
+
 *Verified:* nothing. Typechecked only; instantiated in the uniform
 `miniProtocols` bundle and hence exercised in the four-node diamond scenarios.
 
@@ -409,9 +426,11 @@ transported across `ιBF` (`Parametric/BlockProvenanceBF.agda`);
 under the side condition `Covers G`, which is why a single leaf's `Wf` fact is
 not bridgeable.
 
-**Priority — BlockFetch over LeiosFetch.** `bfOverLf : PriOrderC` makes, per
-link, `sndmsg … N2N_BlockFetch` dominate that link's `sndmsg … N2N_LeiosFetch`
-and orders nothing else, keying on the `IDs` tag every wire channel carries.
+**Priority — BlockFetch over LeiosFetch.** `bfOverLf : PriOrderC` makes
+BlockFetch's `sndmsg` (either direction) dominate LeiosFetch's `sndmsg` (either
+direction) on the same link — link-wide, not per (link, direction), since the
+link has one send arbiter — and orders nothing else, keying on the `IDs` tag
+every wire channel carries.
 `Priority/NetworkLinkPri.agda` overlays `Priᶜ bfOverLf` on the per-link `Inputsₗ` *send
 queue*, so LeiosFetch is pruned only while a BlockFetch message is genuinely
 queued. `Priority/TxSidePriOneLink.agda` proves P1 prune-under-contention, P2

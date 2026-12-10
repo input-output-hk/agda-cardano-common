@@ -215,7 +215,8 @@ from the copy medium to the concrete multiplexer along
 
 `Node.agda` (`systemOf`, `node`, `nodeWith`, `nodeBundle`),
 `NodeLogic.agda` (the relay logic under test),
-`Topology.agda`, `Assembly.agda`,
+`Topology.agda`, `Assembly.agda` (its four-node diamond instantiation is
+`AssemblyDiamond.agda`),
 `FoldGate.agda`, `LeiosInstance.agda`, and the three
 topology instances `LineInstance` / `StarInstance` / `DiamondInstance`.
 

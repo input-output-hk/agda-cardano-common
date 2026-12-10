@@ -7,7 +7,7 @@
 -- This is the integration module: it overlays the channel-level priority
 -- operator `Priᶜ` (`CSP.Priority.Channel`) — ordered by `bfOverLf`
 -- (`Priority/BfOverLf.agda`, per link BlockFetch's `sndmsg` dominates that
--- link's LeiosFetch `sndmsg`) — onto each link's send queue `Inputsₗ`
+-- link's LeiosFetch `sndmsg`, in either direction) — onto each link's send queue `Inputsₗ`
 -- (`NetworkLink.agda`).  `Priᶜ` requires a finite-branching certificate
 -- `FinBr` for the process it wraps; `fbInputsₗ` assembles it from the loop
 -- closure `finBr-loop0menu` (Task 1) for each `Input` cell folded through

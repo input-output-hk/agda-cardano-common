@@ -34,7 +34,8 @@ open import Relation.Nullary using (yes; no)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; subst)
 open import Class.DecEq using (DecEq; _≟_)
 
-open import Cardano_network.Replay.LeiosFetchWords using (decodable)
+open import Cardano_network.Replay.LeiosFetchWords using (decodable; canonical)
+open import Relation.Nullary.Decidable using (T?)
 open import Cardano_network.Replay.LeiosFetchWire using (maxTxs)
 open import Process_Trees using (ExtI; PTree)
 open import Cardano_network.Base
@@ -130,10 +131,10 @@ rcv l d tm md ln msg = F.evLabel _ (receiveLFP l d) (tm , md , ln , leiosFetchP 
 snd : Link → Dir → Mode → MessageLeiosFetchP → LFPState → Rd
 snd l d md msg st = sendLFP l d ! (time₀ , md , length₀ , leiosFetchP msg) ⟶ Ret (inj₁ st)
 
--- client Idle: the api menu (block request / tx-closure request / Done), each a single send
+-- client Idle: the api menu (block request / canonical tx-closure request / Done), each a single send
 data CIdleV (l : Link) (d : Dir) : F.Event → Rd → Set₁ where
   ciBlk  : ∀ q    → CIdleV l d (F.evLabel _ (apiLPev l d lfpSendBlockRequest) q) (snd l d FromInitiator (MsgLFPBlockRequest q) stBlock)
-  ciTxs  : ∀ q bm → CIdleV l d (F.evLabel _ (apiLPev l d lfpSendBlockTxsRequest) (q , bm))
+  ciTxs  : ∀ q bm → T (canonical bm) → CIdleV l d (F.evLabel _ (apiLPev l d lfpSendBlockTxsRequest) (q , bm))
                       (snd l d FromInitiator (MsgLFPBlockTxsRequest q bm) (stBlockTxs q bm))
   ciDone : ∀ u    → CIdleV l d (F.evLabel _ (apiLPev l d lfpSendDone) u) (snd l d FromInitiator MsgLFPDone stDone)
 
@@ -143,10 +144,12 @@ cIdleV {l} {d} (sVis {at = _ , apiLPev l′ d′ lfpSendBlockRequest} {a = q} re
 ... | yes refl | yes refl = subst (CIdleV l d _) (just-injective br) (ciBlk q)
 ... | no _     | _        with () ← br
 ... | yes refl | no _     with () ← br
-cIdleV {l} {d} (sVis {at = _ , apiLPev l′ d′ lfpSendBlockTxsRequest} {a = q , bm} refl br) with l′ ≟ l | d′ ≟ d
-... | yes refl | yes refl = subst (CIdleV l d _) (just-injective br) (ciTxs q bm)
-... | no _     | _        with () ← br
-... | yes refl | no _     with () ← br
+cIdleV {l} {d} (sVis {at = _ , apiLPev l′ d′ lfpSendBlockTxsRequest} {a = q , bm} refl br)
+  with l′ ≟ l | d′ ≟ d | T? (canonical bm)
+... | yes refl | yes refl | yes c = subst (CIdleV l d _) (just-injective br) (ciTxs q bm c)
+... | no _     | _        | _     with () ← br
+... | yes refl | no _     | _     with () ← br
+... | yes refl | yes refl | no _  with () ← br
 cIdleV {l} {d} (sVis {at = _ , apiLPev l′ d′ lfpSendDone} refl br) with l′ ≟ l | d′ ≟ d
 ... | yes refl | yes refl = subst (CIdleV l d _) (just-injective br) (ciDone _)
 ... | no _     | _        with () ← br
@@ -380,7 +383,7 @@ record OkC (a : LFPState) (x : F.Event) (t′ : Rd) : Set₁ where
 -- (client Idle; the bitmap relay pays list lengths)
 ok-cIdle : ∀ {l d x t′} → CIdleV l d x t′ → OkC stIdle x t′
 ok-cIdle (ciBlk _)   = okC aOut sp-Out sp-Out sp-Out sp-Out sp-Out sp-Out
-ok-cIdle (ciTxs _ _) = okC aOut sp-Out sp-Out sp-Out (sp-Out≤ z≤n (m≤m+n _ _) ≤-refl) sp-Out sp-Out
+ok-cIdle (ciTxs _ _ _) = okC aOut sp-Out sp-Out sp-Out (sp-Out≤ z≤n (m≤m+n _ _) ≤-refl) sp-Out sp-Out
 ok-cIdle (ciDone _)  = okC aOut sp-Out sp-Out sp-Out sp-Out sp-Out sp-Out
 
 -- (client stBlock)
@@ -620,7 +623,7 @@ NRc = StepPot {Rx = Rr} {Φ = Φ0} {(λ e → repLNP e + repLFs e) ʳ} {λ _ →
 -- (client Idle)
 nr-cIdle : ∀ {l d x t′} → CIdleV l d x t′ → NRc stIdle x t′
 nr-cIdle (ciBlk _)   = sp-Out
-nr-cIdle (ciTxs _ _) = sp-Out
+nr-cIdle (ciTxs _ _ _) = sp-Out
 nr-cIdle (ciDone _)  = sp-Out
 
 -- (client stBlock, stBlockTxs)

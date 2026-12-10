@@ -14,6 +14,8 @@
 -- and OOM-killed several verification runs.  `NodeLogic` itself needs
 -- nothing from the line; only this witness does, so the witness moved
 -- here and nothing imports this file.
+-- (That chain no longer exists: the diamond instantiation moved out of
+-- `Assembly` into `Parametric.AssemblyDiamond`.)
 --
 -- The term is UNCHANGED from `NodeLogic`'s original `lineRelaySystem`.
 --

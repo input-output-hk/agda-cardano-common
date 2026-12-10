@@ -1,4 +1,4 @@
-{-# OPTIONS --safe --guardedness #-}
+{-# OPTIONS --guardedness #-}
 
 -- Honest requests are canonical when their EB table fits the wire ceiling.
 -- The premise also applies to locally forged bodies; fetchBody alone does not

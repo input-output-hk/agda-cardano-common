@@ -41,7 +41,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Class.DecEq using (DecEq)
 
 open import Process_Trees using (ExtI)
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base
 open import Cardano_network.Parametric.Topology using (Topology; mkTopology)
 
@@ -72,6 +72,7 @@ lineParams = record
   { Cookie = U.⊤ ; Block = U.⊤ ; LSlot = U.⊤
   ; VoterId = U.⊤ ; VoteBlob = U.⊤
   ; numLinks = 2 ; linkConfig = λ _ → lineCfg
+  ; linkConfig-unique = λ _ → uniqueCfg lineCfg
   ; decCookie = lineDecEq⊤ ; decBlock = lineDecEq⊤
   ; decLSlot = lineDecEq⊤ ; decVoterId = lineDecEq⊤
   ; decVoteBlob = lineDecEq⊤

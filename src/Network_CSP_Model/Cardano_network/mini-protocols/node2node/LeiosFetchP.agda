@@ -16,7 +16,8 @@
 -- machine and agency follow the prototype, with `TxBitmap` represented as concrete
 -- offsets and `MsgLFPBlockTxs` carrying transactions in that requested order, without
 -- an echoed point or bitmap.
--- The application API retains offset-indexed entries;
+-- The application API retains offset-indexed entries; the client refuses a
+-- non-canonical tx-closure request at the send (as `LeiosFetchPipe` does);
 -- a count-mismatched BlockTxs reply is received, then the client stops inside its
 -- step, at the scope of this peer; whole-connection death is not modeled here.
 -- Pipelining and credits, vote weights, deadlines, equivocation and
@@ -42,7 +43,8 @@ open import Data.Unit using (⊤)
 open import Data.Bool using (true; false)
 open import Data.Nat using (_<ᵇ_)
 open import Cardano_network.Replay.LeiosFetchWire using (maxTxs)
-open import Cardano_network.Replay.LeiosFetchWords using (decodable)
+open import Cardano_network.Replay.LeiosFetchWords using (decodable; canonical)
+open import Relation.Nullary.Decidable using (T?)
 open import Data.List using (List; length; zip; map)
 open import Data.Product using (_×_; _,_; proj₂)
 open import Data.Maybe using (Maybe; just; nothing)
@@ -189,12 +191,15 @@ clientStepP l d stIdle = pchoice v
            (time₀ , FromInitiator , length₀ , leiosFetchP (MsgLFPBlockRequest q)) ⟶
            Ret (inj₁ stBlock))
   ... | _        | _        = nothing
-  v (_ , apiLPev l′ d′ lfpSendBlockTxsRequest) (q , bm) with l′ ≟ l | d′ ≟ d
-  ... | yes refl | yes refl = just
+  -- The application requests a canonical tx closure; non-canonical offsets are
+  -- refused, as in LeiosFetchPipe.
+  v (_ , apiLPev l′ d′ lfpSendBlockTxsRequest) (q , bm)
+    with l′ ≟ l | d′ ≟ d | T? (canonical bm)
+  ... | yes refl | yes refl | yes _ = just
         (sendLFP l d !
            (time₀ , FromInitiator , length₀ , leiosFetchP (MsgLFPBlockTxsRequest q bm)) ⟶
            Ret (inj₁ (stBlockTxs q bm)))
-  ... | _        | _        = nothing
+  ... | _        | _        | _     = nothing
   v (_ , apiLPev l′ d′ lfpSendDone) _ with l′ ≟ l | d′ ≟ d
   ... | yes refl | yes refl = just
         (sendLFP l d ! (time₀ , FromInitiator , length₀ , leiosFetchP MsgLFPDone) ⟶

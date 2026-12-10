@@ -37,7 +37,7 @@ open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Class.DecEq using (DecEq)
 
 open import Process_Trees using (PTree; NodeKind; react; AnyTypes; ExtI)
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base
   using (IDs; Dir; lo; N2N_KeepAlive; OneTx; decOneTx)
 
@@ -60,6 +60,7 @@ p = record
   ; VoterId = ⊤ ; VoteBlob = ⊤
   ; numLinks = 1
   ; linkConfig = λ _ → (lo , N2N_KeepAlive) ∷ []
+  ; linkConfig-unique = λ _ → uniqueCfg _
   ; decCookie  = decEq⊤ ; decBlock    = decEq⊤
   ; decLSlot   = decEq⊤ ; decVoterId  = decEq⊤
   ; decVoteBlob = decEq⊤

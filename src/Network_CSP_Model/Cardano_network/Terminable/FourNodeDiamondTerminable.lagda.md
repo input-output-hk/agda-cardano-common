@@ -28,7 +28,7 @@ open import Class.DecEq using (DecEq)
 open import Level using (0ℓ)
 open import Data.Fin using (zero)
 open import Process_Trees using (PTree; ExtI; AnyTypes)
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base using (IDs; Dir; lo; hi; N2N_ChainSync; OneTx; decOneTx)
 
 module Cardano_network.Terminable.FourNodeDiamondTerminable where
@@ -52,6 +52,7 @@ p = record
   ; VoterId = U.⊤ ; VoteBlob = U.⊤
   ; numLinks = 1
   ; linkConfig = λ _ → (lo , N2N_ChainSync) ∷ []
+  ; linkConfig-unique = λ _ → uniqueCfg _
   ; decCookie  = decEq⊤ ; decBlock    = decEq⊤
   ; decLSlot   = decEq⊤ ; decVoterId  = decEq⊤
   ; decVoteBlob = decEq⊤

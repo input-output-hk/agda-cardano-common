@@ -20,7 +20,7 @@ open import Cardano_network.Replay.LeiosFetchWords using (decoderOffsets)
 import Class.DecEq.Instances as DecEqI
 
 open import Cardano_network.Base using (Dir; lo; hi; IDs; N2N_LeiosFetch)
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Parametric.Topology using (Topology; mkTopology)
 import Cardano_network.Parametric.Leios.LeiosParams as LeiosP
 
@@ -34,6 +34,7 @@ replayParams = record
   { Cookie = ⊤ ; Block = ⊤ ; LSlot = ℕ ; VoterId = ⊤ ; VoteBlob = ⊤
   ; Time = ⊤ ; Length = ⊤ ; time₀ = tt ; length₀ = tt
   ; numLinks = 1 ; linkConfig = λ _ → replayCfg
+  ; linkConfig-unique = λ _ → uniqueCfg replayCfg
   ; RbHash = ⊤ ; rbHash = λ _ → tt
   ; EB = ℕ ; EBHash = ℕ ; ebHash = λ h → h
   ; Tx = ⊤ ; TxHash = ⊤ ; txHash = λ _ → tt

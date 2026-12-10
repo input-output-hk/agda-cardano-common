@@ -29,7 +29,7 @@ open import Class.DecEq using (DecEq)
 import Class.DecEq.Instances as DecEqI
 
 open import Process_Trees using (AnyTypes)
-open import Cardano_network.Params using (Params)
+open import Cardano_network.Params using (Params; uniqueCfg)
 open import Cardano_network.Base
 import Cardano_network.Parametric.Leios.LeiosParams as LeiosP
 open import Cardano_network.Parametric.Leios.LeiosInstanceL
@@ -56,6 +56,7 @@ pL k m = record
   { Cookie = U.⊤ ; Block = Maybe Bool ; LSlot = U.⊤
   ; VoterId = Fin m ; VoteBlob = VB m
   ; numLinks = k ; linkConfig = λ _ → leiosLCfg
+  ; linkConfig-unique = λ _ → uniqueCfg leiosLCfg
   ; decCookie = leiosLDecEq⊤ ; decBlock = leiosLDecEqBlock
   ; decLSlot = leiosLDecEq⊤ ; decVoterId = decVoterF m
   ; decVoteBlob = decVB m
