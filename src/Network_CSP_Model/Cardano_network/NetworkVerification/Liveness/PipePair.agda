@@ -1506,8 +1506,6 @@ consume-OffersOnly l d =
 -- appearing events); wire-`output` clauses additionally decompose the
 -- structured payload (Messages wrapper + constructor) that the table matches.
 --
--- These lemmas are SCRIPT-GENERATED from per-peer firing tables. The
--- Leios blocks carry their regeneration commands in their headers.
 ------------------------------------------------------------------------
 -- KA client: every fired edge is an apiKA/wire event on (N2N_KeepAlive , d)
 ka-c-edge : (l : Link) (d : Dir)
@@ -3887,8 +3885,6 @@ tsServerSpec-OffersOnly : (l : Link) (d : Dir)
 tsServerSpec-OffersOnly l d =
   tableSpec-OffersOnly (peerAlpha N2N_TxSubmission d) _ (ts-s-edge l d) tsInit
 
--- BEGIN GENERATED: edge lns peer
--- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lns peer
 -- Every fired edge is in the (N2N_LeiosNotify , d) peer slot.
 ln-s-edge : (l : Link) (d : Dir)
           → ∀ q at a {q′} → lnSnxt l d q at a ≡ just q′
@@ -4113,7 +4109,6 @@ ln-s-edge l d lnsTerm (_ , apiLN _ _ _) a ()
 ln-s-edge l d lnsTerm (_ , apiLF _ _ _) a ()
 ln-s-edge l d lnsTerm (_ , apiLP _ _ _) a ()
 ln-s-edge l d lnsTerm (_ , break _) a ()
--- END GENERATED: edge lns peer
 
 -- Confine the spec's visible offers to the (N2N_LeiosNotify , d) slot.
 lnServerSpec-OffersOnly : (l : Link) (d : Dir)
@@ -4121,8 +4116,6 @@ lnServerSpec-OffersOnly : (l : Link) (d : Dir)
 lnServerSpec-OffersOnly l d =
   tableSpec-OffersOnly (peerAlpha N2N_LeiosNotify d) _ (ln-s-edge l d) lnsIdle
 
--- BEGIN GENERATED: edge lnc peer
--- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lnc peer
 -- Every fired edge is in the (N2N_LeiosNotify , d) peer slot.
 ln-c-edge : (l : Link) (d : Dir)
           → ∀ q at a {q′} → lnCnxt l d q at a ≡ just q′
@@ -4388,7 +4381,6 @@ ln-c-edge l d lncTerm (_ , apiLN _ _ _) a ()
 ln-c-edge l d lncTerm (_ , apiLF _ _ _) a ()
 ln-c-edge l d lncTerm (_ , apiLP _ _ _) a ()
 ln-c-edge l d lncTerm (_ , break _) a ()
--- END GENERATED: edge lnc peer
 
 -- Confine the spec's visible offers to the (N2N_LeiosNotify , d) slot.
 lnClientSpec-OffersOnly : (l : Link) (d : Dir)
@@ -4396,8 +4388,6 @@ lnClientSpec-OffersOnly : (l : Link) (d : Dir)
 lnClientSpec-OffersOnly l d =
   tableSpec-OffersOnly (peerAlpha N2N_LeiosNotify d) _ (ln-c-edge l d) lncIdle
 
--- BEGIN GENERATED: edge lfs peer
--- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lfs peer
 -- Every fired edge is in the (N2N_LeiosFetch , d) peer slot.
 lf-s-edge : (l : Link) (d : Dir)
           → ∀ q at a {q′} → lfSnxt l d q at a ≡ just q′
@@ -4691,7 +4681,6 @@ lf-s-edge l d lfsTerm (_ , apiLN _ _ _) a ()
 lf-s-edge l d lfsTerm (_ , apiLF _ _ _) a ()
 lf-s-edge l d lfsTerm (_ , apiLP _ _ _) a ()
 lf-s-edge l d lfsTerm (_ , break _) a ()
--- END GENERATED: edge lfs peer
 
 -- Confine the spec's visible offers to the (N2N_LeiosFetch , d) slot.
 lfServerSpec-OffersOnly : (l : Link) (d : Dir)
@@ -4699,8 +4688,6 @@ lfServerSpec-OffersOnly : (l : Link) (d : Dir)
 lfServerSpec-OffersOnly l d =
   tableSpec-OffersOnly (peerAlpha N2N_LeiosFetch d) _ (lf-s-edge l d) lfsIdle
 
--- BEGIN GENERATED: edge lfc peer
--- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lfc peer
 -- Every fired edge is in the (N2N_LeiosFetch , d) peer slot.
 lf-c-edge : (l : Link) (d : Dir)
           → ∀ q at a {q′} → lfCnxt l d q at a ≡ just q′
@@ -5111,7 +5098,6 @@ lf-c-edge l d lfcTerm (_ , apiLN _ _ _) a ()
 lf-c-edge l d lfcTerm (_ , apiLF _ _ _) a ()
 lf-c-edge l d lfcTerm (_ , apiLP _ _ _) a ()
 lf-c-edge l d lfcTerm (_ , break _) a ()
--- END GENERATED: edge lfc peer
 
 -- Confine the spec's visible offers to the (N2N_LeiosFetch , d) slot.
 lfClientSpec-OffersOnly : (l : Link) (d : Dir)

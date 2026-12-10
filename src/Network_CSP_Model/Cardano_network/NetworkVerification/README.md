@@ -121,11 +121,14 @@ From the `src/Network_CSP_Model/` directory (never the repo root):
 cd <repo>/src/Network_CSP_Model
 agda Cardano_network/NetworkVerification/NetworkADeadlockFreeThm.agda
 agda Cardano_network/NetworkVerification/NetworkADivergenceFreeThm.agda
+systemd-run --user --scope -p MemoryMax=25G -p MemorySwapMax=0 -- agda Cardano_network/NetworkVerification/Liveness/System.agda +RTS -M20G -RTS
 ```
 
 The two `NetworkA*Thm` modules sit at the top of the dependency DAG, so checking
 them transitively checks the whole chain. Note `NetworkRefinement.agda` is large
 (~4300 lines) and slow to typecheck (minutes).
+The cold `Liveness/System.agda` check rechecks all 32 Liveness modules and
+takes about 30 minutes with about 13 GB peak memory.
 
 ## Notes
 

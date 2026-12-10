@@ -1,11 +1,11 @@
 {-# OPTIONS --guardedness #-}
 
 ------------------------------------------------------------------------
--- Task 2 (network): divergence-freedom of the hidden BlockFetch network
--- processes.  Both `BFnetSpec ∖ bfMsgES` (cap-3 sequential spec) and
--- `networkBF ∖ ioBF` (interleaved peers routed through a copy medium) are
--- divergence-free: every hidden message-τ is bracketed by an observable API
--- event, so no infinite τ-run exists.  Mirrors `BlockFetchAbsRefinement`.
+-- Task 2 (network): divergence freedom for `BFnetSpec ∖ bfMsgES` (cap-3
+-- sequential spec) and local step and convergence lemmas for `networkBF`
+-- (interleaved peers routed through a copy medium, with `ioBF` hidden).
+-- `BlockFetchNetRefinementNet` uses these lemmas to prove divergence freedom
+-- for every weakly reachable network state.
 ------------------------------------------------------------------------
 
 open import Cardano_network.Params using (Params)
@@ -801,7 +801,7 @@ spec3-noDiv : ∀ {s W} → (BFnetSpec NetOps.∖ bfMsgES) ⟹⟨ s ⟩ W → ¬
 spec3-noDiv = go-reach good-spec-init
 
 ------------------------------------------------------------------------
--- NETWORK side: networkBF ∖ ioBF.  Nested parallel + hide.
+-- NETWORK side: networkBF.  Nested parallel + hide.
 --   networkBF = Par ioBF mrg2 (Par ∅ES mrg cl sv) copyL ∖ ioBF
 -- inner `⦀` (∅ES) never syncs; outer `∥⇘ ioBF ⇙` syncs on bfIn/bfOut with copy.
 ------------------------------------------------------------------------

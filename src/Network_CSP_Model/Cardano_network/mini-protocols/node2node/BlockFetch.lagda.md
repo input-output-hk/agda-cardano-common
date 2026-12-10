@@ -667,7 +667,7 @@ clientServerBF = AbsOps.Par⊤ msgBF clientBF serverBF
 
 A self-contained network model of BlockFetch over ONE new alphabet `BFNetEv`,
 so a later task can prove the copy medium is observationally transparent —
-`clientServerBFnet ∖ bfMsgES ≈DR networkBF ∖ ioBF` — homogeneously (no rename).
+`clientServerBFnet ∖ bfMsgES ≈DR networkBF` — homogeneously (no rename).
 
 The wire payload is collapsed into a single carried datatype `BFMsg` (the six
 BlockFetch messages). The network alphabet `BFNetEv` carries:
@@ -1062,8 +1062,8 @@ A single sequential `iter`-looped process over the SAME alphabet `BFNetEv`
 (homogeneous with `networkBF` — no rename), emitting `bfMsg` wire messages
 (hidden later by `bfMsgES`) while keeping the `apiBF` events observable. It is
 the capacity-3 analog of the pipelined `BFabstractP`/`absStepP`: a cap-3
-streaming FIFO whose head is the next `recvBFBlock` delivery. A later task proves
-`BFnetSpec ∖ bfMsgES ≈DR networkBF ∖ ioBF`.
+streaming FIFO whose head is the next `recvBFBlock` delivery.
+`BlockFetchNetRefinementBisim` proves `BFnetSpec ∖ bfMsgES ≈DR networkBF`.
 
 Streaming structure (machine-verified occupancy→enabled table, T2b report):
 

@@ -293,10 +293,8 @@ no postulates.
   configurations and proves they are divergence-free. `Tau.agda` and
   `Ev.agda` prove closure under silent and visible steps. `Ev.agda` uses the
   step lemmas in `Helpers.agda`. The wrapper turns this closure into the
-  guarded `Good` invariant `good-R`. The four new or updated modules
-  typechecked in 91.61 seconds across four fresh checks with dependencies
-  cached. `Tau.agda` peaked at 5.6 GB RSS, the highest of the four checks.
-  The final wrapper check took 9.65 seconds.
+  guarded `Good` invariant `good-R`. The four new or updated modules passed
+  fresh typechecks with dependencies cached, including the final wrapper.
 - `BlockFetchNetRefinementBisim.agda` (8562) proves
   `BFnetSpec ∖ bfMsgES ≈DR networkBF`.
 

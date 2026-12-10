@@ -1,7 +1,7 @@
 {-# OPTIONS --guardedness #-}
 
 ------------------------------------------------------------------------
--- Task 4 (network), part 3: BFnetSpec ∖ bfMsgES ≈DR networkBF ∖ ioBF,
+-- Task 4 (network), part 3: BFnetSpec ∖ bfMsgES ≈DR networkBF,
 -- DIRECTLY as a divergence-respecting weak bisimulation.
 --
 -- Mirrors `BlockFetchAbsRefinementBisim` (the abstract single-hop version),
@@ -15,8 +15,8 @@
 -- from part 1.
 --
 -- Orientation (mirrors the abstract): `RState W S` relates a NETWORK config
--- `W` to a SPEC-hidden state `S`; `mkDR rsInit : (networkBF ∖ ioBF) ≈DR
--- (BFnetSpec ∖ bfMsgES)`, and the goal follows by `drbisim-sym`.
+-- `W` to a SPEC-hidden state `S`. The initial proof `mkDR rsIdle` witnesses
+-- `networkBF ≈DR (BFnetSpec ∖ bfMsgES)`, and the goal follows by `drbisim-sym`.
 ------------------------------------------------------------------------
 
 open import Cardano_network.Params using (Params)

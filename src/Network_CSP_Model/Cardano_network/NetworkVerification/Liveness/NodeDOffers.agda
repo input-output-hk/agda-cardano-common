@@ -12,11 +12,6 @@
 -- (`.superpowers/sdd/gen-edge-link.py`; M1 gen-edge-lemmas adapted to the
 -- `apiLinkAlpha l` conclusion — identical bodies, the `l′ ≟ l` gate pins
 -- `l′ = l` on every firing edge).
--- Regenerate the Leios edge blocks from the repository root:
---   python3 .superpowers/sdd/gen_pipepair_peer.py edge lns link
---   python3 .superpowers/sdd/gen_pipepair_peer.py edge lnc link
---   python3 .superpowers/sdd/gen_pipepair_peer.py edge lfs link
---   python3 .superpowers/sdd/gen_pipepair_peer.py edge lfc link
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)
@@ -2487,8 +2482,6 @@ tsServerSpec-onLink l d =
   tableSpec-OffersOnly (apiLinkAlpha l) _ (ts-s-edge-link l d) tsInit
 
 
--- BEGIN GENERATED: edge lns link
--- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lns link
 -- Every fired edge stays on link l.
 ln-s-edge-link : (l : Link) (d : Dir)
           → ∀ q at a {q′} → lnSnxt l d q at a ≡ just q′
@@ -2713,10 +2706,7 @@ ln-s-edge-link l d lnsTerm (_ , apiLN _ _ _) a ()
 ln-s-edge-link l d lnsTerm (_ , apiLF _ _ _) a ()
 ln-s-edge-link l d lnsTerm (_ , apiLP _ _ _) a ()
 ln-s-edge-link l d lnsTerm (_ , break _) a ()
--- END GENERATED: edge lns link
 
--- BEGIN GENERATED: edge lnc link
--- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lnc link
 -- Every fired edge stays on link l.
 ln-c-edge-link : (l : Link) (d : Dir)
           → ∀ q at a {q′} → lnCnxt l d q at a ≡ just q′
@@ -2982,10 +2972,7 @@ ln-c-edge-link l d lncTerm (_ , apiLN _ _ _) a ()
 ln-c-edge-link l d lncTerm (_ , apiLF _ _ _) a ()
 ln-c-edge-link l d lncTerm (_ , apiLP _ _ _) a ()
 ln-c-edge-link l d lncTerm (_ , break _) a ()
--- END GENERATED: edge lnc link
 
--- BEGIN GENERATED: edge lfs link
--- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lfs link
 -- Every fired edge stays on link l.
 lf-s-edge-link : (l : Link) (d : Dir)
           → ∀ q at a {q′} → lfSnxt l d q at a ≡ just q′
@@ -3279,10 +3266,7 @@ lf-s-edge-link l d lfsTerm (_ , apiLN _ _ _) a ()
 lf-s-edge-link l d lfsTerm (_ , apiLF _ _ _) a ()
 lf-s-edge-link l d lfsTerm (_ , apiLP _ _ _) a ()
 lf-s-edge-link l d lfsTerm (_ , break _) a ()
--- END GENERATED: edge lfs link
 
--- BEGIN GENERATED: edge lfc link
--- Regenerate with: python3 .superpowers/sdd/gen_pipepair_peer.py edge lfc link
 -- Every fired edge stays on link l.
 lf-c-edge-link : (l : Link) (d : Dir)
           → ∀ q at a {q′} → lfCnxt l d q at a ≡ just q′
@@ -3693,7 +3677,6 @@ lf-c-edge-link l d lfcTerm (_ , apiLN _ _ _) a ()
 lf-c-edge-link l d lfcTerm (_ , apiLF _ _ _) a ()
 lf-c-edge-link l d lfcTerm (_ , apiLP _ _ _) a ()
 lf-c-edge-link l d lfcTerm (_ , break _) a ()
--- END GENERATED: edge lfc link
 
 
 -- The LeiosNotify server spec confines to link l.

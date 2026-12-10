@@ -6,9 +6,6 @@
 -- verbatim driver into `pipe l hi ≈DR pipeSpec l hi`. The eleven inner
 -- `cong-⦀` steps use `sep-from-OffersOnly` and `peerAlpha-Disj`. The
 -- outer `cong-Par⊤ apiES` uses `sep-R` and `drbisim-refl` for the driver.
---
--- Regenerate from the repository root:
--- python3 .superpowers/sdd/gen_pipepair_peer.py assembly straight > src/Network_CSP_Model/Cardano_network/NetworkVerification/Liveness/PipePairAssembly.agda
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

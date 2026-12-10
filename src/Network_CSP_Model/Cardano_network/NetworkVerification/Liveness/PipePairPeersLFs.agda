@@ -5,9 +5,6 @@
 -- node-side pipeline (straight orientation: server at `lo`):
 --   `lfServer≈DR : (l : Link) → LFserverA l lo ≈DR lfServerSpec l lo`.
 --
--- Script-generated — DO NOT EDIT BY HAND.  Regenerate from the git repo root with
---   python3 .superpowers/sdd/gen_pipepair_peer.py bisim lfs straight \
---     > src/Network_CSP_Model/Cardano_network/NetworkVerification/Liveness/PipePairPeersLFs.agda
 -- Mirrors the BF-server template of `PipePairPeersKB`: a finite relation
 -- between the renamed `iter`/`iter-bind` impl states and the τ-free spec
 -- table positions, the six `DRFromRel` obligations (cross-module gates

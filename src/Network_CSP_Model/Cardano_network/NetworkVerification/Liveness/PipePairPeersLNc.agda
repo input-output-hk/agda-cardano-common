@@ -5,9 +5,6 @@
 -- node-side pipeline (straight orientation: client at `hi`):
 --   `lnClient≈DR : (l : Link) → LNclientA l hi ≈DR lnClientSpec l hi`.
 --
--- Script-generated — DO NOT EDIT BY HAND.  Regenerate from the git repo root with
---   python3 .superpowers/sdd/gen_pipepair_peer.py bisim lnc straight \
---     > src/Network_CSP_Model/Cardano_network/NetworkVerification/Liveness/PipePairPeersLNc.agda
 -- Mirrors the KA client in `PipePairFlipKAc` and API outputs in `PipePairPeers4`.
 -- The relation connects renamed `iter`/`iter-bind` states to τ-free spec
 -- positions. The visible simulations enumerate links and directions

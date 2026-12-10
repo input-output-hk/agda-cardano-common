@@ -5,9 +5,6 @@
 -- per-peer `≈DR` bisims (client lo, server hi) in `miniProtocols` order.
 -- `cong-⦀` uses separation from the disjoint peer alphabets, and `≈DR-OO`
 -- transfers OffersOnly from each spec peer to its implementation.
---
--- Regenerate from the repository root:
--- python3 .superpowers/sdd/gen_pipepair_peer.py assembly flip > src/Network_CSP_Model/Cardano_network/NetworkVerification/Liveness/PipePairAssemblyFlip.agda
 ------------------------------------------------------------------------
 
 open import Data.Sum using (_⊎_; inj₁; inj₂)

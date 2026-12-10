@@ -5,9 +5,6 @@
 -- node-side pipeline (flip orientation: server at `hi`):
 --   `lnServer≈DRhi : (l : Link) → LNserverA l hi ≈DR lnServerSpec l hi`.
 --
--- Script-generated — DO NOT EDIT BY HAND.  Regenerate from the git repo root with
---   python3 .superpowers/sdd/gen_pipepair_peer.py bisim lns flip \
---     > src/Network_CSP_Model/Cardano_network/NetworkVerification/Liveness/PipePairFlipLNs.agda
 -- Mirrors the BF-server template of `PipePairPeersKB`: a finite relation
 -- between the renamed `iter`/`iter-bind` impl states and the τ-free spec
 -- table positions, the six `DRFromRel` obligations (cross-module gates

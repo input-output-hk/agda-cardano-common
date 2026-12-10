@@ -141,10 +141,8 @@ The folder has its own guide, with the dependency DAG and the per-file statement
 | `BlockFetchRefinement/BlockFetchNetRefinementNet.agda` | 50 | The guarded invariant `good-R` yields `net-noDiv` for all weakly reachable states of `networkBF`, which already hides `ioBF`. |
 | `BlockFetchRefinement/BlockFetchNetRefinementBisim.agda` | 8562 | `BFnetSpec ∖ bfMsgES ≈DR networkBF`, directly as a divergence-respecting weak bisimulation. |
 
-The four new or updated divergence-proof modules typechecked in 91.61 seconds
-of elapsed Agda time across four fresh checks, with dependencies cached.
-`Tau.agda` peaked at 5.6 GB RSS, the highest of the four checks. The final
-wrapper check took 9.65 seconds.
+The four new or updated divergence-proof modules passed fresh typechecks
+with dependencies cached, including the final wrapper.
 
 ## `Parametric/` — the topology-generic (N-node) layer
 

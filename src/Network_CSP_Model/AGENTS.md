@@ -158,12 +158,8 @@ unperformed checks accurately. Documentation-only edits need no heavy proof rebu
 
 Do not expect a blind sweep of every source file to pass:
 
-- `BlockFetchRefinement/`, `EvBothProbe.agda`, and `NetModel.agda` are documented
+- `BlockFetchRefinement/` and `NetModel.agda` are documented
   as awaiting migration from the old connection model.
-- The Leios README records pre-existing failures in
-  `Parametric/Spike/HideDiverge.agda`, `EvBothProbe.agda`, and the
-  `NetworkVerification/Liveness/PipePair*` chain. Recheck status if working there;
-  these reports are not permission to ignore a new regression.
 - `FourNode/Liveness/LTL/Archive/` includes proof spikes with postulates and
   unsolved metas. `Terminable/NetworkTRefinement.agda` also has postulates.
   Keep these dependencies out of maintained endpoints.
