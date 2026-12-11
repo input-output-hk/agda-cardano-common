@@ -22,8 +22,12 @@ $(PDF): $(SOURCE) $(PRESENTATION_DIR)Makefile
 
 check: pdf
 	$(PDFINFO) "$(PDF)"
-	@if grep -En '(^!|Overfull|Underfull|LaTeX Warning|Package .* Warning)' "$(BUILD_DIR)/$(STEM).log"; then \
+	@grep -En '(^!|Overfull|Underfull|LaTeX Warning|Package .* Warning)' "$(BUILD_DIR)/$(STEM).log"; status=$$?; \
+	if [ $$status -eq 0 ]; then \
 		printf '%s\n' 'LaTeX diagnostics found; inspect the build log.'; \
+		exit 1; \
+	elif [ $$status -ne 1 ]; then \
+		printf '%s\n' 'Build log $(BUILD_DIR)/$(STEM).log is not readable; rebuild with make -B check.' >&2; \
 		exit 1; \
 	fi
 
