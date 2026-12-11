@@ -25,7 +25,7 @@
 -- `PipeSrvFire` stays READ-ONLY: every helper this mirror needs is already
 -- exported from it or from the frozen `SysIoLink*`/`SysOracle*` layer.
 --
--- No postulate/hole/meta.  Base modules READ-ONLY.
+-- No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

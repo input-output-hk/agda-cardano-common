@@ -177,7 +177,7 @@
 -- `OblOf (specPos r) …` — a named total function applied to the abstracted
 -- term, which is the sanctioned form.
 --
--- No postulates, holes, `--allow-unsolved-metas`, `NON_TERMINATING`, or
+-- No holes, `--allow-unsolved-metas`, `NON_TERMINATING`, or
 -- `mutual` blocks.  Every base module stays READ-ONLY.
 ------------------------------------------------------------------------
 

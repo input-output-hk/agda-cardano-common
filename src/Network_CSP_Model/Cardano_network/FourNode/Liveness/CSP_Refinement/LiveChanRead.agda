@@ -46,7 +46,7 @@
 --       four Task-1 cell facts are its `blkPayload blkA` instance (taken in
 --       `LiveChanInv` §7) and the H19 middle arm is its `MsgStartBatch` one.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`.
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`.
 ------------------------------------------------------------------------
 
 open import Data.Bool using ( false )

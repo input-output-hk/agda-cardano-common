@@ -35,7 +35,7 @@
 -- `a ≡ b` conjunct has been DROPPED from `arrivedD` (see
 -- `FourNodeDiamondLiveness`), so `arrivedD` now fires on any D-`recvBFBlock@hi`.
 --
--- No postulate/hole/meta.  `wprog` is a module PREMISE.  Models + R2-frozen
+-- No hole/meta.  `wprog` is a module PREMISE.  Models + R2-frozen
 -- modules stay READ-ONLY (imported only).
 ------------------------------------------------------------------------
 

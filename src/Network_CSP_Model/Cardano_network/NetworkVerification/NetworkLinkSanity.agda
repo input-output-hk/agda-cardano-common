@@ -1,13 +1,13 @@
 {-# OPTIONS --guardedness #-}
 
 ------------------------------------------------------------------------
--- Sanity: instantiate the POSTULATE-FREE all-singleton headline
+-- Sanity: instantiate the all-singleton headline
 -- NetworkLink ≈FD CopySpec at a two-link scenario (KeepAlive on link 0,
 -- BlockFetch on link 1), Data = ⊤ — every link carries a single instance,
 -- so `netLink≈FD-single` applies. The general `perLink` is now a PROVED
--- theorem (Milestone 2b), and the whole cone here carries zero axiom
--- declarations, modulo the certified König class in the FD layer, as
--- elsewhere.
+-- theorem (Milestone 2b).  The cone here is NOT postulate-free: it depends on
+-- the `csp-ptree` postulates of `DRCongruence`, `ExtChoiceDivergence`,
+-- `InterruptDivergence`, `ParallelDivergence` and `DRImpliesFD`.
 ------------------------------------------------------------------------
 
 open import Data.Unit using (⊤; tt)
@@ -68,6 +68,6 @@ wit : ∀ l → Σ[ c ∈ Dir × IDs ] linkConfig l ≡ c ∷ []
 wit fzero        = (lo , N2N_KeepAlive)  , refl
 wit (fsuc fzero) = (hi , N2N_BlockFetch) , refl
 
--- the POSTULATE-FREE all-singleton theorem at the concrete two-link instance
+-- the all-singleton theorem at the concrete two-link instance
 sanity : NetworkLink ≈FD CopySpec
 sanity = netLink≈FD-single wit

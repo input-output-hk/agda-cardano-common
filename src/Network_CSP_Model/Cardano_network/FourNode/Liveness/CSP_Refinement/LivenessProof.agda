@@ -187,16 +187,20 @@
 -- Deliberate, priced and roadmapped (STABR_STATUS §3), and still the gap between
 -- "theorem" and "the property, unconditionally".
 --
--- *** THE TWO CLASSICAL SEAMS ENTER HERE. ***  Unlike the LTL route (`Praos
--- BlockLiveness⁺`, postulate-free), THIS route is not postulate-free, and this
--- module is where that becomes true — both seams are consumed by the transport
--- chain below and by nothing upstream of it:
+-- *** THE TWO CLASSICAL SEAMS ENTER HERE. ***  Like the LTL route (`Praos
+-- BlockLiveness⁺`, whose closure depends on the `Classical`, `ClassicalDescent`
+-- and `Traces_Based` postulates), THIS route is not postulate-free.  This module
+-- is where the two seams below are consumed — by the transport chain below and
+-- by nothing upstream of it.  (Its import closure also contains further
+-- `csp-ptree` postulate modules: `ExtChoiceDivergence`, `FDTransfer`,
+-- `HideDivergence`, `InterruptDivergence`, `ParallelDivergence`,
+-- `ParallelRefusals`, `Classical` and `Traces_Based`.)
 --
 --   · `CSP.Laws.Bisim.DRCongruence.modA-transfer` (`:278-282`) — the classical
 --     König step "divergence-modulo-`A` transfers across `≈DR`", consumed by
 --     `cong-∖`'s `div→`/`div←` fields (`:293-296`).  Note that `LiveNoDivH`
---     deliberately avoided it upstream (its descent route uses only the
---     postulate-free `div∖→modA`); it re-enters unavoidably with the hiding
+--     deliberately avoided it upstream (its descent route uses
+--     `div∖→modA` instead); it re-enters unavoidably with the hiding
 --     congruence.
 --   · `Semantics.DRImpliesFD.¬-divergent→normal` (`:69-73`) — "a non-divergent
 --     tree reaches a τ-normal form (stable or `ret`)", consumed by
@@ -214,7 +218,7 @@
 -- §0 builds the two `InFlightOpen` records off the carried join, and the headlines
 -- below close `∀ b` over `At`.
 --
--- No postulates, holes, `--allow-unsolved-metas`, `NON_TERMINATING` or `mutual`
+-- No holes, `--allow-unsolved-metas`, `NON_TERMINATING` or `mutual`
 -- IN THIS MODULE (the two seams above live in the imported generic layers).
 ------------------------------------------------------------------------
 

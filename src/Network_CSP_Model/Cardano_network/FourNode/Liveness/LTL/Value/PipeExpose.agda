@@ -31,7 +31,7 @@
 -- LIGHT: reuses the frozen `WalkCausal` √/terminal walk backbone
 -- (`term-no-prod` / `noWeakVis-deadlock` / `sqrt-target-deadlock`) verbatim and
 -- the LIGHT `PipeInv` phase logic; it does NOT itself pull the oracle cone
--- (only the emitter argument will).  No postulate/hole/meta.
+-- (only the emitter argument will).  No hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

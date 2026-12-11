@@ -30,10 +30,10 @@
 --   · `SrvEvStep l` — the server-coupling half of the VISIBLE step (the
 --     `PipeInv⁺` half is already TOTAL, `PipeEvStep.evStep`).
 -- They are taken as explicit combinator ARGUMENTS, exactly as
--- `PipeExpose.pipeInv⁺-along-walk` takes `StepEmit` — no postulate, no premise
+-- `PipeExpose.pipeInv⁺-along-walk` takes `StepEmit` — no premise
 -- added to any chain module.
 --
--- Imported by nothing yet.  No postulate/hole/meta.  Base modules READ-ONLY.
+-- Imported by nothing yet.  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

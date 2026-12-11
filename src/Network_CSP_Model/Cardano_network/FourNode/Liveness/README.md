@@ -147,12 +147,13 @@ throwaway pricing spike.
   `provD blkA fr = arrivedD⁻ fr → arrivedD blkA fr`): every block D receives IS the
   block A produced.  A SAFETY result that reuses the liveness route's machinery
   (`PipeVal` + `pipeVal-fold` at `φ := arrivedD⁻`, then the `≈DR` transport), hence
-  the path.  Premise-free; closure **135 modules**.  Classical footprint: ONE axiom
-  (`Classical.dne`); exactly ONE use-site on this endpoint's term path
+  the path.  Premise-free; closure **135 modules**.  NOT postulate-free: the closure
+  contains the postulates `Classical.dne` and the two `Traces_Based` classical
+  postulates.  `dne` has exactly ONE use-site on this endpoint's term path
   (`LTL/Walk/TProg.agda:46`), and two further use-sites in the closure
   (`LTL/Walk/Walk.agda:262` `getProd`, `LTL/Walk/Walk.agda:269` `conf⊎`) that feed
   only the `AbstractLive` path this endpoint does not traverse.  The two
-  `Traces_Based` classical postulates sit in the closure UNUSED (the per-position
+  `Traces_Based` postulates are not expected on the term path (the per-position
   transport never routes through `⟦ G φ ⟧`) and `ClassicalDescent` is not imported.
   Used-versus-merely-present was established by import and name analysis, not by a
   machine check — Agda offers no term-level axiom tracer.
@@ -176,12 +177,14 @@ throwaway pricing spike.
   hidden b)`) and `livenessDivFree : ∀ b → DivergenceFree (breakableSystemOf b ∖ hidden b)`.
   **Both premise-free since the cellCp3 window** — `LivenessProof.At.Premises` is an EMPTY
   record, so the conditional form `livenessSpec` (kept, type unmoved) discharges outright.
-  Unlike the LTL route this one is NOT postulate-free: two sanctioned seams on the term
+  Like the LTL route, this one is NOT postulate-free: two sanctioned seams on the term
   path (`DRCongruence.modA-transfer`, `DRImpliesFD.¬-divergent→normal`), both certified
-  `dne`-derivable in `CSP.Laws.ClassicalFromLEM`.  Detail in
+  `dne`-derivable in `CSP.Laws.ClassicalFromLEM`, plus further `csp-ptree` postulate
+  modules in the import closure.  Detail in
   `CSP_Refinement/STABR_STATUS.md`.
-- Transitive import closure: **149 modules**; classical base exactly
+- Transitive import closure (LTL endpoint): **149 modules**; NOT postulate-free — the closure depends
+  on exactly these `csp-ptree` postulates:
   {`Classical.dne`, `Semantics.LTL.ClassicalDescent.¬¬F⇒F`,
   `Semantics.LTL.Traces_Based.⟦G⟧⇒⟦G⟧⁺`, `Semantics.LTL.Traces_Based.¬G⇒F¬`};
-  zero postulates, holes, unsolved metas, `NON_TERMINATING` or `Sized` in the closure.
+  zero holes, unsolved metas, `NON_TERMINATING` or `Sized` in the closure.
 - Full detail in `LTL/BLOCKLIVENESS_STATUS.md`.

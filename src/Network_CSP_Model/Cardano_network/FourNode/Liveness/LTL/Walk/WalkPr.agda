@@ -23,7 +23,7 @@
 -- label eq).  Pure case analysis on `ConsAdv` under the `cp0..cp3`
 -- precondition (the out-of-range `c45`/`c56` are killed by the precondition).
 --
--- LIGHT (no SysBisim cone); no postulate/hole/meta.
+-- LIGHT (no SysBisim cone); no hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

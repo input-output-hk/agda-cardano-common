@@ -43,7 +43,7 @@
 -- `SrvHas⁺ b bfs`, which refutes it in one line.
 --
 -- Base modules touched: NONE beyond `PipeNodeIoEvo`'s granted generalisation.
--- No postulate/hole/meta.
+-- No hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

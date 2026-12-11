@@ -77,7 +77,7 @@
 -- lemmas produce.  Task-2's claim that this wiring "is a transcription, not new
 -- content" was WRONG (review I-2) and is withdrawn: §4b/§4c/§7b are ~430 lines.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`.
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`.
 ------------------------------------------------------------------------
 
 open import Data.Bool using ( false )

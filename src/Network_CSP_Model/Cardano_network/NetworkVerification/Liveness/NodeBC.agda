@@ -32,7 +32,7 @@
 -- impl-side link confinement `implBundleFlip-onLink` is derived for free
 -- via `≈DR-OO` from `b0flip` + the flipped spec-bundle confinement.
 --
--- No postulates, holes, or `NON_TERMINATING`.
+-- No holes or `NON_TERMINATING`.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

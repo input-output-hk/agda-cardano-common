@@ -27,8 +27,8 @@
 -- threaded through `NetworkLinkPri`'s `fbInputsₗ`; `finBr-Output` (Task 4) is
 -- reused for the per-cell certificate.  No ExactSupp needed on this route.
 --
--- Not `--safe`: the Cardano/priority import chain carries a pre-existing
--- postulate elsewhere; this module introduces no `postulate`, no
+-- Not `--safe`: the Cardano/priority import chain depends on the postulate
+-- in `csp-ptree`'s `CSP.Laws.FD.IterateFD`.  This module uses no
 -- `dne`/`Classical`, no `NON_TERMINATING`, no sized types.
 ------------------------------------------------------------------------
 

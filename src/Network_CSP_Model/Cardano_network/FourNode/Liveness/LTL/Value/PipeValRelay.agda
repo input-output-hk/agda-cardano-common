@@ -41,7 +41,7 @@
 -- The RULE above bit again here: the natural `relayBlk x′ ≡ relayBlk x` phrasing
 -- reproduces the ICE verbatim, so leaf 8 rides the PREDICATE `RelayAt`.
 --
--- No postulate/hole/meta.  `PipeEvRelay` stays READ-ONLY.
+-- No hole/meta.  `PipeEvRelay` stays READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

@@ -20,12 +20,13 @@
 -- reads the delivered value off the leg's client clause (at `b := blkA` its
 -- `b ≡ blkA` argument is `refl`, so no `producedA` anchor and no descent);
 -- (2) `BisimStable` — `provD` is an implication, so the antecedent travels
--- BACKWARDS via `FrameSim-sym`; (3) the postulate-free PER-POSITION transport
+-- BACKWARDS via `FrameSim-sym`; (3) the PER-POSITION transport
 -- (`transportᴿ`/`drop-WTraceSim`/`⟦⟧ᵂ-transport`/`drop-sem-fwd`/`⟦G⟧⁺⇒□ᵗ`),
 -- which never goes through `⟦ G φ ⟧` and so never spends `⟦G⟧⇒⟦G⟧⁺`.
 --
--- PREMISE-FREE (no assumption record, no module parameter).  0 postulate/hole/
--- meta added; ONE classical AXIOM (`Classical.dne`), with exactly ONE USE-SITE on
+-- PREMISE-FREE (no assumption record, no module parameter).  0 hole/meta
+-- added.  The closure depends on the postulates of `Classical` and
+-- `Semantics.LTL.Traces_Based`; `Classical.dne` has exactly ONE USE-SITE on
 -- this endpoint's term path — `Walk.TProg`'s `em`, which the liveness spine
 -- already spends.  (`Walk.Walk`'s `getProd` and `conf⊎` are two further `dne`
 -- use-sites sitting in the closure, but they feed only `abstractLive`, which this

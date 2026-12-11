@@ -45,7 +45,7 @@
 -- `ceq*` instance and nothing else.  That is the measurement this module
 -- contributes to the campaign's ladder-density record.
 --
--- No postulate, no hole, no `mutual`, no `with` in anything whose type mentions
+-- No hole, no `mutual`, no `with` in anything whose type mentions
 -- an imported `blkA`-parameterised predicate — every dispatch is on an EXPLICIT
 -- argument (the campaign's `blkA`-module rule).
 ------------------------------------------------------------------------

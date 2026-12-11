@@ -20,9 +20,9 @@
 -- alphabet `Priᶜ`, `bfOverLf`, and `Inputsₗ` use.  `NetworkLinkPriA` renames the
 -- medium into the `Net_Api Payload` alphabet (as `NetworkA` renames `Network`).
 --
--- Not `--safe`: the Cardano/priority import chain carries a pre-existing
--- postulate elsewhere in the project; this module itself introduces no
--- `postulate`, no `dne`/`Classical`, no `NON_TERMINATING`, no sized types.
+-- Not `--safe`: the Cardano/priority import chain depends on the postulate
+-- in `csp-ptree`'s `CSP.Laws.FD.IterateFD`.  This module uses no
+-- `dne`/`Classical`, no `NON_TERMINATING`, no sized types.
 --
 -- There is NO property to prove here — the deliverable is the construction
 -- typechecking (exit 0).

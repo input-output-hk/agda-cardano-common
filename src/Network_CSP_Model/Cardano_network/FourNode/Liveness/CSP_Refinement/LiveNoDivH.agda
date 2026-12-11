@@ -16,8 +16,8 @@
 --
 -- THE ROUTE (constructive; NO `MAcc` closure calculus, NO `¬DivModA→MAcc`).
 -- `Hide-Diverges→ : Diverges (P ∖ A) → DivModA A P` (`CSP.Laws.FD.
--- HideDivergence:72-74`, itself literally `DRCongruence.div∖→modA`, which is
--- postulate-free) turns a divergence of the hidden system into an infinite
+-- HideDivergence:72-74`, itself literally `DRCongruence.div∖→modA`)
+-- turns a divergence of the hidden system into an infinite
 -- path of `abstractSystem` whose every step is a τ OR a HIDDEN visible event
 -- (`ModAStep (hidden blkA)`).  That path is refuted by strict descent of an
 -- ℕ-measure under ordinary well-founded `<` — no accessibility axiom.
@@ -96,7 +96,7 @@
 -- separate `≈DR` transfer (`DeadlockDR.drbisim-divergenceFree` composed with
 -- `cong-∖ … sysBisim`), and is Phase 2's job, not this module's.
 --
--- No postulates, holes, `--allow-unsolved-metas`, `NON_TERMINATING`, or
+-- No holes, `--allow-unsolved-metas`, `NON_TERMINATING`, or
 -- `mutual` blocks.
 ------------------------------------------------------------------------
 
@@ -151,11 +151,12 @@ open import Semantics.FailuresDivergences
 --
 --   · `Hide-Diverges→` — the CONSTRUCTIVE bridge from a divergence of `P ∖ A`
 --     to an infinite modulo-`A` path of `P`.  It is DEFINITIONALLY
---     `DRCongruence.div∖→modA`, which is postulate-free.  The two König
---     postulates that live in the imported modules (`HideDivergence.
---     ¬DivModA→MAcc`, `DRCongruence.modA-transfer`) are therefore in this
---     module's import closure but appear in NONE of its proof terms — that is
---     the whole point of taking the descent route instead of the `MAcc` route;
+--     `DRCongruence.div∖→modA`.  The two König postulates that live in the
+--     imported modules (`HideDivergence.¬DivModA→MAcc`,
+--     `DRCongruence.modA-transfer`) are in this module's import closure, as
+--     are further `csp-ptree` postulates; this module's own proof terms do not
+--     name the two König postulates — that is the point of taking the descent
+--     route instead of the `MAcc` route;
 --   · `Hide-τ-elim` / `Hide-ev-elim` — the single-step hide inversions, used
 --     by the trace-prefix closure to walk `⟹⟨ s ⟩` of the hidden system.
 ------------------------------------------------------------------------

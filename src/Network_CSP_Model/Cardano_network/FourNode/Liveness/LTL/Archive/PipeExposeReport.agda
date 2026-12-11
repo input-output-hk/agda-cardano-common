@@ -20,7 +20,7 @@
 -- whole-medium report onto the leg cells, yielding `PipeReport l = DReport ×
 -- CellReport`, the report `StepEmit` will classify into a `PipeStep⁺`.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

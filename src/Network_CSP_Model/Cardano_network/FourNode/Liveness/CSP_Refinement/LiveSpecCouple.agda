@@ -45,7 +45,7 @@
 -- D's two `consume`-driver phases together with the block each stored
 -- (`ConsDPh`, past `cp3` with `cblk ≡ blkA` ⇒ a kept receive of `blkA` fired).
 --
--- No postulates, holes, `--allow-unsolved-metas`, `NON_TERMINATING`, or
+-- No holes, `--allow-unsolved-metas`, `NON_TERMINATING`, or
 -- `mutual` blocks.
 ------------------------------------------------------------------------
 

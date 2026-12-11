@@ -64,7 +64,7 @@
 -- refutations directly, with no `refute-weak` weak-lift), and `break` is REFUTED
 -- from the hidden-membership premise instead of being a real case.
 --
--- No postulates, holes, `--allow-unsolved-metas`, `NON_TERMINATING` or `mutual`.
+-- No holes, `--allow-unsolved-metas`, `NON_TERMINATING` or `mutual`.
 -- Every imported module is READ-ONLY; one `import M blkA` per parameterised
 -- module.
 ------------------------------------------------------------------------

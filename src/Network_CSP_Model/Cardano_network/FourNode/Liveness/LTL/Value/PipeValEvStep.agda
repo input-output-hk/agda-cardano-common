@@ -43,7 +43,7 @@
 -- / `ConsDPh` / `BFcPos` / `BFsPos` arguments), or in `break-invert`, whose
 -- statement mentions no value predicate at all.
 --
--- No postulate/hole/meta.  Base modules READ-ONLY.
+-- No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

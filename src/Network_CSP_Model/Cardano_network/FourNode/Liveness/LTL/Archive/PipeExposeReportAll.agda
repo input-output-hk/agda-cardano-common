@@ -18,7 +18,7 @@
 -- `liftReach-ev-both` already produced.  `liftReach-pipe⁺` bundles all five
 -- report types (D + cell + client + prod + relay) into the leg-`l` `PipeReport⁺`.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

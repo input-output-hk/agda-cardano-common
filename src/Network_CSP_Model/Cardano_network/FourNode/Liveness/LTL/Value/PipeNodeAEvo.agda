@@ -27,7 +27,7 @@
 -- The delivered field is exactly `PipeSrvInv.SrvEvoUp`'s shape at node A:
 --     (bfS ≡ bfS′) ⊎ ((BFsHasBlk bfS′ → ⊥) ⊎ ProdSent (prod′))
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY (this is a new leaf;
+-- No hole/meta.  All base modules stay READ-ONLY (this is a new leaf;
 -- `WalkApiDrop` is untouched).
 ------------------------------------------------------------------------
 

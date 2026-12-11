@@ -11,7 +11,7 @@
 -- Fin-4 × Dir enumerated; value-gated wire sends by the `≟-diag` rewrite),
 -- and `rel→dr` at the home idle state.
 --
--- Axiom-free: no holes and no termination pragmas.
+-- No holes and no termination pragmas.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

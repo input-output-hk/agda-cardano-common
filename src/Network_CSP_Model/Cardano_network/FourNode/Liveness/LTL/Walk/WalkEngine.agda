@@ -43,7 +43,7 @@
 -- φ` is a Σ — a `suc k` prepend per step), threads the confinement to suffixes
 -- (definitional `drop`/`tail` restriction), and transports along the reachable
 -- successor equalities.  ALL of that mechanical spine is discharged here,
--- LIGHT (no `SysOracle` cone), 0-postulate; the ENTIRE remaining R3 obligation
+-- LIGHT (no `SysOracle` cone); the ENTIRE remaining R3 obligation
 -- is the three heavy hypotheses `Pr`/`deliver`/`locate`.
 ------------------------------------------------------------------------
 

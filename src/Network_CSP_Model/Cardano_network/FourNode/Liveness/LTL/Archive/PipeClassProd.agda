@@ -17,7 +17,7 @@
 -- middle moves a producer only when node A fires; that decision comes off the
 -- SHARED api cone `top-nodes-abs-expose-cls` (which already carries `AllProdClass`).
 --
--- Reuses the reflector STRUCTURE of `PipeClassClient` VERBATIM.  No postulate/
+-- Reuses the reflector STRUCTURE of `PipeClassClient` VERBATIM.  No
 -- hole/meta.  All base modules READ-ONLY.
 ------------------------------------------------------------------------
 

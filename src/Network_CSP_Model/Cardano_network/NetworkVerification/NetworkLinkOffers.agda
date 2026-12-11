@@ -20,7 +20,7 @@
 -- confined via a `MenuConf` witness (the menu answers `just` only on its
 -- own channel/link, continuing into a confined `Output`/prefix chain);
 -- each composite is closed by the generic `OffersOnly-⦀`/`-Par`/`-∖`
--- lemmas of `DRCongruenceRep`.  No postulates, holes, or `NON_TERMINATING`.
+-- lemmas of `DRCongruenceRep`.  No holes or `NON_TERMINATING`.
 ------------------------------------------------------------------------
 
 open import Data.List using (List; []; _∷_; map)

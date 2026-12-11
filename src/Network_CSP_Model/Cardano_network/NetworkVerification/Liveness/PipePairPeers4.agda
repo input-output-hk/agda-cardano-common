@@ -11,7 +11,7 @@
 -- (`⦃ DecEqI.DecEq-× ⦄`) to break the CS instance leak.  20-ctor relation
 -- (5 home react + 5 loop re-entry sils + 8 intermediate react + deadlock).
 --
--- No postulates, holes, or `NON_TERMINATING`.  Script-generated
+-- No holes or `NON_TERMINATING`.  Script-generated
 -- (`.superpowers/sdd/gen-cs-client-bisim.py`; only the Agda is committed).
 ------------------------------------------------------------------------
 

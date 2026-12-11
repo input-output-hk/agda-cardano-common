@@ -63,7 +63,7 @@
 --      named here rather than left to be rediscovered.  A rename to
 --      `rowsUpBD`/`rowsUpCD` would remove it; that is a CODE change and was not taken.
 --
--- Base modules touched: NONE.  No postulate/hole/meta.
+-- Base modules touched: NONE.  No hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

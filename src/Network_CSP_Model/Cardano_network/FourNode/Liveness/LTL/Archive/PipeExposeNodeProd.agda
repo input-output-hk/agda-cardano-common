@@ -24,7 +24,7 @@
 -- `ProdAdv` reads DIRECTLY off `s′` — `top-nodes-io-abs-prod` is a thin wrapper,
 -- no per-peer bundle threading.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

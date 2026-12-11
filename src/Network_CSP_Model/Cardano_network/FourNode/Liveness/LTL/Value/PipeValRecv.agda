@@ -29,7 +29,7 @@
 -- re-mirrored here with `bundle-recv-cliPos` in place of
 -- `bundle-recvBFBlock-forces-src`.  `PipeEvCone` stays READ-ONLY.
 --
--- No postulate/hole/meta; no `dne`.  Base modules READ-ONLY.
+-- No hole/meta; no `dne`.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

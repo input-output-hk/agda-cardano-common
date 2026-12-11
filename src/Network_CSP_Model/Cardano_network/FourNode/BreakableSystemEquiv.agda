@@ -32,7 +32,7 @@
 -- need a per-constructor chain, and they are plain `apiCS`/`apiBF`/`done`
 -- prefix sequences.
 --
--- No postulates, holes, or `NON_TERMINATING`.
+-- No holes or `NON_TERMINATING`.
 ------------------------------------------------------------------------
 
 open import Level using (Level; 0ℓ)

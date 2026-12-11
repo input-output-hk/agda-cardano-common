@@ -23,7 +23,7 @@
 -- cone identifies the fired client with leg-`l`'s upstream/downstream client.
 --
 -- LIGHT (a single offer-inversion case split; imports only the R2 BF-client
--- table machinery + `PipeInv.BFcHasBlk`).  No postulate/hole/meta.  Base
+-- table machinery + `PipeInv.BFcHasBlk`).  No hole/meta.  Base
 -- modules READ-ONLY.
 ------------------------------------------------------------------------
 

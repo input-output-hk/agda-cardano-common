@@ -73,7 +73,7 @@
 -- no invariant (`api-nodes-solo`, and the frozen `break-invert`).  Every cone
 -- output is re-typed at the arm's own `s′`, whose node components ARE the cone
 -- successor's (`PipeTauIo:399`'s banked lesson).  `LiveLegStep` arrives as ONE
--- module application (`LS`).  No postulate, no hole, no meta, no `mutual`, no
+-- module application (`LS`).  No hole, no meta, no `mutual`, no
 -- `NON_TERMINATING`, and NO base-module edit.
 ------------------------------------------------------------------------
 

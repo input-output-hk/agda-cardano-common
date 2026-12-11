@@ -1071,7 +1071,7 @@ tick — peers terminate on `done`. The `Wf`/`Carries` framework carries the who
   **`0c2d3e63`** (the `putAllTx` guard — a model change, see §A0), **`1b5f718f`**
   (`TxOrigin`, the node level), **`1e29b189`** (`TxSystemL`, the network lift) and
   **`8c6070ce`** (`TxOriginBad`, the control).
-* Zero postulates, zero holes, no `NON_TERMINATING` in any module of this directory.
+* Zero holes, no `NON_TERMINATING` in any module of this directory.
 * All ten node-level theorem and control endpoints **that existed then** were typechecked
   **cold** (each
   module's own `.agdai` removed first, one agda at a time, each run carrying its own

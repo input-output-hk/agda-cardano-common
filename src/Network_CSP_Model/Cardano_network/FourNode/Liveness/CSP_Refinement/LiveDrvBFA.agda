@@ -30,7 +30,7 @@
 -- CONTENTS: §1 the carried form, its base and its frame; §2 the five step classes;
 -- §3 the consumer's sharpening; §4 the guard.
 --
--- No postulate, no hole, no `mutual`, no `with` in anything whose type mentions an
+-- No hole, no `mutual`, no `with` in anything whose type mentions an
 -- imported `blkA`-parameterised predicate.
 ------------------------------------------------------------------------
 

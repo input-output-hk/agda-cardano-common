@@ -10,7 +10,7 @@
 -- reduce (modulo the `⦀ Skip` cruft + the `Par⊤`/`∖` stack) to the single
 -- channel `(KeepAlive, c0)` pipeline vs `Copy KeepAlive c0`.
 --
--- MAIN RESULT (proved below, postulate-free / no holes):
+-- MAIN RESULT (proved below, no holes):
 --   `CopySpec⊇D-Network : CopySpec ⊇D Network`
 -- — the divergence-refinement: `Network` has NO divergences along any trace,
 -- so the inclusion `divergences Network ⊆ divergences CopySpec` is vacuous.
@@ -2864,7 +2864,7 @@ sim-uVis (mkCS i t r o c s) ¬cs st
 ...   | inj₂ (inj₂ (_ , _ , _ , Lack , _)) | _ = ⊥-elim (¬cs (ackg→mem Lack))
 
 ------------------------------------------------------------------------
--- MILESTONE 2 RESULT: `CopySpec ⊇D Network`, postulate-free.
+-- MILESTONE 2 RESULT: `CopySpec ⊇D Network`.
 --
 -- We assemble the divergence refinement from the finite-state abstraction
 -- `NetModel`:

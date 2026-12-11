@@ -17,7 +17,7 @@
 --
 -- `orientation-check` pins the direction claim mechanically.
 --
--- No postulates, holes, or `NON_TERMINATING` in this module.
+-- No holes or `NON_TERMINATING` in this module.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ; lower)

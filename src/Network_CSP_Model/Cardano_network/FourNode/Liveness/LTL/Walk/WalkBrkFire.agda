@@ -28,7 +28,7 @@
 -- {AB,BD} = `g1`; `□¬brkG2` protects {AC,CD} = `g2`) and the walk invariant
 -- `Unb gs s` = both protected links still unbroken.
 --
--- No postulate/hole/meta; no `dne`.  All base modules READ-ONLY.
+-- No hole/meta; no `dne`.  All base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

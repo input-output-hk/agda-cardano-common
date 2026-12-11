@@ -19,7 +19,7 @@
 -- `SysIoLink5.bfc-hstep` (successor decode), but with the `¬ BFcHasBlk`
 -- conclusion the `-move` gate consumes.
 --
--- LIGHT (one offer-inversion case split per event).  No postulate/hole/meta.
+-- LIGHT (one offer-inversion case split per event).  No hole/meta.
 -- Base modules READ-ONLY.
 ------------------------------------------------------------------------
 

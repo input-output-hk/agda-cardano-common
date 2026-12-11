@@ -33,7 +33,7 @@
 --     is the reported driver-dispatch gap.
 --
 -- `FillSource l` is defined here as the isolated server-output⇒sent/fwd source
--- fact each io FILL needs.  No postulate/hole/meta.  Base modules READ-ONLY.
+-- fact each io FILL needs.  No hole/meta.  Base modules READ-ONLY.
 --
 -- SESSION-28.  `FillSource` was FALSE as originally stated, because its
 -- antecedent was mere cell NON-EMPTINESS: node A's BF server fills the very

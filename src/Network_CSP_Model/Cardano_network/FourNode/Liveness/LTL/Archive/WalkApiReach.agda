@@ -25,7 +25,7 @@
 -- deliver frontier piece (2)).  The two τ-paddings around it are `μTot`-NEUTRAL
 -- (`liftτ*-μ`, still open — its hidden io-sync branch needs a driver-fixity
 -- re-mirror of the io node cone).  HEAVY (pulls the `SysBisim`/`WalkApiDrop`
--- cone), 0-postulate.
+-- cone).
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

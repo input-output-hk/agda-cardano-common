@@ -21,7 +21,7 @@
 --   · the `break l₀` step preserves `Unb` because the trace confinement
 --     pins `l₀` off the protected links (`head-not-prot` at the head).
 --
--- No postulate/hole/meta; no `dne`; NO `wprog`.  Base modules READ-ONLY.
+-- No hole/meta; no `dne`; NO `wprog`.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

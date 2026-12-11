@@ -35,7 +35,7 @@
 -- an occupancy.  Seven of the nine hops' positive facts are nevertheless BANKED
 -- (`BfsSucc`'s right arm, `CliBlkVal`, `ldCons`'s anchors, `ldRelay`'s
 -- session-45 conjunct); the two that are not are stated here as MODULE PREMISES
--- (`SrvInCls⁺`, `CliInKeep`) in the `PipeInvProd` style — no postulate, and no
+-- (`SrvInCls⁺`, `CliInKeep`) in the `PipeInvProd` style — no
 -- premise added to any chain module.
 --
 -- CONTENTS
@@ -95,7 +95,7 @@
 -- Cheap-prefix discipline: no `Walk*` and no `Sys{Bisim,Oracle,IoLink}*` import
 -- here; the heavy facts arrive as module premises.  (NB this is a DIRECT-import
 -- check only — the module still sits in the heavy closure via `LiveLegInv` →
--- `PipeInv` → `WalkPr`.)  No postulate, no hole, no `mutual`.
+-- `PipeInv` → `WalkPr`.)  No hole, no `mutual`.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

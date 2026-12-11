@@ -164,7 +164,7 @@ comp_R = (deadlock ∥⇘ ioES ⇙ (stubL ⦀ Stop))    ∖ ioES   -- brBoth-com
 twin   = Stop                                            -- abstract twin (post-io quiescent)
 
 ------------------------------------------------------------------------
--- §3  Leaf lemmas (all GENUINE — no postulate).
+-- §3  Leaf lemmas (all GENUINE).
 ------------------------------------------------------------------------
 
 -- a node whose force is the everywhere-nothing react (Stop / deadlock) has NO step.

@@ -95,8 +95,10 @@ such as `ChainSync`, `NetCommon`, `NetworkPar`, then a scenario or proof endpoin
 - Do not close proof gaps by adding postulates, holes, or
   `--allow-unsolved-metas` to maintained proofs, or by weakening the requested
   statement. Keep experimental spikes outside theorem import closures.
-- Distinguish local postulate freedom from assumptions in external dependencies.
-  The four-node routes have different classical footprints; consult
+- Do not call a module or result postulate-free (or write "no postulates"/"axiom-free")
+  if it uses a postulate transitively, including postulates in external dependencies
+  such as `csp-ptree` (LEM-/`dne`-certified postulates are still postulates). The
+  four-node routes have different classical footprints; consult
   `LTL/BLOCKLIVENESS_STATUS.md` and `CSP_Refinement/STABR_STATUS.md` before making
   claims about them. An import audit is not a term-level axiom audit.
 - Preserve small, cheap proof layers. In particular, do not introduce the heavy

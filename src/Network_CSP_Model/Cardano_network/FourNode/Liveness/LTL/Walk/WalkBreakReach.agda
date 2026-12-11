@@ -21,8 +21,7 @@
 --
 -- MIRRORS `SysBisim.oevB-break` VERBATIM for the reconstruction, swapping the
 -- frozen `medium-break-ev-inv` for `medium-break-drop` (same `m′`, plus the
--- strict `breakBudget` drop).  HEAVY (pulls the `SysStep`/`SysRoute` cone),
--- 0-postulate.
+-- strict `breakBudget` drop).  HEAVY (pulls the `SysStep`/`SysRoute` cone).
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

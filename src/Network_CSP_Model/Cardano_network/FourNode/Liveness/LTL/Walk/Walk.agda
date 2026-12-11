@@ -72,7 +72,7 @@
 -- strict-descent lemmas (a G1 driver advance, a G2 driver advance, and a break
 -- each strictly ↓ `μTot`, the other two components held fixed).  These are the
 -- arithmetic obligations walkPos discharges once the step-lift supplies which
--- component moved.  No postulates, holes, or unsolved metas.
+-- component moved.  No holes or unsolved metas.
 ------------------------------------------------------------------------
 
 open import Data.Nat using (ℕ; zero; suc; _+_; _<_; _≤_)
@@ -237,7 +237,7 @@ open import Semantics.LTL.WTrace
 open import Cardano_network.FourNode.Liveness.LTL.Spec
   using ( producedA; arrivedD; brkG1; brkG2; confined; respondsAtoD )
 
--- the campaign's SINGLE certified classical axiom (≡ LEM); `¬¬F⇒F` of
+-- the classical axiom `dne` (≡ LEM), a postulate; `¬¬F⇒F` of
 -- `ClassicalDescent` is itself certified from this in `ClassicalFromLEM`
 open import Classical using ( dne )
 

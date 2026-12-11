@@ -15,7 +15,7 @@
 -- The generic `G⁺`/`F` plumbing (`G⁺-dropn`, `F-suc`, `F-transport`) is
 -- imported from the frozen `WalkEngine` unchanged.
 --
--- No postulate/hole/meta; no `dne`; NO premise module.
+-- No hole/meta; no `dne`; NO premise module.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

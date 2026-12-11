@@ -88,7 +88,7 @@
 -- and the CS medium kits, which are `LiveIoIntroCS`'s, and the reachability
 -- threading, which is the join's).
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`.
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

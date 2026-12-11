@@ -19,7 +19,7 @@
 --
 -- Reuses the io reflector STRUCTURE of `PipeExposeNodeClient` and the algebra of
 -- `PipeNodeFix` VERBATIM; only the report content is the genuine decision.  No
--- postulate/hole/meta.  All base modules READ-ONLY.
+-- hole/meta.  All base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

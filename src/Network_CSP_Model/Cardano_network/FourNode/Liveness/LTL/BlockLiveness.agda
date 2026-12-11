@@ -25,7 +25,7 @@
 -- offer refutes every terminal frame — `WalkBrkFire`/`WalkBrkLift`/
 -- `WalkUnbLocate`/`WalkDeliverB`/`WalkEngineB`).
 --
--- 0 postulate/hole/meta.
+-- 0 hole/meta.
 ------------------------------------------------------------------------
 
 open import Cardano_network.FourNode.FourNodeDiamond

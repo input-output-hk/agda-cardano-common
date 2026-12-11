@@ -44,7 +44,7 @@
 -- and `PipeSrvIoDec` (server); `BfsSucc`'s left disjunct is the whole server
 -- answer, so the server arm here is the plain `BFsHasBlk bfs′ → ⊥`.
 --
--- Imported by nothing yet.  No postulate/hole/meta.  Base modules READ-ONLY.
+-- Imported by nothing yet.  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

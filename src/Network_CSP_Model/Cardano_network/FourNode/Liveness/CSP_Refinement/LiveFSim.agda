@@ -227,7 +227,7 @@
 --   §7   `Sim.Assemble.lspec-fd` — THE CONCLUSION
 --
 -- ---------------------------------------------------------------------
--- DISCIPLINE.  No postulates, holes, `--allow-unsolved-metas`,
+-- DISCIPLINE.  No holes, `--allow-unsolved-metas`,
 -- `NON_TERMINATING` or `mutual`.  Every imported module is READ-ONLY.  One
 -- `import M blkA` per parameterised module.  The premises live in NAMED inner
 -- modules (`Sim`, `Sim.Assemble`) because their types mention `RState`/`hidden`,

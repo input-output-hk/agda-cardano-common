@@ -23,7 +23,7 @@
 -- The two pure per-cell read lemmas `cell-drain-read` (medium-τ) and
 -- `cell-fill-read` (io-sync) are BOTH light and both here: they translate the
 -- R2 medium inversions' `flipCell`/`setCell` phase updates into a `CellAdv` for
--- an arbitrary cell key.  No postulate/hole/meta.  All base modules READ-ONLY.
+-- an arbitrary cell key.  No hole/meta.  All base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

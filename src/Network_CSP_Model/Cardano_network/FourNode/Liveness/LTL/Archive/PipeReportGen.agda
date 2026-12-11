@@ -22,7 +22,7 @@
 -- is fixed there by `med s ≡ med s′`).  `liftReach-gen` composes τ-pre + middle
 -- + τ-post on the ONE `r′`; `liftReach-pipe⁺-gen` projects to the leg reports.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

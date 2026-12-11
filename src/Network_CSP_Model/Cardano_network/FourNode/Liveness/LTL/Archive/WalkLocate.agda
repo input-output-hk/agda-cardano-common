@@ -31,10 +31,10 @@
 --       pipeline component (oracle-scale, no existing harvest).  It is therefore
 --       taken here as the MODULE PREMISE `pcone` — exactly as `WalkDeliver`
 --       takes the weak-progress premise `wprog` — isolating it as the single
---       remaining R3 obligation while keeping `locate` green, 0-postulate, and
+--       remaining R3 obligation while keeping `locate` green and
 --       matching `walkPosFrom`'s parameter type EXACTLY.
 --
--- No postulate/hole/meta.  `wprog` is NOT used here.
+-- No hole/meta.  `wprog` is NOT used here.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

@@ -15,7 +15,7 @@
 -- successor and the `μTot`-equality, the two fixities
 --   `cons-BD (nD (toSys r′)) ≡ cons-BD (nD (toSys r))`  and the CD mirror.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

@@ -20,7 +20,7 @@
 -- ≡ μTot (toSys r)`; `liftτ*-μ` iterates it over a hidden τ-run (mirror
 -- `WalkStepLift.liftτ*`), yielding the `≡` (hence `≤`) padding.
 --
--- No postulate/hole/meta.
+-- No hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

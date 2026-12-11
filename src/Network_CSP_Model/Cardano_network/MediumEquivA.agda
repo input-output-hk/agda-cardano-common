@@ -35,8 +35,9 @@
 -- is spent a SECOND time — the empty fold is `Skip`, which √s), then
 -- `NoRet-renameMap` across the rename and `≈DR-NoRet` across `perLink`.
 --
--- No postulates, holes, or `NON_TERMINATING` beyond what `PerLink.Exp` and
--- the FD layer already carry.
+-- No holes or `NON_TERMINATING`.  The import closure depends on the
+-- `csp-ptree` postulates of `DRCongruence`, `ExtChoiceDivergence`,
+-- `InterruptDivergence`, `ParallelDivergence` and `DRImpliesFD`.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

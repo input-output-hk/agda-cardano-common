@@ -14,7 +14,7 @@
 -- houses the CS/TS impl-side `OffersOnly` (item 2(b) catch-up) and the CS/TS
 -- per-peer bisims (item 3); `PipePairAssembly` consumes both.
 --
--- No postulates, holes, or `NON_TERMINATING`.
+-- No holes or `NON_TERMINATING`.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

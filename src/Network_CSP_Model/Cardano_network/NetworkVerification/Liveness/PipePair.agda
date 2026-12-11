@@ -86,10 +86,10 @@
 -- The assembly uses `cong-⦀` for the bundle and `cong-Par⊤ apiES` for the
 -- driver, with separation from `sep-from-OffersOnly`/`peerAlpha-Disj` and `sep-R`.
 --
--- Postulate-free in these modules; transitively rests on the repo's
--- certified König-step baseline (Par-Diverges→ via cong-Par⊤/cong-⦀,
--- certified from one dne in ClassicalFromLEM), as elsewhere in the
--- DR-congruence layer.  No holes or `NON_TERMINATING`.
+-- Transitively depends on the `csp-ptree` postulates of `DRCongruence`,
+-- `ExtChoiceDivergence`, `InterruptDivergence`, `ParallelDivergence`
+-- (e.g. Par-Diverges→, via cong-Par⊤/cong-⦀) and `DRImpliesFD`, as
+-- elsewhere in the DR-congruence layer.  No holes or `NON_TERMINATING`.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

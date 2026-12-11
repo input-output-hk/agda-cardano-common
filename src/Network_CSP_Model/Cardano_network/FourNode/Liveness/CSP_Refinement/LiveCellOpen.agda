@@ -47,7 +47,7 @@
 --        `LiveTokenExcl` §1b parks `UpChainCp3`/`DnChainCp3`.  The report prices
 --        its preservation and records the two naive shapes that are FALSE.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `with` in anything
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `with` in anything
 -- whose type mentions the imported `AtPos`/`RefutedAt` (the `blkA`-parameter
 -- hazard).
 ------------------------------------------------------------------------

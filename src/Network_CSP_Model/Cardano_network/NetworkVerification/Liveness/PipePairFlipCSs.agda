@@ -13,7 +13,7 @@
 -- in bwdE), and the value-gated firings via the `≟-diag` idiom.  The List
 -- Point gate pins `⦃ DecEqI.DecEq-List ⦄` (the CS instance-leak break).
 --
--- No postulates, holes, or `NON_TERMINATING`.  Script-generated
+-- No holes or `NON_TERMINATING`.  Script-generated
 -- (`.superpowers/sdd/gen-cs-server-flip.py`; only the Agda is committed).
 ------------------------------------------------------------------------
 

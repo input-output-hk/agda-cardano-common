@@ -38,7 +38,7 @@
 -- is discharged UNDER its own antecedent, which is exactly the block fact the
 -- server cone / the old cell clause wants.  No `ClauseEvo`, no decidability.
 --
--- No postulate/hole/meta.  Base modules READ-ONLY.
+-- No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

@@ -41,7 +41,7 @@
 -- the fusion route, one level up.  Both legs' folds are supplied to `arrUpgrade`
 -- so the split can happen inside it.
 --
--- No postulate/hole/meta; no `dne`.  Base modules READ-ONLY.
+-- No hole/meta; no `dne`.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

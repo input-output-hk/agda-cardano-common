@@ -25,7 +25,7 @@
 -- all four clients are `clFix refl`.
 --
 -- Re-mirrors `WalkApiDrop`'s api peels + `WalkDExpose.top-nodes-abs-expose`
--- VERBATIM for the reachability/drop/`DReport`.  No postulate/hole/meta.  All
+-- VERBATIM for the reachability/drop/`DReport`.  No hole/meta.  All
 -- base modules READ-ONLY.
 ------------------------------------------------------------------------
 

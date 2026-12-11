@@ -157,7 +157,7 @@
 --       arm.  The io arms need none of it: a driver phase is FIXED across an io step, so
 --       ONE io lemma per direction serves all four sub-phases.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
 -- `with` in anything whose type mentions an imported `blkA`-parameterised
 -- predicate — every dispatch is on an EXPLICIT argument (the campaign's
 -- `blkA`-module rule).

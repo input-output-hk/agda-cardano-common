@@ -24,8 +24,8 @@ relaxation left**: `arrivedD b` again requires the delivered value to BE `b`, so
 headline reads "the block A produced is the block D receives".  All three scaffold
 premises were closed earlier — `tprog` (via the campaign `dne`), `pcone` (session 33,
 constructive), `wprog` (session 34, constructive) — and the last deviation, the
-payload-agnostic `arrivedD`, is now closed too (sessions 35–51, constructive, no new
-axiom, no `dne` in the value chain).  Endpoint `EXIT=0`.
+payload-agnostic `arrivedD`, is now closed too (sessions 35–51, constructive, no `dne`
+in the value chain).  Endpoint `EXIT=0`.
 
 ---
 
@@ -97,14 +97,16 @@ over `FourNode/Liveness/` hits ONLY `LTL/Archive/ChoiceMatchSpike.agda:222` and
 spikes' pragmas and in prose.  Neither spike is imported.  `AbstractLive`, `BlockLivenessProof`
 and `BlockLiveness` contain **zero** `module _ (…)` premise modules.  Endpoint `EXIT=0` at 20 s.)*
 
-- **0 postulate, 0 hole, 0 unsolved meta, 0 `NON_TERMINATING`/`Sized`** in the closure.
+- **0 hole, 0 unsolved meta, 0 `NON_TERMINATING`/`Sized`** in the closure.  The closure is
+  NOT postulate-free: it depends on the four `csp-ptree` postulates listed below.
   `grep -rnE "^\s*postulate|\{! |NON_TERMINATING|Sized"` over `FourNode/Liveness/` hits ONLY the two
   harvest spikes `LTL/Archive/ChoiceMatchSpike`/`LTL/Archive/Route2Spike` (which also carry the only
   `--allow-unsolved-metas` pragmas) plus prose lines in this file; neither spike is imported.
-- **`dne` is the single classical axiom.**  The closure's classical base is EXACTLY
+- **Postulates the closure depends on.**  The closure's classical base is EXACTLY these four
+  postulates:
   {`Classical.dne`, `ClassicalDescent.¬¬F⇒F`, `Traces_Based.⟦G⟧⇒⟦G⟧⁺`,
   `Traces_Based.¬G⇒F¬`} (the latter three certified LEM-derivable in
-  `ClassicalFromLEM`).  Use-sites: `TProg` (tprog), `Walk` (`getProd`, `conf⊎`),
+  `ClassicalFromLEM`; all four are postulates).  Use-sites: `TProg` (tprog), `Walk` (`getProd`, `conf⊎`),
   `descent-⊨`.  **The session-34 `wprog`-discharge chain uses NONE of it.**
 
 ---
@@ -248,7 +250,7 @@ predicate with the *same* proof term, because `FrameSim`'s head `refl` identifie
 observation `evLabel X e a` — value included.
 
 **Exact remaining obligations** (explicit combinator arguments in `PipeValStep`; no
-postulate, no premise in any chain module):
+premise in any chain module):
 
 ```agda
 TauIoV  l = (r : RState) {X : Set 0ℓ} {e : Net_Api Payload X} {a : X} {M₁ N₁ M : NetProc}

@@ -55,7 +55,7 @@
 --   plus the carried `NoTwoTokens l (toSys r)` (proved in `LiveTokenExcl`),
 --        in exactly the position the cell facts use it.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
 -- `with` in anything whose type mentions an imported `blkA`-parameterised
 -- predicate — every dispatch (the leg, and H19's three arms) is on an EXPLICIT
 -- argument, the campaign's `blkA`-module rule.

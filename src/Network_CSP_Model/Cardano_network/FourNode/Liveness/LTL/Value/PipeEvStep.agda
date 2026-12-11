@@ -28,7 +28,7 @@
 -- so `legStep→pres` is self-contained and the api case is a one-liner over
 -- `reach-ev-driver`.
 --
--- No postulate/hole/meta.  Base modules READ-ONLY.
+-- No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

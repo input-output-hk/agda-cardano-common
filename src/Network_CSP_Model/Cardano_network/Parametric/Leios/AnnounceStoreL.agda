@@ -27,8 +27,7 @@
 -- node-locally.  `WfR`'s `stepR` hands the label's own `BlockOK` over, and at
 -- `store … stPut` that IS `WellAnnounced ms b` (`c-stPut`), so the unguarded
 -- deduped deposit is fine and the network-wide argument is the assembly's, exactly
--- as `BlockProvenanceNode.storeBody` has it.  Nothing here is weakened and
--- nothing is postulated.
+-- as `BlockProvenanceNode.storeBody` has it.  Nothing here is weakened.
 --
 -- `stGetAt` CARRIES THE BLOCK IT HANDS OUT.  `BlockProvenance.Carries` now
 -- has `c-stGetAt` beside `c-stGet`, so the read-pointer menu

@@ -20,7 +20,7 @@
 -- successor carrying the relay's concrete new phase, `RelayAdv` reads DIRECTLY
 -- off `s′` — `top-nodes-io-abs-relay` is a thin wrapper, no per-peer threading.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

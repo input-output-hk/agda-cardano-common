@@ -26,7 +26,7 @@
 -- The re-mirror keeps SysIoLink5/6 READ-ONLY (imported, never edited).  The
 -- 10-sibling `⊥-elim` refutations + the `∥⇘⇙-wev-sync` weak-run assembly are
 -- copied VERBATIM (a `⊥-elim` fits any target; the run does not read the
--- measure).  No postulate/hole/meta.
+-- measure).  No hole/meta.
 ------------------------------------------------------------------------
 
 open import Data.Nat using ( ℕ; _<_; _+_ )

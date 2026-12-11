@@ -21,7 +21,7 @@
 -- `pipeInv⁺-dn-empty`; otherwise every leg cell is FIXED and `pipeInv⁺-frame`
 -- (all seven `refl`) carries `PipeInv⁺` across.  No io-source is needed here (an
 -- emptied cell's coupling clause is vacuous).  Pure phase logic; imports only
--- the light medium machinery (no node cone).  No postulate/hole/meta.
+-- the light medium machinery (no node cone).  No hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

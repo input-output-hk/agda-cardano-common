@@ -12,7 +12,7 @@
 -- the 4-way `l` Fin enumeration with Fin transposition in fwdE, literal gate
 -- in bwdE.
 --
--- No postulates, holes, or `NON_TERMINATING`.  Script-generated
+-- No holes or `NON_TERMINATING`.  Script-generated
 -- (`.superpowers/sdd/gen-ts-server-flip.py`; only the Agda is committed).
 ------------------------------------------------------------------------
 

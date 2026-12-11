@@ -19,7 +19,7 @@
 -- Mirror of `WalkClassify.cpAdv-of` (same `bind-ev-inv`/`consAdv-of`/
 -- `prodAdv-of`/`step-fcong` inversion structure), replacing the `cpW` drop with
 -- the `RelayStepKind`.  LIGHT (pure phase logic, no node cone).  No
--- postulate/hole/meta.  Base modules READ-ONLY.
+-- hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

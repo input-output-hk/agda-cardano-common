@@ -17,7 +17,7 @@
 --   `liftReach-break-expose` — the weak break move: nodes are literal ⇒ the
 --                           report is always `dFix` (both consume phases fixed).
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

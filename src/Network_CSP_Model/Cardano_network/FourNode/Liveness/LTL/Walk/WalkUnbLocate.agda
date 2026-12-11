@@ -20,7 +20,7 @@
 --     index (`radec r0 ≡ radec rᵤ`) — the two folds' states need never be
 --     syntactically related.
 --
--- No postulate/hole/meta; no `dne`.  All base modules READ-ONLY.
+-- No hole/meta; no `dne`.  All base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ; Lift; lift; lower )

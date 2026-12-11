@@ -39,7 +39,7 @@
 -- label: the two `evLabel`s carry DIFFERENT carrier types and `Set` is not
 -- injective, so the unifier gets stuck on a direct `refl`/`()` match.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

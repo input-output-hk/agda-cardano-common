@@ -37,7 +37,7 @@
 --     exposers (their results keep `bfc` LITERAL ⇒ `inj₁ refl`); `apiBF`/BF
 --     `done` route through `absBundleBF-ev-evo`.
 --
--- No postulate/hole/meta.  Base modules READ-ONLY.
+-- No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

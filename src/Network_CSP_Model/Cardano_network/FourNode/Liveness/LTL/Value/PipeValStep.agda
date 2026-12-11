@@ -31,10 +31,10 @@
 -- `PipeTauMed.τpreserve-med`'s own note).
 --
 -- REMAINING OBLIGATIONS after this module: `TauIoV l` and `EvStepV l`.  Both
--- are taken as explicit combinator ARGUMENTS — no postulate, no premise added
+-- are taken as explicit combinator ARGUMENTS — no premise added
 -- to any chain module (the `PipeInvProd` convention).
 --
--- Imported by nothing yet.  No postulate/hole/meta.  Base modules READ-ONLY.
+-- Imported by nothing yet.  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

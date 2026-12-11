@@ -24,7 +24,7 @@
 --
 -- This is the Pr-preservation half of the two flagged gaps; the block-value
 -- (arrivedD's `a ≡ b` conjunct) is handled separately in the assembly.  No
--- postulate/hole/meta.  WalkApiDrop / SysIoLink6 stay READ-ONLY.
+-- hole/meta.  WalkApiDrop / SysIoLink6 stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Data.Nat using ( ℕ; _<_; _+_ )

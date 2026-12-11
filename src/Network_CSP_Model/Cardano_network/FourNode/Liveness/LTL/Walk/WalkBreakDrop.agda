@@ -17,7 +17,7 @@
 -- (extracted via a `broken m i ≡ false` witness the frozen inversion erases).
 --
 -- LIGHT (`SysRoute`/`SysMedium`/`SysOracle*` primitives only, no SysBisim
--- cone).  No postulate/hole/meta.
+-- cone).  No hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

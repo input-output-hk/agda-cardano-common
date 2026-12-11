@@ -92,7 +92,7 @@
 -- module's stated dependencies.  Instantiating `RenFwd` saves ~15 lines and
 -- inherits that dependency.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`.
+-- No hole, no `mutual`, no `NON_TERMINATING`.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ; Lift; lift )

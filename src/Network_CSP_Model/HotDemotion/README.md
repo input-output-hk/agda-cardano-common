@@ -101,10 +101,11 @@ grep -nE 'postulate|TERMINATING|mutual|Sized' HotDemotion/*.agda   # only commen
 
 ## 5. Axioms
 
-None used: no `postulate`, no `TERMINATING`/`NON_TERMINATING`, no sized types, no `mutual`.
-`PostPR` (`PostPR.agda`:36) and `Blockers` (`Blockers.agda`:32) import definitions from
-`Semantics.LTL.Traces_Based`, which contains two library postulates (`⟦G⟧⇒⟦G⟧⁺`, `¬G⇒F¬`); neither
-is imported or used.
+No `TERMINATING`/`NON_TERMINATING`, no sized types, no `mutual`. `Model`, `Lift` and `PrePR` import no
+postulate-bearing module. `PostPR` (`PostPR.agda`:37) and `Blockers` (`Blockers.agda`:33) are not
+postulate-free: they import definitions from `Semantics.LTL.Traces_Based`, which contains two library
+postulates (`⟦G⟧⇒⟦G⟧⁺`, `¬G⇒F¬`), so both postulates are in their import closures; neither is named
+in the `using` lists.
 
 ## 6. Deviations from DESIGN.md
 

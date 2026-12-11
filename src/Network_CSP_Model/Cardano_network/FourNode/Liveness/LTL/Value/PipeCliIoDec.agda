@@ -34,7 +34,7 @@
 -- `tableSpec-ev-inv` and `decBFc-sil-step`; the ONLY addition is the named
 -- successor's block classification.
 --
--- Imported by nothing yet.  No postulate/hole/meta.  Base modules READ-ONLY.
+-- Imported by nothing yet.  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

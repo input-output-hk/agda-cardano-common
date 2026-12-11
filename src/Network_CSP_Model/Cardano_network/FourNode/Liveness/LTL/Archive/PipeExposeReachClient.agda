@@ -13,7 +13,7 @@
 -- `PipeExposeReach.reach-ev-both` already returns (no fresh cone) — exactly the
 -- session-8 recipe adaptation, now applied to the visible middle.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

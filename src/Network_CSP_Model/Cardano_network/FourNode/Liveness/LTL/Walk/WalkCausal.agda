@@ -28,7 +28,7 @@
 --
 -- LIGHT: pulls only `WalkStepLift.liftReach-ev` (which itself is the R2
 -- oracle's reachability half) + the generic `WTrace`/`deadlock` vocabulary.
--- No postulate/hole/meta.  `wprog` is NOT used (this is the enabledness-free
+-- No hole/meta.  `wprog` is NOT used (this is the enabledness-free
 -- reachability backbone).
 ------------------------------------------------------------------------
 

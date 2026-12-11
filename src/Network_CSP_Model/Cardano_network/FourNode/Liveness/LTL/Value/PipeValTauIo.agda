@@ -28,7 +28,7 @@
 --          `ConsDPh` equalities (`PipeTauIo.legCons` only ever took `cong cph`
 --          of them), so the whole slot transports.
 --
--- No postulate/hole/meta.  Base modules READ-ONLY.
+-- No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

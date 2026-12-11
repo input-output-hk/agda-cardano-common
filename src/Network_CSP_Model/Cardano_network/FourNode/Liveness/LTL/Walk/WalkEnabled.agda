@@ -36,7 +36,7 @@
 -- The `div` frame is out of scope here (killed by `WalkConv.absNoDiv`).
 --
 -- LIGHT: only imports `liftτ*-expose` + the generic LTS inversions; no
--- SysOracle cone re-check.  No postulate/hole/meta.  Models READ-ONLY.
+-- SysOracle cone re-check.  No hole/meta.  Models READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

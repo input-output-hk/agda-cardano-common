@@ -29,7 +29,7 @@
 -- own `upSrv`/`dnSrv`) — see the session report.
 --
 -- LIGHT (one offer-inversion case split; imports the R2 BF-server table
--- machinery + `PipeInv`/`PipeSrvInv`).  No postulate/hole/meta.  Base modules
+-- machinery + `PipeInv`/`PipeSrvInv`).  No hole/meta.  Base modules
 -- READ-ONLY.
 ------------------------------------------------------------------------
 

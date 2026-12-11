@@ -28,7 +28,7 @@
 -- Every refutation branch is `PipeProdFire`'s verbatim: only the ONE productive
 -- branch per lemma differs.
 --
--- No postulate/hole/meta.  `PipeProdFire` stays READ-ONLY.
+-- No hole/meta.  `PipeProdFire` stays READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

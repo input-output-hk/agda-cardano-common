@@ -78,7 +78,7 @@ open ExtI
 -- `Output-cont`'s value comparison reduces to `d ≟ d`.  For an abstract
 -- `DecEq Data` instance this neutral redex does NOT compute to `yes refl`,
 -- which is what blocked the original `refl` gate.  Decidable equality ⇒ UIP
--- (Hedberg), so `(x ≟ x) ≡ yes refl` is a THEOREM (no postulate): we obtain
+-- (Hedberg), so `(x ≟ x) ≡ yes refl` is a THEOREM: we obtain
 -- it from the stdlib `≡-≟-identity` and discharge the stuck `d ≟ d` redex
 -- PROPOSITIONALLY (via `rewrite ≟-diag d`) at the forward decode validations.
 ------------------------------------------------------------------------

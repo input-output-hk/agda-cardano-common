@@ -55,7 +55,7 @@
 -- STALE-HEADER CORRECTION (T3b fix round): "Imported by nothing yet" was true when
 -- written and is now FALSE — this module is imported by `PipeBundleIoEvo:122` and by
 -- `LiveLegIoCone:145`/`:149`, so it IS inside the CSP-refinement endpoint's closure and
--- a change here is checked by the `LivenessProof` build.  No postulate/hole/meta.  Base
+-- a change here is checked by the `LivenessProof` build.  No hole/meta.  Base
 -- modules READ-ONLY.
 ------------------------------------------------------------------------
 

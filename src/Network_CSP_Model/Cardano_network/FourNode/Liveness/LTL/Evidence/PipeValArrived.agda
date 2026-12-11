@@ -24,7 +24,7 @@
 -- `FourNodeDiamondLiveness` — it is a local copy, so this module stays green
 -- both before and after that edit lands.
 --
--- Imported by nothing (a gate leaf).  No postulate/hole/meta.  Base modules
+-- Imported by nothing (a gate leaf).  No hole/meta.  Base modules
 -- READ-ONLY — in particular `FourNodeDiamondLiveness` is NOT touched here.
 ------------------------------------------------------------------------
 

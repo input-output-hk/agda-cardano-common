@@ -23,7 +23,7 @@
 -- them to the walk's successors by decode equality via
 -- `WalkBrkFire.unb-transport` (the `broken` flag is decode-transportable).
 --
--- No postulate/hole/meta; no `dne`.  All base modules READ-ONLY.
+-- No hole/meta; no `dne`.  All base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

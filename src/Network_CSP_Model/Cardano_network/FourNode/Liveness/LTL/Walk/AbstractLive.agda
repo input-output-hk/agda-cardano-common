@@ -18,7 +18,7 @@
 -- `WalkLocate`'s premise; `tprog` is discharged in `TProg` via the one
 -- sanctioned `dne`.)
 --
--- 0-postulate/hole/meta.
+-- 0 hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

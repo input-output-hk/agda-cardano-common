@@ -23,7 +23,7 @@
 --     with `b ≡ blkA` in hand, restoring `arrivedD`'s `a ≡ b` conjunct reduces to
 --     `a ≡ blkA` at the delivering frame, which is what (A) is for.
 --
--- No postulate/hole/meta; no `dne`.  Base modules READ-ONLY.
+-- No hole/meta; no `dne`.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

@@ -28,7 +28,7 @@
 -- §2 the six step classes and node D's joint BF adjacency; §2b the state-level
 -- wrappers; §3 the sharpening (the arm's own equation, `RState`-free).
 --
--- No postulate, no hole, no `mutual`, no `with` in anything whose type mentions
+-- No hole, no `mutual`, no `with` in anything whose type mentions
 -- an imported `blkA`-parameterised predicate.
 ------------------------------------------------------------------------
 

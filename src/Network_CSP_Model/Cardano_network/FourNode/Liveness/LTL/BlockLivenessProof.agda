@@ -25,12 +25,13 @@
 --
 -- The result is `BlockLiveness⁺` GREEN with NO scaffold premise: `wprog`
 -- (SESSION-34, break-liveness walk), `pcone` (SESSION-33, `PipeLocate`) and
--- `tprog` (`TProg`, the one sanctioned `dne`) are all discharged.
+-- `tprog` (`TProg`, a `dne` use-site) are all discharged.
 -- STALE-COMMENT FIX: `arrivedD` is NOT payload-agnostic on this branch — the
 -- `a ≡ b` conjunct was restored in SESSION-51 (`Spec.arrivedD`), and the
 -- payload-agnostic companion is the separate atom `arrivedD⁻`.
--- 0 postulate/hole/meta; the ONE sanctioned `dne` lives upstream in
--- `respondsᵂ-intro`/`descent-⊨`, none is added here.
+-- 0 hole/meta.  The closure depends on the postulates of `Classical`,
+-- `ClassicalDescent` and `Semantics.LTL.Traces_Based` (reached upstream, e.g. via
+-- `respondsᵂ-intro`/`descent-⊨`).
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ; Level )

@@ -51,7 +51,7 @@
 -- chain already did for the UP hops.  `driverExpose⁺` then reports the two DOWN-hop
 -- row pairs beside the two UP-hop ones.
 --
--- No postulate/hole/meta/`mutual`/`NON_TERMINATING`; every arm is a single-clause
+-- No hole/meta/`mutual`/`NON_TERMINATING`; every arm is a single-clause
 -- `let`-only definition, as §9's convertibility finding requires.
 ------------------------------------------------------------------------
 

@@ -10,7 +10,7 @@
 --
 -- The strict `<` comes from the STRONG middle `WalkApiReach.reach-ev-μ`; the two
 -- τ-paddings are `μTot`-NEUTRAL by `WalkTauMu.liftτ*-μ` (`≡`), so the net effect
--- is a strict decrease.  No postulate/hole/meta.
+-- is a strict decrease.  No hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

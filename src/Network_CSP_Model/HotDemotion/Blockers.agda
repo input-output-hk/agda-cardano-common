@@ -28,7 +28,8 @@ open import HotDemotion.PostPR using (Post; WarmFired; post-warmLTL; steps-len)
 open import Semantics.LTS {E = Ev} {I = ExtI Ev}
 open import Semantics.Failures {E = Ev} {I = ExtI Ev} using (_⟹⟨_⟩_)
 open import Semantics.Deadlock {E = Ev} {I = ExtI Ev} using (DeadlockFree)
--- only definitions are used from Traces_Based; its two postulates (⟦G⟧⇒⟦G⟧⁺, ¬G⇒F¬) are not
+-- only definitions are imported from Traces_Based; the `using` list names neither of its two
+-- postulates (⟦G⟧⇒⟦G⟧⁺, ¬G⇒F¬), but they are in this module's import closure
 open import Semantics.LTL.Traces_Based {E = Ev} {I = ExtI Ev} using (Trace; ◇ᵗ; atom)
 
 -- with the timer on, every post-PR Steps run from st₀ has at most 13 moves (PostPR's rank of st₀)

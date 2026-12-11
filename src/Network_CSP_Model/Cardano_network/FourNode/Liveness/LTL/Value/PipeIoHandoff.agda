@@ -29,7 +29,7 @@
 -- fact each hand-off carries (a FILL fires only from a SENT producer /
 -- FORWARDED relay; a DRAIN reads a NON-EMPTY cell).  They are the SOUND half of
 -- the interface fix the session-15 report describes.  Pure phase logic,
--- importing only the LIGHT `PipeInv` (no oracle).  No postulate/hole/meta.
+-- importing only the LIGHT `PipeInv` (no oracle).  No hole/meta.
 ------------------------------------------------------------------------
 
 open import Data.Product using ( _,_ )

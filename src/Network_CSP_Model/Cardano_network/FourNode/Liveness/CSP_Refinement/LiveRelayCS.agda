@@ -111,7 +111,7 @@
 -- imports one io-side lemma, and why the two api fields of `InFlightOpen` acquired
 -- the down link's unbrokenness antecedent.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
 -- `with` in anything whose type mentions an imported `blkA`-parameterised
 -- predicate — every dispatch is on an EXPLICIT argument, the campaign's
 -- `blkA`-module rule.

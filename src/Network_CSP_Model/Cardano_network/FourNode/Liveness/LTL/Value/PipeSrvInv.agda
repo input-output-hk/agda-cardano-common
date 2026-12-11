@@ -25,7 +25,7 @@
 -- This module is the pure PHASE-LOGIC side: the invariant, its base/frame,
 -- the two monotone maps, and the three-arm preservation cores the future
 -- server-aware peel (`NodeADrv` re-mirror + `LegDriverStep` extension) will
--- feed.  No postulate/hole/meta.  Base modules READ-ONLY.
+-- feed.  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Data.Empty using ( ⊥; ⊥-elim )

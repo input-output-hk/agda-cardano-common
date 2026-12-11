@@ -32,7 +32,7 @@
 -- likewise (a LITERAL in the `mkNodeX`).
 --
 -- Consumed by `PipeTauIo`, `PipeValTauIo` and (through the ⁺ instance of §1b)
--- `LiveLegStep`.  No postulate/hole/meta.  SESSION-52: this module is the ONE
+-- `LiveLegStep`.  No hole/meta.  SESSION-52: this module is the ONE
 -- io-side base module the owner`s grant #1 opens, for the strict `Cf`/`Sf`
 -- generalisation of §1b; the frozen cone is re-derived as its instance in §8 and
 -- both frozen consumers see no change.  Everything else here is untouched.

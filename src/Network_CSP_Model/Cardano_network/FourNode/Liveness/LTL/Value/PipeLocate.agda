@@ -33,7 +33,7 @@
 -- The result type matches `WalkLocate.locate`'s EXACTLY, i.e. the slot
 -- `AbstractLive.walkPos` fills with `WL.locate pcone`.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

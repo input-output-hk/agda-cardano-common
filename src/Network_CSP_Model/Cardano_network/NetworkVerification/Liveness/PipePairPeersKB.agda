@@ -14,7 +14,7 @@
 -- KA/BF source FSM + rename modules (their names are not re-exported).
 -- `PipePairAssembly` will consume the bisims from here.
 --
--- No postulates, holes, or `NON_TERMINATING`.
+-- No holes or `NON_TERMINATING`.
 ------------------------------------------------------------------------
 
 open import Level using (0ℓ)

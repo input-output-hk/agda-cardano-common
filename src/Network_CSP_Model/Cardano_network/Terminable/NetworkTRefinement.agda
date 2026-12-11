@@ -19,7 +19,7 @@
 --     now exports — no internal `with`/`x ≟ x` redex), so it REDUCES; and
 --   * each `─[_]─►` step is proved with an offer-equation `where`-helper
 --     that discharges the surface `x ≟ x` by `rewrite ≟-diag` (Hedberg,
---     `≡-≟-identity`, proven — NO postulate).
+--     `≡-≟-identity`, proven).
 -- The buffered value `x` is held only by the four in-flight writer leaves
 -- (I1/T1/Rc1/O1); every ack-stage and loop-back state is `x`-free.
 --
@@ -28,7 +28,7 @@
 -- are assembled and typecheck with the EXACT type — but the theorem is
 -- proven MODULO 3 remaining postulates: it is NOT a complete proof.
 --
---   DISCHARGED (real, no postulate):  nd-spec, sim-bwd-tau, sim-bwd-ev.
+--   DISCHARGED (real):  nd-spec, sim-bwd-tau, sim-bwd-ev.
 --   REMAINING (postulated, 3):        nd-net, sim-fwd-ev, sim-fwd-tau
 --                                     — the network-side step inversion
 --                                     + network non-divergence.

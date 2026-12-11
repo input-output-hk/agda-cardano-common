@@ -57,7 +57,7 @@
 -- §9's four `srvIn*` (`:1299-1458`) are §2's model.  If `Params.uniformCfg`'s cell
 -- ORDER changes, both modules' folds move together.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`.
+-- No hole, no `mutual`, no `NON_TERMINATING`.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

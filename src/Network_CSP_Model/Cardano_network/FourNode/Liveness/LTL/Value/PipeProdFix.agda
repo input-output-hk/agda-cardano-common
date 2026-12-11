@@ -24,7 +24,7 @@
 -- STRONG middle; `liftτ*-prodFix` transports the resulting `pp5` fact back
 -- across the τ-prefix to the frame's own state.
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

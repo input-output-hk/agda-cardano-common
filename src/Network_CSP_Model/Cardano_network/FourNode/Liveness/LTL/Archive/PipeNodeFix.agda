@@ -31,7 +31,7 @@
 -- does not fire keeps its clients `clFix refl`.
 --
 -- Built per-node (D first — the two-co-located-client blocker the plan flagged).
--- No postulate/hole/meta.  All base modules READ-ONLY (re-mirror, not edit).
+-- No hole/meta.  All base modules READ-ONLY (re-mirror, not edit).
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

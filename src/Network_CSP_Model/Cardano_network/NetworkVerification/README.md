@@ -6,17 +6,23 @@ deadlock-freedom and divergence-freedom that follow. Everything here is over the
 current `Link × Dir` config-driven medium (see the parent `Network.agda`), at the
 single-channel instance `p1` (`numLinks = 1`, `linkConfig _ = (lo , N2N_KeepAlive) ∷ []`).
 
-All 10 modules below typecheck with **0 postulates** and no `NON_TERMINATING`.
+All 10 modules below typecheck with no `NON_TERMINATING`. Those built on
+`net≈DR` are not postulate-free: their closures depend on the `csp-ptree`
+postulates of `DRCongruence`, `ExtChoiceDivergence`, `HideDivergence`,
+`InterruptDivergence`, `ParallelDivergence` and `DRImpliesFD`.
 The folder also carries the link-indexed `NetworkLink`/`CopySpec` equivalence
 work, now COMPLETE: as of Milestone 2b the general per-link `perLink`
 (`(l : Link) → linkConfig l ≢ [] → Unique (linkConfig l) → NetOneLink l ≈DR
 linkCopy l`) is PROVED in the `PerLink/` subsystem (`Leaf` → `Fold` → `Exp`
-`⦀⋆`-fold expansion) — the last axiom is GONE. `NetworkLinkEquiv.agda` declares
-**0 postulates**; the four headline theorems (`netLink≈DR`/`≈FD`/`⊑FD`/
+`⦀⋆`-fold expansion) — the last axiom is GONE. `NetworkLinkEquiv.agda` no longer
+postulates it; the four headline theorems (`netLink≈DR`/`≈FD`/`⊑FD`/
 `spec⊑FD-Link`) hold for any per-link `≢ [] × Unique` config, and the
 all-singleton results (`netLink≈DR-single` / `netLink≈FD-single`) are now
-corollaries. The whole subsystem is axiom-free modulo only the FD layer's
-certified König/classical inputs, as everywhere else.
+corollaries. The `PerLink/` modules import no postulate-bearing module, but
+`NetworkLinkEquiv`/`NetworkLinkOffers`/`NetworkLinkSanity` are not
+postulate-free: their closures depend on the `csp-ptree` postulates of
+`DRCongruence`, `ExtChoiceDivergence`, `InterruptDivergence`,
+`ParallelDivergence` and `DRImpliesFD`.
 
 **Configuration premise.** The general results here (`perLink` and the
 `netLink≈*` family) assume every link's `linkConfig` is non-empty and

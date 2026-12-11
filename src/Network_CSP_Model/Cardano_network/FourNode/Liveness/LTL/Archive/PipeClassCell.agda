@@ -21,7 +21,7 @@
 --
 -- Reuses the `Cell1`/`CellAdv` algebra + the io/medium reflector structure from
 -- `PipeExposeCell` and the api middle cone of `PipeExposeReach` VERBATIM; only
--- the report content is replaced by the decision.  No postulate/hole/meta.  All
+-- the report content is replaced by the decision.  No hole/meta.  All
 -- base modules READ-ONLY.
 ------------------------------------------------------------------------
 

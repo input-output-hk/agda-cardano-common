@@ -118,7 +118,7 @@ deadlock-stuck (sTau refl ())
 convᴿ  (τfreeᴿ→Realisableᴿ tf) r _ _ = cvg (λ st → ⊥-elim (tf r st))
 
 -- CONCRETE WITNESS (Q1b).  `deadlock` is `Realisableᴿ` — fully closed, no
--- holes, no postulates, no composite stepped.  (`deadlock` is the τ-free
+-- holes, no composite stepped.  (`deadlock` is the τ-free
 -- fragment's degenerate case; a nontrivial abstract system built from the
 -- prefix / external-choice fragment discharges the premise of
 -- `τfreeᴿ→Realisableᴿ` the same way, by a finite `↠`-inversion.)

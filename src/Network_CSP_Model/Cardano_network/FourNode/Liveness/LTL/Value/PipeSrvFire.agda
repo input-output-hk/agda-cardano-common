@@ -37,7 +37,7 @@
 -- client by `blockFill-forces-cli`, the BF server by `blockFill-forces-srv`
 -- resp. `absBFs-ev-dir`), which is ~12 lines instead of a 70-line peel.
 --
--- Imported by nothing yet.  No postulate/hole/meta.  Base modules READ-ONLY.
+-- Imported by nothing yet.  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

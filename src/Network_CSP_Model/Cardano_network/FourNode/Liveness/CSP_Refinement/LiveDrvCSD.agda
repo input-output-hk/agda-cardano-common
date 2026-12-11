@@ -57,7 +57,7 @@
 -- last step is `¬hidden-BD`).  §2 is that instance made EVENT-GENERIC and pointed
 -- at the HIDDEN side of the hide arithmetic instead.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
 -- `with` in anything whose type mentions an imported `blkA`-parameterised
 -- predicate — every dispatch is on an EXPLICIT argument (the campaign's
 -- `blkA`-module rule).

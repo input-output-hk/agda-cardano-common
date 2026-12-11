@@ -4,9 +4,10 @@
 (`src/Network_CSP_Model/Cardano_network/Parametric/`) unless prefixed with `csp-ptree-agda/src/`.*
 
 **Status:** complete, 2026-09-09, on branch `examples/n_node_parametric`.
-Every module listed here typechecks with zero postulates, zero holes and no
-`TERMINATING`/`NON_TERMINATING` pragmas of its own; §0 records the one classical
-seam the transitive closure inherits.
+Every module listed here typechecks with zero holes and no
+`TERMINATING`/`NON_TERMINATING` pragmas of its own. Apart from
+`AnnounceBadLogic.agda`, none of them is postulate-free: their transitive
+closures depend on `csp-ptree` postulates (§0.5).
 
 ---
 
@@ -68,8 +69,13 @@ the theorem means:
 
 ### 0.5 The classical seam
 
-The modules listed in §4 introduce no postulates. Their transitive closure
-inherits exactly one, through the medium transport:
+The transitive closures of the modules listed in §4 (all but
+`AnnounceBadLogic.agda`) depend on the postulates of
+the `csp-ptree` modules `DRImpliesFD`, `FDTransfer`, `ParallelDivergence` and
+`ParallelRefusals`, most of them also on `DRCongruence`, `ExtChoiceDivergence`
+and `InterruptDivergence`, and `AnnounceSafeInstances` also on `Classical`,
+`ClassicalDescent` and `Traces_Based`. The seam discussed here is the one
+reached through the medium transport:
 `csp-ptree-agda/src/Semantics/DRImpliesFD.agda:70` postulates `¬-divergent→normal` — a
 non-divergent tree reaches a τ-normal form — and `drbisim→fsim` uses it to
 supply `FSim`'s `stab` field (`:145-146`). The transport step `drbisim→⊑F` is

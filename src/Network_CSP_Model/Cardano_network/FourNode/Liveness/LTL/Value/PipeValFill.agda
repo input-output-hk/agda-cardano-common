@@ -34,7 +34,7 @@
 --       holds `blkA`.  This is what session 36's `CliBlkVal` strengthening of
 --       `PipeCliIoDec`/`PipeBundleIoEvo`/`PipeNodeIoEvo` was FOR.
 --
--- No postulate/hole/meta.  Base modules READ-ONLY.
+-- No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

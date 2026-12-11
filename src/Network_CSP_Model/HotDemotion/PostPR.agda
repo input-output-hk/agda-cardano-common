@@ -32,7 +32,8 @@ open import Semantics.Failures {E = Ev} {I = ExtI Ev} using (_⟹⟨_⟩_; ⟹-r
 open import Semantics.Deadlock {E = Ev} {I = ExtI Ev} using (DeadlockFree; IsStuck)
 open import Semantics.DivergenceFree {E = Ev} {I = ExtI Ev} using (DivergenceFree; deadlock-no-τ)
 open import Semantics.WeakBisim {E = Ev} {I = ExtI Ev} using (_═[_]═►_; wev; τ*-refl; τ*-step)
--- only definitions are used from Traces_Based; its two postulates (⟦G⟧⇒⟦G⟧⁺, ¬G⇒F¬) are not
+-- only definitions are imported from Traces_Based; the `using` list names neither of its two
+-- postulates (⟦G⟧⇒⟦G⟧⁺, ¬G⇒F¬), but they are in this module's import closure
 open import Semantics.LTL.Traces_Based {E = Ev} {I = ExtI Ev}
   using (Trace; ∞Trace; step; done; stuck; div; FramePred; atom; ◇ᵗ; ◇ᵗ-now; ◇ᵗ-later)
 

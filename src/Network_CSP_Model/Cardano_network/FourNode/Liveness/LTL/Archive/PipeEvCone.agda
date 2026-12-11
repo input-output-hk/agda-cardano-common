@@ -21,7 +21,7 @@
 -- `PipeEvDriver` on the receive boundary (pinned there by `lblD`'s label).
 --
 -- MEDIUM weight (a node api-sync reflection + one bundle `Par-ev-elim` +
--- the bundle bridge, per node).  No postulate/hole/meta.  Base modules
+-- the bundle bridge, per node).  No hole/meta.  Base modules
 -- READ-ONLY.
 ------------------------------------------------------------------------
 

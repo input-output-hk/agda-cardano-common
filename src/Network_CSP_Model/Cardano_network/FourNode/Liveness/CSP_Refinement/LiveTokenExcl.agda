@@ -85,7 +85,7 @@
 --        ALL PREMISE-FREE since the closure (P1)/(P2)/(P3)
 --   §8   the CLOSURE table, and what is left (`cellCp3` only)
 --
--- No postulate, no hole, no `mutual`.  `let`, never `with`, in anything whose
+-- No hole, no `mutual`.  `let`, never `with`, in anything whose
 -- type mentions the imported `LegInv`/`AtPos`/`CellCp3` (the `blkA`-parameter
 -- hazard).
 ------------------------------------------------------------------------

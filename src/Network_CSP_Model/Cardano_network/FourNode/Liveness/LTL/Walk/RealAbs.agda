@@ -33,7 +33,7 @@
 --     genuine FORWARD τ-enabledness decision is required; the τ-free instances
 --     `τfreeᴿ→Realisableᴿ`/`τfree-Realisable` do not apply).
 --
--- Given `tprog`, `realAbs` is green, 0-postulate/hole/meta.
+-- Given `tprog`, `realAbs` is green, 0 hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

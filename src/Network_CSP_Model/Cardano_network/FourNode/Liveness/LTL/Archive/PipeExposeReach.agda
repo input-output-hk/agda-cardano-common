@@ -18,7 +18,7 @@
 -- `r′` — so the combined `PipeReport` can ride one successor.  `reach-ev-cell`
 -- projects out the cell half (the plan's headline for this piece).
 --
--- No postulate/hole/meta.  All base modules stay READ-ONLY.
+-- No hole/meta.  All base modules stay READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

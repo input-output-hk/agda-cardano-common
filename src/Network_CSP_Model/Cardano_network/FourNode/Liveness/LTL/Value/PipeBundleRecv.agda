@@ -30,7 +30,7 @@
 --
 -- LIGHT (a single 12-peer dispatch + a 14-phase server-table refutation;
 -- imports only the R2 abstract bundle inversion machinery + `PipeRecvSource`
--- + `PipeInv.BFcHasBlk`).  No postulate/hole/meta.  Base modules READ-ONLY.
+-- + `PipeInv.BFcHasBlk`).  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

@@ -704,9 +704,9 @@ Link` label decoders), and `keptRecv⇒prod` off `LegInv`.
 5. **Classical seams — now REALISED, in `LivenessProof` and nowhere upstream of it:** the
    transport consumes the two sanctioned dne-certified König postulates —
    `DRImpliesFD.¬-divergent→normal` (`:69-73`, through `drbisim→⊑FD`) and
-   `DRCongruence.modA-transfer` (`:278-282`, through `cong-∖`'s `div→`/`div←`). Unlike the LTL
+   `DRCongruence.modA-transfer` (`:278-282`, through `cong-∖`'s `div→`/`div←`). Like the LTL
    route, this route is not postulate-free. Note that `LiveNoDivH` deliberately avoided
-   `modA-transfer` upstream (its descent uses only the postulate-free `div∖→modA`) and the hiding
+   `modA-transfer` upstream (its descent uses `div∖→modA` instead) and the hiding
    congruence re-introduces it unavoidably at the last step. Restate in any publication.
 6. **Operational:** the decision ledger lives in gitignored `.superpowers/` on one machine (the
    committed record is the plans/specs + this file); the build depends on a warm `_build`

@@ -41,7 +41,7 @@
 -- (`LiveLegIoCone.CssIoRowP`/`CscIoRowP`), so §4's io arms discharge the
 -- *(neither peer moved)* case internally and take no premise at all.
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`.
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

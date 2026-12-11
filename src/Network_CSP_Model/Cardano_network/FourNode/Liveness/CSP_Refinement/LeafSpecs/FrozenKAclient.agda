@@ -24,8 +24,9 @@
 -- per driver bundle, shared by all frozen peers of that node), so
 -- neither belongs to the per-peer instantiation cost.
 --
--- No postulates (beyond `ParallelRefusals.offer-LEM`, inherited), no
--- holes, no pragmas.  Nothing from `NetworkVerification/*` is imported
+-- Transitively depends on the postulates of `FDTransfer`,
+-- `ParallelDivergence`, `ParallelRefusals` (`offer-LEM`) and `DRImpliesFD`.
+-- No holes, no pragmas.  Nothing from `NetworkVerification/*` is imported
 -- and no composite is ever forced.
 ------------------------------------------------------------------------
 

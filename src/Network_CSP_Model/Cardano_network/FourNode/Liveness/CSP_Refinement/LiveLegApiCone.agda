@@ -90,7 +90,7 @@
 -- landing arm has been the pair `DnReqLand × DnSbLand` since (T2).  One relay step is
 -- one driver advance, so no second record field and no second peel is involved.
 --
--- Base modules touched: NONE.  No postulate/hole/meta.
+-- Base modules touched: NONE.  No hole/meta.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

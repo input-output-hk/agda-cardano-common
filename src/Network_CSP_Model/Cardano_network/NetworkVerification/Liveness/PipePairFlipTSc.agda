@@ -10,7 +10,7 @@
 -- constructor into two successors, and value-gated api-emit intermediates
 -- (BS×ℕ×ℕ / List Txid gates pinned to DecEqI.DecEq-× / DecEqI.DecEq-List).
 --
--- No postulates, holes, or `NON_TERMINATING`.  Script-generated
+-- No holes or `NON_TERMINATING`.  Script-generated
 -- (`.superpowers/sdd/gen-ts-client-flip.py`; only the Agda is committed).
 ------------------------------------------------------------------------
 

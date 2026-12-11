@@ -31,7 +31,7 @@
 --
 -- LIGHT (pure phase logic; imports only `PipeInv` cores + the `WalkMeasure`
 -- adjacency families + `WalkPr`/`SysNode` phase carriers — NO node cone).  No
--- postulate/hole/meta.  Base modules READ-ONLY.
+-- hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Data.Unit.Polymorphic using ( ⊤; tt )

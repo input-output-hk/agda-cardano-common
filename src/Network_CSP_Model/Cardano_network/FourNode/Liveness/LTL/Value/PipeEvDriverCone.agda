@@ -30,7 +30,7 @@
 -- fixity is node A's own OTHER-leg producer (`pACeq`/`pABeq`).
 --
 -- LIGHT-to-medium (Par-ev-elim plumbing across 4 nodes, but no `μTot`
--- arithmetic).  No postulate/hole/meta.  Base modules READ-ONLY.
+-- arithmetic).  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Cardano_network.FourNode.FourNodeDiamond using ( Block₃ )

@@ -273,8 +273,9 @@ parameter but baked into the chosen spec — capacity 2 for `BFabstractP`,
 capacity 3 for `BFnetSpec`, each matching its implementation term rather than a
 configurable window.
 
-*Verified* — The nine modules listed below in `BlockFetchRefinement/` contain
-no postulates.
+*Verified* — The nine modules listed below in `BlockFetchRefinement/`. The two
+`…Bisim` modules are not postulate-free: their closures depend on the
+`csp-ptree` postulate `Semantics.DRImpliesFD.¬-divergent→normal`.
 
 - `BlockFetchAbsRefinement.agda` (3776) — `clientServerBF ∖ msgBF` and
   `BFabstract ∖ msgBF` are both divergence-free, giving the `⊇D` half of
@@ -401,11 +402,12 @@ The master theorem is `net≈DR : Network ≈DR CopySpec`, a divergence-respecti
 weak bisimulation between the multiplexer and the per-`(l, d, id)` copy
 specification, generic in the payload. The failures-divergences and trace
 refinements, `network-deadlockFree`, `Network-divergenceFree` and their lifts to
-the renamed `NetworkA` all follow by generic transfer: ten modules, **0
-postulates**. The instance checked is the single KeepAlive channel `p1`. The
+the renamed `NetworkA` all follow by generic transfer: ten modules, most
+of them not postulate-free (their closures depend on `csp-ptree` postulates such as
+`DRImpliesFD.¬-divergent→normal` and `DRCongruence`'s). The instance checked is the single KeepAlive channel `p1`. The
 link-indexed rendering has results for *any* per-link `≢ [] × Unique` config —
 `netLink≈DR`/`≈FD`/`⊑FD`/`spec⊑FD-Link` (`NetworkVerification/NetworkLinkEquiv.agda:96-116`),
-also postulate-free — with breakable counterparts `netLinkBreakable≈DR`/`≈FD`
+likewise not postulate-free — with breakable counterparts `netLinkBreakable≈DR`/`≈FD`
 (`MediumEquivA.agda:275,284`) lifted to the diamond as
 `breakableSystem≈DR`/`≈FD` (`FourNode/BreakableSystemEquiv.agda:423,429`). See
 [`NetworkVerification/README.md`](../../NetworkVerification/README.md).

@@ -38,7 +38,7 @@
 -- CLIENT's held block (`PipeValGate.cons-cp3-rebind` + `.cli-ablk-pins`), which
 -- clause (7) already covers.  Same for the relay's `consuming` arm.
 --
--- No postulate/hole/meta.  Base modules READ-ONLY.
+-- No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Data.Unit.Polymorphic using ( ⊤; tt )

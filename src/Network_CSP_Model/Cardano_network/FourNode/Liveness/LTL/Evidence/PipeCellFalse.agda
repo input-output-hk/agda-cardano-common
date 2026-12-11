@@ -43,7 +43,7 @@
 -- `PipeSrvInv.SrvCoupled` supplies `ProdSent`), and the drain cores keep
 -- working because a client only enters `bcBlk1` by reading a `MsgBlock`.
 --
--- Imported by nothing.  No postulate/hole/meta.  Base modules READ-ONLY.
+-- Imported by nothing.  No hole/meta.  Base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Data.Empty using ( ⊥; ⊥-elim )

@@ -42,7 +42,7 @@
 --
 -- LIGHT (imports only the state-carrier modules `SysDecode`/`SysNode` +
 -- `WalkPr`/`SysReach` accessors; NO SysStep/SysOracle/SysBisim cone).  No
--- postulate/hole/meta.  The medium-cell / peer-FSM strengthening needed to
+-- hole/meta.  The medium-cell / peer-FSM strengthening needed to
 -- make the leg-`l` step-cases INDUCTIVE (a `PipeInv⁺` refinement), and the
 -- preservation proof over `Reachable` (which decodes each transition through
 -- the R2 reflection cone), are the multi-session remainder.

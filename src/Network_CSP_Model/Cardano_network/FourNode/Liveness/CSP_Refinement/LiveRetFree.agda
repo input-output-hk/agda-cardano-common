@@ -42,7 +42,7 @@
 -- literal shape, derived from it in one line.
 --
 -- Consumed by `LiveFSim`'s §4 `sqrt-⊥` (the ONLY consumer of the `√` arm).  No
--- postulate, hole, meta, `NON_TERMINATING` or `mutual`.
+-- hole, meta, `NON_TERMINATING` or `mutual`.
 ------------------------------------------------------------------------
 
 open import Cardano_network.FourNode.FourNodeDiamond using ( Block₃ )

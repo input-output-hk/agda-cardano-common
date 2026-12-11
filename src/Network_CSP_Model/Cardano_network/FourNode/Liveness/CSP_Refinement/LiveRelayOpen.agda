@@ -77,7 +77,7 @@
 -- historical: the cross-node api campaign discharged `pp4` (T1) and `pp5` (T2) off
 -- `LiveDrvBF`, so the residual is SEVEN from T2 onwards (`LiveRelayCS` §2).
 --
--- No postulate, no hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
+-- No hole, no `mutual`, no `NON_TERMINATING`, no `funext`, and no
 -- `with` in anything whose type mentions an imported `blkA`-parameterised
 -- predicate — every dispatch (the leg, and the driver's nine sub-phases) is on
 -- an EXPLICIT argument, the campaign's `blkA`-module rule.

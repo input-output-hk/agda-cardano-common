@@ -22,7 +22,7 @@
 -- `top-nodes-io-abs-fix`, and the RAM cost is that of the io-sync reflection
 -- only (≈ `PipeExposeCell.τreflect-io-cell`), not a fresh 4×12 cone.
 --
--- No postulate/hole/meta.  All base modules READ-ONLY.
+-- No hole/meta.  All base modules READ-ONLY.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ )

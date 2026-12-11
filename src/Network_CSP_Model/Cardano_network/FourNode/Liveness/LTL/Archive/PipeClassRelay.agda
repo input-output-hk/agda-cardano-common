@@ -17,7 +17,7 @@
 -- api-CSBF middle moves a relay only when node B/C fires; that decision comes off
 -- the SHARED api cone `top-nodes-abs-expose-cls` (which carries `AllRelayClass`).
 --
--- Reuses the reflector STRUCTURE of `PipeClassClient` VERBATIM.  No postulate/
+-- Reuses the reflector STRUCTURE of `PipeClassClient` VERBATIM.  No
 -- hole/meta.  All base modules READ-ONLY.
 ------------------------------------------------------------------------
 
