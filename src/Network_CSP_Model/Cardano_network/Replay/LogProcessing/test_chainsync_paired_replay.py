@@ -102,6 +102,7 @@ def run_tests(binary, root):
     manifest_path.write_text(json.dumps(manifest))
     normalizer = Path(__file__).with_name('chainsync_pair.py')
     def normalize():
+        pair.unlink(missing_ok=True)
         return subprocess.run([sys.executable, '-I', str(normalizer), str(manifest_path), str(pair)],
                               text=True, capture_output=True)
     result = normalize()

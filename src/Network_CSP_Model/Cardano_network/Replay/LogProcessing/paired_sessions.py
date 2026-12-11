@@ -3,6 +3,7 @@
 
 No connection discovery, raw-log parsing, timestamp sorting or inferred restarts.
 Relative paths in the JSON manifest are resolved against its directory.
+The output path must not already exist; no existing file is ever overwritten.
 """
 import argparse
 import json
@@ -153,10 +154,13 @@ def main():
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     try:
-        text, inputs = assemble(args.manifest)
-        if args.output.resolve() in inputs:
-            raise ValueError('output must not overwrite a manifest, session or source map')
-        args.output.write_text(text)
+        text, _ = assemble(args.manifest)
+        try:
+            # Exclusive creation: refuse any existing path, including declared inputs and raw logs.
+            with args.output.open('x') as out:
+                out.write(text)
+        except FileExistsError:
+            raise ValueError(f'output {args.output} already exists; choose a new file') from None
     except (ValueError, OSError, TypeError) as exc:
         parser.exit(2, f'insufficient evidence or malformed input: {exc}\n')
     print(f'wrote declared fresh mini-protocol pair: {args.output}')

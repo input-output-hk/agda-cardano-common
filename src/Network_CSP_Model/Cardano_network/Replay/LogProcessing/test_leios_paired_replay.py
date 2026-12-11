@@ -190,6 +190,7 @@ def run_tests(binary, root):
         mp, pair = root / 'manifest.json', root / 'assembled.txt'
         normalizer = Path(__file__).with_name('paired_sessions.py')
         def normalize():
+            pair.unlink(missing_ok=True)
             mp.write_text(json.dumps(manifest))
             return subprocess.run([sys.executable, '-I', str(normalizer), str(mp), str(pair)],
                                   capture_output=True, text=True)
@@ -213,9 +214,15 @@ def run_tests(binary, root):
             assert normalize().returncode == 0
         # Normalization retains all payload tokens without timestamps or sorting.
         assert f'client 507 Recv {response}' in pair.read_text()
-        overwrite = subprocess.run([sys.executable, '-I', str(normalizer), str(mp),
-                                    str(root / 'client.txt')], capture_output=True, text=True)
-        assert overwrite.returncode == 2
+        # The output must be a new file: neither the declared raw log nor any other existing
+        # file (here a previous output) is overwritten.
+        (root / 'client.log').write_text('original raw capture\n')
+        for existing, contents in [(root / 'client.log', 'original raw capture\n'),
+                                   (pair, pair.read_text())]:
+            overwrite = subprocess.run([sys.executable, '-I', str(normalizer), str(mp),
+                                        str(existing)], capture_output=True, text=True)
+            assert overwrite.returncode == 2 and 'already exists' in overwrite.stderr
+            assert existing.read_text() == contents
         for malformed in [f'role server\nSend {request}\n',
                           f'role client\nSend {request} extra\n']:
             (root / 'client.txt').write_text(malformed)

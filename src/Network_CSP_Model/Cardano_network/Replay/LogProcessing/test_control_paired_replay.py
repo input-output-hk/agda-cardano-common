@@ -108,6 +108,7 @@ def run_tests(binary, root):
                               'source': role + '-raw.log', 'sourceMap': role + '.src'}
         mf, assembled = root / 'manifest.json', root / 'assembled.txt'
         def assemble():
+            assembled.unlink(missing_ok=True)
             mf.write_text(json.dumps(manifest))
             return subprocess.run([sys.executable, '-I', str(Path(__file__).with_name('paired_sessions.py')),
                                    str(mf), str(assembled)], capture_output=True, text=True)

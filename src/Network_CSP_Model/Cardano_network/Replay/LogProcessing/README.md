@@ -45,6 +45,9 @@ python3 -I normalize_logs.py /path/to/node.log /tmp/fetch-input --fetch-only
 python3 -I paired_sessions.py manifest.json /tmp/paired-input.txt
 ```
 
+`paired_sessions.py` only creates a new output file: it exits 2 if the output path
+already exists (including the manifest's inputs and declared raw logs).
+
 `normalize_logs.py` replaces both former adapter entry points. Its default
 includes Fetch, Notify, BlockFetch, ChainSync and TxSubmission2 with protocol-tagged
 session headers and filenames. `--fetch-only` retains the former Fetch-only
