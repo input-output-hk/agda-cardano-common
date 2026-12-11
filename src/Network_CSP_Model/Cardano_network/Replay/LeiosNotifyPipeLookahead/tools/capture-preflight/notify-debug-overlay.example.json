@@ -1,0 +1,20 @@
+{
+  "TraceOptions": {
+    "LeiosNotify.Remote.Receive.RequestNext": {
+      "severity": "Debug",
+      "maxFrequency": 0
+    },
+    "LeiosNotify.Remote.Send.RequestNext": {
+      "severity": "Debug",
+      "maxFrequency": 0
+    },
+    "LeiosNotify.Remote.Receive.Votes": {
+      "severity": "Debug",
+      "maxFrequency": 0
+    },
+    "LeiosNotify.Remote.Send.Votes": {
+      "severity": "Debug",
+      "maxFrequency": 0
+    }
+  }
+}
