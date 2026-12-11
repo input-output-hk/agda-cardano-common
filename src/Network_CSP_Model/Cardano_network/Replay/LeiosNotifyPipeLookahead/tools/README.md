@@ -236,7 +236,8 @@ python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/csv_capt
   split, the dead connection's unanswered requests stay open and the next
   connection looks like a depth violation. A role's session therefore also ends
   when a `RequestNext` follows at least `--split-silence` seconds without rows
-  while requests are still unanswered. A live client at full depth resumes with
+  while requests are still unanswered (timestamps keep their zone; zone-less
+  ones are read as UTC). A live client at full depth resumes with
   a reply, not a request.
 - A split is undone when the new session ever has more replies than requests,
   because a fresh connection starts with nothing outstanding. In the

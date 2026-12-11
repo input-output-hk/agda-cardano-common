@@ -29,9 +29,9 @@ usage: csv_capture_batch.py CAPTURE_DIR OUT_DIR --checker BIN (--assume-fresh | 
                             [--timeout S] [--heap 2G] [--only GLOB] [--split-silence S]
        csv_capture_batch.py --selftest
 """
-import argparse, csv, glob, json, os, subprocess, sys, tempfile, time
+import argparse, csv, glob, itertools, json, os, subprocess, sys, tempfile, time
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
 
 sys.dont_write_bytecode = True
 KIND = {'MsgLeiosNotificationRequestNext': 'RequestNext', 'MsgQuit': 'Quit',
@@ -81,10 +81,15 @@ def event(r, lossy):
 
 
 def stamp(s):
-    """Seconds since the epoch; fractions vary in length and may carry Z or a quote."""
-    head, _, frac = s.strip().strip('"').partition('.')
-    frac = ''.join(c for c in frac[:7] if c.isdigit())
-    return datetime.fromisoformat(head + '.' + (frac + '000000')[:6]).timestamp()
+    """Seconds since the epoch; fractions vary in length and may carry a zone (Z or ±HH:MM) or a quote.
+    The zone is kept; a timestamp without one is read as UTC, never in the machine's local timezone."""
+    t = s.strip().strip('"')
+    if t.endswith('Z'):
+        t = t[:-1] + '+00:00'
+    head, dot, frac = t.partition('.')
+    digits = ''.join(itertools.takewhile(str.isdigit, frac))
+    d = datetime.fromisoformat(head + '.' + (digits + '000000')[:6] + frac[len(digits):] if dot else head)
+    return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp()
 
 
 def split(capture, out, only, silence):
@@ -214,6 +219,10 @@ def selftest():
         assert p.returncode == 2 and not os.path.exists(os.path.join(d, 'out')), p
         p = subprocess.run(cli + ['--split-only'], capture_output=True)
         assert p.returncode == 0 and os.path.exists(os.path.join(d, 'out', 'splits.jsonl')), p
+    assert stamp('2026-11-01T02:00:00Z') - stamp('2026-11-01T01:59:59Z') == 1
+    assert (stamp('2026-11-01T02:00:00Z') == stamp('2026-11-01T02:00:00')
+            == stamp('"2026-11-01T04:00:00.0000000+02:00"') == 1793498400.0)
+    assert stamp('2026-11-06T08:00:00.0000001Z') == stamp('2026-11-06T08:00:00Z')
     print('selftest ok')
 
 
