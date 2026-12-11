@@ -239,10 +239,12 @@ python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/csv_capt
   while requests are still unanswered (timestamps keep their zone; zone-less
   ones are read as UTC). A live client at full depth resumes with
   a reply, not a request.
-- A split is undone when the new session ever has more replies than requests,
-  because a fresh connection starts with nothing outstanding. In the
-  2026-11-05 capture this rule kept 237 of 239 splits and undid two live pauses
-  (30.9 s and 42.0 s).
+- A split whose new session ever has more replies than requests is kept and
+  flagged `tentativeBoundary: negative-balance` for operator review. The
+  negative balance can come from a live pause or from a reply logged before its
+  `Send` hook in a fresh session, and the log does not tell them apart. In the
+  2026-11-05 capture 2 of 239 splits are flagged (after 30.9 s and 42.0 s of
+  silence). Earlier versions merged them back as live pauses.
 - Client sessions run under `generic` and `node-client-control`, server sessions
   under `generic-next` and `node-next`, all with `--observation driver-log
   --assume-fresh`. The checker runs only when the operator passes
@@ -254,12 +256,15 @@ python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/csv_capt
 
 DIR must be new. It receives `sessions/` (each `.txt` with a `.src` map of CSV
 line and timestamp), `splits.jsonl` (each session's rows, end (`done`,
-`silence` or `eof`), the silence before it and any undone splits),
-`results.jsonl` and `summary.json`. `--split-only` stops after `splits.jsonl`
-and needs no freshness assertion.
+`silence` or `eof`), the silence before it and its `tentativeBoundary`),
+`results.jsonl` (which repeats `tentativeBoundary` on every row) and
+`summary.json` (with a `tentativeBoundaries` count of the flagged sessions
+whose verdicts rest on a boundary needing review). `--split-only` stops after
+`splits.jsonl` and needs no freshness assertion.
 `--selftest` covers a reconnect, a live pause, a request with nothing
-outstanding, an undone split and the CLI refusing to check without
-`--assume-fresh`.
+outstanding, two flagged splits (a live pause and replies logged before their
+`Send` hook), a `firstDiagnostic` that skips the checker's metadata lines, and
+the CLI refusing to check without `--assume-fresh`.
 
 The splits are a reading of the log, not observed connection boundaries. A
 capture that records the local port or a connection id would make them
