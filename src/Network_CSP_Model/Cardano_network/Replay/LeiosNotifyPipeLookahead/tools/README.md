@@ -182,7 +182,7 @@ reports it as `model-undetermined` with exit class 4 and no protocol verdict.
 python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_batch.py \
   --raw /captures/all-hosts.log --checker "$LOOKAHEAD_BUILD/LookaheadMain" \
   --out /var/tmp/new-batch-dir --observation driver-log-no-request-votes \
-  --assume-fresh [--timeout 60] [--heap 512M]
+  --assume-fresh [--pairs pairs.json] [--timeout 60] [--heap 512M]
 ```
 
 The tool works as follows:
@@ -193,10 +193,27 @@ The tool works as follows:
   subset. Other lines are blanked, so the source maps keep raw line numbers.
 - Each server session runs locally under `generic-next` and `node-next`. Each
   client session runs once, with contract `-`.
-- A client at host A on connection `x y` is paired only with the unique server
-  at another host on the literal `y x` with the same generation. Generation is
-  `<NewMux rows for that host/connection before the session>.<Done segment>`.
-  Addresses are never canonicalized. Each pair runs under both contracts.
+- Each session is labeled with generation `<NewMux rows for that
+  host/connection before the session>.<Done segment>`. The count is per host,
+  so a NewMux missing from one host's log shifts that host's later labels, and
+  equal labels on two hosts do not show one connection. Addresses are literal
+  and reconnects reuse ports, so the log holds no shared connection evidence.
+- Pairs are therefore never inferred for the checker. A client at host A on
+  `x y` and the unique server at another host on the literal `y x` with an
+  equal generation are only listed in `pair-candidates.jsonl` for review.
+- Only pairs the operator declares with `--pairs FILE` run paired, each under
+  both contracts. FILE is a JSON list:
+
+  ```json
+  [{"client": {"host": "A", "connection": "10.0.0.1:3001 10.0.0.2:3001", "generation": "2.0"},
+    "server": {"host": "B", "connection": "10.0.0.2:3001 10.0.0.1:3001", "generation": "1.0"}}]
+  ```
+
+  Each endpoint must match exactly one session of its role, the hosts must
+  differ, the connections must be literal swaps and no session may be in two
+  pairs; generations may differ. Otherwise the run exits 2 and no DIR is
+  created. Other keys are ignored, so a reviewed `pair-candidates.jsonl` line
+  is accepted. Without `--pairs` only local runs happen (`pairing: none`).
 - Every session is checked from the protocol's initial state, so verdicts need
   the operator's `--assume-fresh` assertion (without it: exit 2, no DIR). It is
   recorded as `freshness: operator-asserted`. Generation `0.*` sessions have no
@@ -211,15 +228,23 @@ DIR must be new. It receives:
 - `results.jsonl`, one row per run with the keys `host connection role
   generation mode contract status exit seconds firstDiagnostic sourceFile
   freshness`.
-  Paired rows have `host: [client, server]` and `role: pair`.
-- `summary.json`, counts keyed `mode/role/contract/status` plus `pairedMatched`,
-  `pairedUnmatched` (sessions in no pair) and `freshness`.
+  Paired rows have `host` and `generation` as `[client, server]`, `role: pair`
+  and `pairing: operator-declared`.
+- `summary.json`, counts keyed `mode/role/contract/status` plus `pairedMatched`
+  (declared pairs), `pairedUnmatched` (sessions in no pair), `pairing`
+  (`operator-declared` or `none`), `pairCandidates` and `freshness`.
+- `pair-candidates.jsonl`, one unchecked inferred pair per line:
+  `{"client": {...}, "server": {...}}`, each with `host connection generation
+  role firstLine lastLine` (raw line numbers).
 - `input.sha256`.
 - The `sessions/` and `pairs/` inputs that were checked.
 
-`--selftest` uses a synthetic two-host capture and a fake checker, plus a
-timeout control. `--selftest --checker BIN --out DIR` runs the same assertions
-with a real binary. Silenced acceptance is not full-observation acceptance.
+`--selftest` uses a synthetic two-host capture with a declared pair and a fake
+checker, plus a timeout control. A second capture loses one NewMux on B, so the
+only candidate joins the wrong sessions; it is checked only when declared
+(A `2.0` with B `1.0`), and an undeclarable endpoint exits 2 with no DIR.
+`--selftest --checker BIN --out DIR` runs the same assertions with a real
+binary. Silenced acceptance is not full-observation acceptance.
 
 ## Per-connection CSV captures
 
