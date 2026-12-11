@@ -6,6 +6,7 @@ on Export<Name>.agda and Shrunk<Name>.agda after this check. No files are change
 """
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -16,10 +17,10 @@ def main():
     for name in NAMES:
         source = (ROOT / f'Export{name}.agda').read_text()
         literal = re.search(r'^wire = toList (".*")$', source, re.MULTILINE)
-        assert literal, name
+        if not literal: sys.exit(f'{name}: no wire literal in Export{name}.agda')
         expected = json.loads(literal.group(1)).encode('ascii')
         actual = (ROOT / 'traces' / f'{name}.trace').read_bytes()
-        assert actual == expected, f'{name}: artifact differs from checked literal'
+        if actual != expected: sys.exit(f'{name}: artifact differs from checked literal')
         print(f'{name}: {len(actual.splitlines())} events, {len(actual)} bytes, identical')
 
     for name in ('Late', 'Purge', 'Foreign'):
@@ -28,9 +29,10 @@ def main():
             literal = re.search(
                 rf'^{kind}-export : M.wire {kind} ≡ toList (".*")$',
                 source, re.MULTILINE)
-            assert literal, (name, kind)
+            if not literal: sys.exit(f'{name}.{kind}: no {kind}-export literal in Shrunk{name}.agda')
             actual = (ROOT / 'traces' / f'{name}.{kind}.trace').read_bytes()
-            assert actual == json.loads(literal.group(1)).encode('ascii'), (name, kind)
+            expected = json.loads(literal.group(1)).encode('ascii')
+            if actual != expected: sys.exit(f'{name}.{kind}: artifact differs from checked literal')
             print(f'{name}.{kind}: {len(actual.splitlines())} events, '
                   f'{len(actual)} bytes, identical')
 
