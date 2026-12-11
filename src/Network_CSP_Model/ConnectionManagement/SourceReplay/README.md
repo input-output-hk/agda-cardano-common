@@ -45,7 +45,9 @@ cases each. The latter discarded 106 generated cases.
 To repeat, set `replay_source` to the absolute path of
 [HandshakeDeadline.hs](HandshakeDeadline.hs). From a clean checkout at the pin,
 use GHC 9.6.7 and Cabal's default build directory. The executable binds an
-ephemeral port on `127.0.0.1`.
+ephemeral port on `127.0.0.1`. The run is bounded by a 60 s wall-clock limit
+(coreutils `timeout`); exceeding it is reported as a failure. A passing run
+takes about 10 s.
 
 ```sh
 test "$(git rev-parse HEAD)" = 2f1c154f248659b89523d5679ca532f442e7ed2a || exit 1
@@ -59,8 +61,12 @@ jq -er '.["install-plan"][] | select(.["pkg-name"] == "network" and .type == "co
 ghc -threaded -Wall -Werror -hide-all-packages \
   -package-db "$(cabal path --store-dir)/$compiler/package.db" \
   -package-db "dist-newstyle/packagedb/$compiler" @"$replay_build/packages" \
-  -outputdir "$replay_build" "$replay_source" -o "$replay_build/check" &&
-  "$replay_build/check"
+  -outputdir "$replay_build" "$replay_source" -o "$replay_build/check" || exit 1
+# Independent wall-clock limit: the loopback peer never replies, so a broken
+# receive timer would otherwise hang. timeout exits 124 when the limit fires.
+timeout 60 "$replay_build/check"; status=$?
+[ "$status" -ne 124 ] || echo 'FAIL: replay exceeded the 60 s wall-clock limit' >&2
+exit "$status"
 ```
 
 ### Comparison with the four-fix branches
