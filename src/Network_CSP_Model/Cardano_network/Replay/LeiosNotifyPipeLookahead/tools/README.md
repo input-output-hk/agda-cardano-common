@@ -178,7 +178,7 @@ reports it as `model-undetermined` with exit class 4 and no protocol verdict.
 python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_batch.py \
   --raw /captures/all-hosts.log --checker "$LOOKAHEAD_BUILD/LookaheadMain" \
   --out /var/tmp/new-batch-dir --observation driver-log-no-request-votes \
-  [--timeout 60] [--heap 512M]
+  --assume-fresh [--timeout 60] [--heap 512M]
 ```
 
 The tool works as follows:
@@ -193,6 +193,10 @@ The tool works as follows:
   at another host on the literal `y x` with the same generation. Generation is
   `<NewMux rows for that host/connection before the session>.<Done segment>`.
   Addresses are never canonicalized. Each pair runs under both contracts.
+- Every session is checked from the protocol's initial state, so verdicts need
+  the operator's `--assume-fresh` assertion (without it: exit 2, no DIR). It is
+  recorded as `freshness: operator-asserted`. Generation `0.*` sessions have no
+  recorded NewMux, so nothing in the capture shows where their connection began.
 - Runs are sequential. Each run gets a timeout and an `+RTS -M<heap> -RTS` cap.
   A timeout, the output budget or heap exhaustion gives `resource-inconclusive`.
   An exit code that disagrees with the first-line tag gives
@@ -201,10 +205,11 @@ The tool works as follows:
 DIR must be new. It receives:
 
 - `results.jsonl`, one row per run with the keys `host connection role
-  generation mode contract status exit seconds firstDiagnostic sourceFile`.
+  generation mode contract status exit seconds firstDiagnostic sourceFile
+  freshness`.
   Paired rows have `host: [client, server]` and `role: pair`.
-- `summary.json`, counts keyed `mode/role/contract/status` plus `pairedMatched`
-  and `pairedUnmatched` (sessions in no pair).
+- `summary.json`, counts keyed `mode/role/contract/status` plus `pairedMatched`,
+  `pairedUnmatched` (sessions in no pair) and `freshness`.
 - `input.sha256`.
 - The `sessions/` and `pairs/` inputs that were checked.
 
@@ -221,7 +226,8 @@ ebSlot,ebHash,ebBodySize,ebBytesSize,rbHash,voterId,nVotes`):
 ```sh
 python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/csv_capture_batch.py \
   CAPTURE_DIR /var/tmp/new-batch-dir --checker "$LOOKAHEAD_BUILD/LookaheadMain" \
-  [--timeout 600] [--heap 2G] [--only 'conn-*.csv'] [--split-silence 30] [--split-only]
+  (--assume-fresh | --split-only) \
+  [--timeout 600] [--heap 2G] [--only 'conn-*.csv'] [--split-silence 30]
 ```
 
 - Role follows message agency. `Done` closes that role's session.
@@ -238,15 +244,21 @@ python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/csv_capt
   (30.9 s and 42.0 s).
 - Client sessions run under `generic` and `node-client-control`, server sessions
   under `generic-next` and `node-next`, all with `--observation driver-log
-  --assume-fresh`. Timeouts are `resource-inconclusive` and exit/tag
-  disagreement is `checker-inconclusive`.
+  --assume-fresh`. The checker runs only when the operator passes
+  `--assume-fresh`, asserting that every inferred session (each file's first
+  segment and every silence split) starts on a fresh connection; without it or
+  `--split-only` the CLI exits 2. Result rows and `summary.json` record
+  `freshness: operator-asserted`. Timeouts are `resource-inconclusive` and
+  exit/tag disagreement is `checker-inconclusive`.
 
 DIR must be new. It receives `sessions/` (each `.txt` with a `.src` map of CSV
 line and timestamp), `splits.jsonl` (each session's rows, end (`done`,
 `silence` or `eof`), the silence before it and any undone splits),
-`results.jsonl` and `summary.json`. `--split-only` stops after `splits.jsonl`.
+`results.jsonl` and `summary.json`. `--split-only` stops after `splits.jsonl`
+and needs no freshness assertion.
 `--selftest` covers a reconnect, a live pause, a request with nothing
-outstanding and an undone split.
+outstanding, an undone split and the CLI refusing to check without
+`--assume-fresh`.
 
 The splits are a reading of the log, not observed connection boundaries. A
 capture that records the local port or a connection id would make them

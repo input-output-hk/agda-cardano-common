@@ -198,7 +198,7 @@ For a capture with RequestNext and Votes enabled:
 ```sh
 python3 -I -B "$TOOLS/capture_batch.py" \
   --raw "$RAW" --checker "$LOOKAHEAD" --out "$OUT/notify" \
-  --observation driver-log --timeout 60 --heap 512M
+  --observation driver-log --assume-fresh --timeout 60 --heap 512M
 cat "$OUT/notify/summary.json"
 ```
 

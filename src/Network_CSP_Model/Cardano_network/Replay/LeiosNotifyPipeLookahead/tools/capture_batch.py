@@ -11,6 +11,10 @@ never canonicalized. Each pair runs under both contracts. Timeouts, output-budge
 and heap exhaustion are resource-inconclusive; exit/tag disagreement is
 checker-inconclusive. Neither is a protocol verdict.
 
+Every session is checked from the protocol's initial state, so a run needs
+--assume-fresh: the operator asserts that (generation 0.* sessions have no recorded
+NewMux), and every result row and the summary record freshness=operator-asserted.
+
 Writes DIR/results.jsonl, DIR/summary.json and DIR/input.sha256 (DIR must be new).
 """
 import argparse
@@ -22,6 +26,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 
@@ -155,7 +160,7 @@ def run_batch(raw, checker, out, observation, timeout=60, heap='512M'):
         execution = RUNNER.execute(argv, timeout, 1048576)
         status, diagnostic = classify(execution, observation)
         row = dict(row, mode=mode, status=status, exit=execution['code'], seconds=execution['seconds'],
-                   firstDiagnostic=diagnostic, sourceFile=str(source))
+                   firstDiagnostic=diagnostic, sourceFile=str(source), freshness='operator-asserted')
         counts['/'.join([mode, row['role'], row['contract'], status])] += 1
         with open(out / 'results.jsonl', 'a') as stream:
             stream.write(json.dumps(row) + '\n')
@@ -181,14 +186,15 @@ def run_batch(raw, checker, out, observation, timeout=60, heap='512M'):
                 with open(out / 'results.jsonl', 'a') as stream:
                     stream.write(json.dumps(dict(key, mode='paired', contract=contract, status='invalid-input',
                                                  exit=None, seconds=0, firstDiagnostic=str(exc),
-                                                 sourceFile=str(pair_file))) + '\n')
+                                                 sourceFile=str(pair_file), freshness='operator-asserted')) + '\n')
             continue
         pair_file.write_text('\n'.join(['pair LeiosNotifyP pair-%04d %s' % (index, c['generation']),
                                         declared[0][0], declared[1][0], *declared[0][1], *declared[1][1]]) + '\n')
         for contract in CONTRACTS:
             run(dict(key, contract=contract), 'paired',
                 ['--paired-notify-lookahead', str(pair_file), '--next-contract', contract], pair_file)
-    summary = dict(sorted(counts.items()), pairedMatched=len(matched), pairedUnmatched=len(found) - 2 * len(matched))
+    summary = dict(sorted(counts.items()), pairedMatched=len(matched), pairedUnmatched=len(found) - 2 * len(matched),
+                   freshness='operator-asserted')
     (out / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
     return summary
 
@@ -244,16 +250,21 @@ def selftest(checker=None, out=None):
             fake.write_text('#!' + sys.executable + '\n' + FAKE % (slow, SILENCED))
             fake.chmod(0o700)
             fakes.append(fake)
+        cli = [sys.executable, '-I', '-B', __file__, '--raw', str(raw), '--checker', str(fakes[0]),
+               '--out', str(tmp / 'unasserted'), '--observation', 'driver-log']
+        p = subprocess.run(cli, capture_output=True)  # no freshness assertion: refused before DIR exists
+        assert p.returncode == 2 and not (tmp / 'unasserted').exists(), p
         summary = run_batch(raw, checker or fakes[0], out or tmp / 'run', SILENCED, timeout=15)
         expect = {'local/server/node-next/accepted-prefix': 1, 'local/server/generic-next/accepted-prefix': 1,
                   'local/client/-/invalid-input': 1, 'local/client/-/accepted-prefix': 1,
                   'paired/pair/node-next/accepted-prefix': 1, 'paired/pair/generic-next/accepted-prefix': 1,
-                  'pairedMatched': 1, 'pairedUnmatched': 1}
+                  'pairedMatched': 1, 'pairedUnmatched': 1, 'freshness': 'operator-asserted'}
         assert summary == expect, summary
         rows = [json.loads(l) for l in ((out or tmp / 'run') / 'results.jsonl').read_text().splitlines()]
         assert {(r['role'], r['connection'], r['generation']) for r in rows} == {
             ('client', '10.0.0.1:3001 10.0.0.2:3001', '1.0'), ('server', '10.0.0.2:3001 10.0.0.1:3001', '1.0'),
             ('client', '10.0.0.1:3001 10.0.0.3:3001', '0.0'), ('pair', '10.0.0.1:3001 10.0.0.2:3001', '1.0')}, rows
+        assert {r['freshness'] for r in rows} == {'operator-asserted'}, rows
         graceful = next(r for r in rows if r['role'] == 'client' and r['generation'] == '1.0')
         assert 'Receive.Canceled' in Path(graceful['sourceFile']).read_text(), graceful  # wrapped row kept
         if checker:
@@ -273,6 +284,10 @@ def main():
     parser.add_argument('--heap', default='512M', help='checker RTS heap cap (default 512M)')
     parser.add_argument('--selftest', action='store_true',
                         help='synthetic capture; fake checker unless --checker is given')
+    parser.add_argument('--assume-fresh', action='store_true',
+                        help='operator asserts every Notify session in the capture starts at the protocol\'s '
+                             'initial state (including generation 0.* sessions, which have no recorded NewMux); '
+                             'required to run the checker')
     args = parser.parse_args()
     if args.selftest:
         if args.raw or args.observation:
@@ -283,6 +298,8 @@ def main():
         parser.error('--raw, --checker, --out and --observation are required unless --selftest is used')
     if not 0 < args.timeout < float('inf'):
         parser.error('--timeout must be finite and positive')
+    if not args.assume_fresh:
+        parser.error('protocol verdicts need --assume-fresh (operator freshness assertion)')
     try:
         summary = run_batch(args.raw, args.checker, args.out, args.observation, args.timeout, args.heap)
     except (OSError, ValueError) as exc:

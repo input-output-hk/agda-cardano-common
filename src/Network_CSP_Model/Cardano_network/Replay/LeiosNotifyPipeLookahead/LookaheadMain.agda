@@ -83,7 +83,7 @@ usageText =
   "\n" ++
   "Raw Notify batch (from repository root; OUT must be new):\n" ++
   "  TOOLS=src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools\n" ++
-  "  python3 -I -B \"$TOOLS/capture_batch.py\" --raw node.log --checker /tmp/leiosnotify-replay-build/LookaheadMain --out /tmp/notify-results --observation driver-log --timeout 60 --heap 512M\n" ++
+  "  python3 -I -B \"$TOOLS/capture_batch.py\" --raw node.log --checker /tmp/leiosnotify-replay-build/LookaheadMain --out /tmp/notify-results --observation driver-log --assume-fresh --timeout 60 --heap 512M\n" ++
   "  Batch writes summary.json, results.jsonl, sessions/ and any matched pairs/.\n" ++
   "  It uses NewMux/Done boundaries and requires host fields. For handshake/cleanup\n" ++
   "  captures use normalize_logs.py --connection-lifecycle and check selected files.\n" ++

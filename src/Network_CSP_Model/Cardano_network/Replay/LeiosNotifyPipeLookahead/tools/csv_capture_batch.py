@@ -14,8 +14,10 @@ session still has unanswered requests (a live client at full depth resumes with 
 reply, not a request). A split is undone when the new session ever has more replies
 than requests: a fresh connection starts with nothing outstanding, so the pause was
 live. This prefers the reading that fits the log, so a reply without a request right
-after a real reconnect would be read as answering the old session. Sessions are
-assumed fresh only by operator assertion.
+after a real reconnect would be read as answering the old session. The checker only
+runs under --assume-fresh: the operator asserts every inferred session starts on a
+fresh connection, and every result row records freshness=operator-asserted.
+--split-only writes the inferred boundaries without that assertion.
 
 Each client session runs under `generic` and `node-client-control`; each server
 session under `generic-next` and `node-next`. Timeouts are resource-inconclusive;
@@ -23,8 +25,8 @@ exit/tag disagreement is checker-inconclusive. Neither is a protocol verdict.
 
 Writes OUT_DIR/sessions/, splits.jsonl, results.jsonl and summary.json (OUT_DIR must be new).
 
-usage: csv_capture_batch.py CAPTURE_DIR OUT_DIR --checker BIN [--timeout S] [--heap 2G] [--only GLOB]
-                            [--split-silence S] [--split-only]
+usage: csv_capture_batch.py CAPTURE_DIR OUT_DIR --checker BIN (--assume-fresh | --split-only)
+                            [--timeout S] [--heap 2G] [--only GLOB] [--split-silence S]
        csv_capture_batch.py --selftest
 """
 import argparse, csv, glob, json, os, subprocess, sys, tempfile, time
@@ -203,6 +205,15 @@ def selftest():
                    ('1.2.3.4-3001.client.1', 2, 'eof', 60.0),
                    ('5.6.7.8-3001.client.0', 6, 'eof', None)], got
     assert ss[2]['mergedLivePauses'] == [60.0] and merged == 7 and not gone
+    with tempfile.TemporaryDirectory() as d:
+        os.makedirs(os.path.join(d, 'cap'))
+        open(os.path.join(d, 'cap', 'conn-1.2.3.4-3001.csv'), 'w').write(hdr + rows[0])
+        cli = [sys.executable, '-I', '-B', __file__, os.path.join(d, 'cap'), os.path.join(d, 'out'),
+               '--checker', os.path.join(d, 'no-checker')]
+        p = subprocess.run(cli, capture_output=True)  # no freshness assertion: refused
+        assert p.returncode == 2 and not os.path.exists(os.path.join(d, 'out')), p
+        p = subprocess.run(cli + ['--split-only'], capture_output=True)
+        assert p.returncode == 0 and os.path.exists(os.path.join(d, 'out', 'splits.jsonl')), p
     print('selftest ok')
 
 
@@ -217,7 +228,13 @@ def main():
     ap.add_argument('--only', default='conn-*.csv')
     ap.add_argument('--split-silence', type=float, default=30)
     ap.add_argument('--split-only', action='store_true', help='write sessions and splits.jsonl, run nothing')
+    ap.add_argument('--assume-fresh', action='store_true',
+                    help='operator asserts every inferred session (the first segment of each file and every '
+                         'silence split) starts on a fresh connection; required to run the checker')
     a = ap.parse_args()
+    if not (a.split_only or a.assume_fresh):
+        ap.error('protocol verdicts need --assume-fresh (operator freshness assertion); '
+                 '--split-only inspects the inferred boundaries without it')
     os.makedirs(os.path.join(a.out, 'sessions'))  # must be new
     sessions, lossy = split(a.capture, a.out, a.only, a.split_silence)
     with open(os.path.join(a.out, 'splits.jsonl'), 'w') as fh:
@@ -236,11 +253,11 @@ def main():
                        'rows': s['rows'], 'firstCsvLine': s['firstLine'], 'endsWithDone': graceful,
                        'endsBy': s['endsBy'], 'silenceBefore': s['silenceBefore'],
                        'check': label, 'status': status, 'exit': code, 'seconds': round(secs, 2),
-                       'firstDiagnostic': diag}
+                       'firstDiagnostic': diag, 'freshness': 'operator-asserted'}
                 res.write(json.dumps(row) + '\n'); res.flush()
                 summary['%s/%s/%s/%s' % (s['role'], label, s['endsBy'], status)] += 1
                 print(json.dumps(row), flush=True)
-    report = {'sessions': len(sessions), 'lossy': lossy, 'counts': dict(sorted(summary.items()))}
+    report = {'sessions': len(sessions), 'freshness': 'operator-asserted', 'lossy': lossy, 'counts': dict(sorted(summary.items()))}
     with open(os.path.join(a.out, 'summary.json'), 'w') as fh:
         json.dump(report, fh, indent=1)
     print(json.dumps(report, indent=1))
