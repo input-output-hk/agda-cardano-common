@@ -1,0 +1,25 @@
+{
+  "version": "leiosnotify-lookahead-raw-bindings-v1",
+  "endpoints": {
+    "client": {
+      "selector": {
+        "host": "node-client",
+        "connection": "127.0.0.1:3001 127.0.0.2:3002",
+        "role": "client",
+        "observedMuxGeneration": 1,
+        "segmentAfterDone": 0
+      },
+      "detailedMap": "client/map.jsonl"
+    },
+    "server": {
+      "selector": {
+        "host": "node-server",
+        "connection": "127.0.0.2:3002 127.0.0.1:3001",
+        "role": "server",
+        "observedMuxGeneration": 1,
+        "segmentAfterDone": 0
+      },
+      "detailedMap": "server/map.jsonl"
+    }
+  }
+}

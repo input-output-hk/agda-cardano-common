@@ -1,0 +1,8 @@
+*.agdai
+CLAUDE.md
+.claude/**
+MAlonzo/**
+.superpowers/**
+AGENTS.md
+skills/**
+PROJECT_STATE.md
