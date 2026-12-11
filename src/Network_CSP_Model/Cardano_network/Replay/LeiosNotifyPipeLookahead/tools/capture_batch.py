@@ -65,16 +65,18 @@ def owners(raw):
     owner, muxes = {}, defaultdict(list)
     with open(raw, encoding='utf-8') as lines:
         for number, line in enumerate(lines, 1):
-            if NORMAL.LN not in line and NEWMUX not in line:
-                continue
+            marked = NORMAL.LN in line or NEWMUX in line  # raw text only picks error over skip
             try:
-                record = json.loads(line[line.index('{'):])
-                if 'ns' not in record:  # supervisor wrapper, unwrapped as normalize_logs.split_into does
-                    nested = record.get('message')
-                    if isinstance(nested, str) and '{' in nested:
-                        nested = json.loads(nested[nested.find('{'):])
-                    if isinstance(nested, dict):
-                        record = nested
+                try:
+                    record = NORMAL.decode_record(line)  # selects by decoded ns, as split_into does
+                except ValueError:
+                    if marked:
+                        raise
+                    continue
+                if record is None or 'ns' not in record:
+                    if marked:
+                        raise ValueError('no JSON record with "ns"')
+                    continue
                 ns = record['ns']
                 if not (isinstance(ns, str) and (ns.startswith(NORMAL.LN) or ns == NEWMUX)):
                     continue
@@ -252,7 +254,8 @@ def run_batch(raw, checker, out, observation, timeout=60, heap='512M', pairs_fil
 
 def synthetic_log(path):
     """Two hosts: one graceful pair (after NewMux) and one client-only session with a RequestNext row.
-    One Notify row is supervisor-wrapped (node JSON in a `message` string after a journal prefix)."""
+    One Notify row is supervisor-wrapped (node JSON in a `message` string after a journal prefix);
+    one NewMux and one Notify namespace are spelled with JSON \\u escapes."""
     def row(host, cid, ns, **msg):
         return {'host': host, 'at': 't', 'ns': ns, 'data': {'peer': {'connectionId': cid}, 'msg': msg}}
 
@@ -268,7 +271,10 @@ def synthetic_log(path):
             row('A', '10.0.0.1:3001 10.0.0.3:3001', ln + 'Send.RequestNext'),
             row('A', a, 'LeiosFetch.Remote.Send.Done')]
     rows[7] = {'message': 'node[1]: ' + json.dumps(rows[7])}  # A Receive.Canceled
-    path.write_text('not json\n' + ''.join(json.dumps(r) + '\n' for r in rows))
+    text = [json.dumps(r) for r in rows]
+    text[0] = text[0].replace('Net.Mux', 'Net\\u002eMux')  # A NewMux
+    text[2] = text[2].replace('LeiosNotify', 'Leios\\u004eotify')  # B Send.BlockAnnouncement
+    path.write_text('not json\n' + ''.join(t + '\n' for t in text))
 
 
 def lost_mux_log(path):

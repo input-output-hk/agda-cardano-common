@@ -318,6 +318,24 @@ class ConnectionLifecycle:
                 stream.write('\t'.join(str(record[field]) for field in fields) + '\n')
 
 
+# Decode a raw line's JSON record, unwrapping a supervisor `message`; None without `{`.
+def decode_record(line):
+    """Return the record dict, or None when the line has no `{`; malformed JSON raises."""
+    i = line.find('{')
+    if i < 0:
+        return None
+    o = json.loads(line[i:])
+    # Local devnet supervisors wrap the node JSON in a message string or object,
+    # possibly after whitespace or a journal prefix.
+    if 'ns' not in o:
+        nested = o.get('message')
+        if isinstance(nested, str) and '{' in nested:
+            nested = json.loads(nested[nested.find('{'):])
+        if isinstance(nested, dict):
+            o = nested
+    return o
+
+
 def split(lines, outdir, **options):
     """Normalize into a fresh sibling directory and publish it as `outdir` only on success.
 
@@ -377,31 +395,34 @@ def split_into(lines, outdir, mux_split=True, include_notify=False, include_cont
                     ((s['generation']['generation'], s['generation']['handlerThread'],
                       s['generation']['handshakeLine']) if lifecycle else ()))
 
+    # Raw selected-protocol text; it only decides whether an unreadable row errors or is skipped.
+    def marked(line):
+        return (LF in line or MUX in line or (include_notify and LN in line) or
+                (include_control and (CS in line or BF in line)) or
+                (include_txsubmission2 and TS in line) or
+                (lifecycle and (HANDSHAKE in line or CLEANUP in line)))
+
     def record(lineno, line):
-        """Process one raw line; every malformed protocol row raises, none is skipped."""
-        i = line.find('{')
-        if i < 0 or (LF not in line and MUX not in line and
-                     (not include_notify or LN not in line) and
-                     (not include_control or (CS not in line and BF not in line)) and
-                     (not include_txsubmission2 or TS not in line) and
-                     (not lifecycle or (HANDSHAKE not in line and CLEANUP not in line))):   # cheap pre-filter
+        """Process one raw line; every malformed protocol row raises, none is skipped.
+
+        Rows are selected by decoded `ns` (JSON may spell it with \\u escapes).
+        Keep the outer line number as the source-map coordinate."""
+        try:
+            o = decode_record(line)
+        except ValueError:
+            if marked(line):
+                raise
+            return  # non-JSON text containing `{` and no protocol text
+        if o is None:
             return
-        o = json.loads(line[i:])
-        # Local devnet supervisors wrap the node JSON in a message string or object,
-        # possibly after whitespace or a journal prefix.
-        # Keep the outer line number as the source-map coordinate.
-        if 'ns' not in o:
-            nested = o.get('message')
-            if isinstance(nested, str) and '{' in nested:
-                nested = json.loads(nested[nested.find('{'):])
-            if isinstance(nested, dict):
-                o = nested
-        if 'ns' not in o:
-            # The pre-filter saw protocol text; dropping the row could change a verdict.
-            raise ValueError('protocol text without a parseable "ns" record')
-        ns = o['ns']
-        if not isinstance(ns, str):
+        if not isinstance(o.get('ns'), str):
+            if not marked(line):
+                return
+            if 'ns' not in o:
+                # Protocol text in the raw line; dropping the row could change a verdict.
+                raise ValueError('protocol text without a parseable "ns" record')
             raise ValueError('"ns" must be a string')
+        ns = o['ns']
         if lifecycle and ns in (HANDSHAKE, CLEANUP):
             cid = lifecycle.observe(o, lineno)
             if cid is not None:
@@ -651,6 +672,27 @@ def selftest_mixed():
         # Missing requests stay missing; the adapter never repairs trace evidence.
         split([ln('Receive.BlockAnnouncement', {})], root / 'missing', include_notify=True)
         assert (root / 'missing/interleaved.txt').read_text() == 'sessions notify:client\n0 LeiosNotify.Remote.Receive.BlockAnnouncement -\n'
+        # Rows are selected by decoded ns: \u-escaped namespaces behave as literal ones.
+        unknown = line(CS + 'Receive.Unknown', {})
+        for spelling in (unknown, unknown.replace('ChainSync', 'Chain\\u0053ync')):
+            try:
+                split([spelling], root / 'escaped-unknown', include_control=True)
+            except ValueError as err:
+                assert str(err) == 'line 1: unknown chainsync namespace ChainSync.Remote.Receive.Unknown', err
+            else:
+                raise AssertionError('unknown ChainSync namespace accepted: %s' % spelling)
+        cut = [ln('Send.RequestNext', {}), line(MUX + 'NewMux'), ln('Send.RequestNext', {})]
+        escaped = [cut[0], cut[1].replace('Net.Mux', 'Net\\u002eMux'),
+                   cut[2].replace('LeiosNotify', 'Leios\\u004eotify')]
+        ends = [[r[6] for r in split(rows, root / name, include_notify=True)]
+                for name, rows in (('cut-literal', cut), ('cut-escaped', escaped))]
+        assert ends == [['mux', 'eof']] * 2, ends
+        # Supervisor-wrapped escaped rows are kept; non-JSON `{` text without protocol text is skipped.
+        fetch = line(LF + 'Send.BlockRequest', {'ebHash': 'ab', 'ebSlot': 3})
+        wrapped = json.dumps({'message': 'node[1]: ' + fetch.replace('LeiosFetch', 'Leios\\u0046etch')})
+        split(['kernel: odd {brace', wrapped], root / 'wrapped-escaped', include_notify=True)
+        assert (root / 'wrapped-escaped/interleaved.txt').read_text() == (
+            'sessions fetch:client\n0 LeiosFetch.Remote.Send.BlockRequest ab 3\n')
     print('Mixed Notify/Fetch normalization selftest passed')
 
 
@@ -723,6 +765,11 @@ def selftest_cli():
             log.write_text('irrelevant\n' + bad + '\n')
             _, result = run('bad', expected=2)
             assert result.stderr.startswith('error: line 2:'), (bad, result.stderr)
+        # An escaped unknown protocol namespace is an input error, not a dropped row.
+        log.write_text(row(CS + 'Receive.Unknown', {}).replace('ChainSync', 'Chain\\u0053ync'))
+        out, result = run('escaped-unknown', expected=2)
+        assert result.stderr == 'error: line 1: unknown chainsync namespace ChainSync.Remote.Receive.Unknown\n', result.stderr
+        assert not out.exists()
         # A failing run publishes nothing, not even session files closed before the error.
         log.write_text(row(LF + 'Send.Done', {}) + row(LF + 'Send.Bogus', {}))
         out, _ = run('partial', expected=2)
