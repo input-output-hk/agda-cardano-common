@@ -112,8 +112,12 @@ manifest format; it takes the endpoint fields `node`, `connection`, `generation`
 manifest. Pairing and fresh/ordered/lossless assertions must have an operator's
 stated basis. Keep unknown deployed revisions unknown.
 
-In the raw bindings file, retain exactly the roles in the replay manifest and
-use selectors/maps for the actual selection. Detailed-map paths resolve relative to this bindings file. Then run:
+Start the raw bindings file from
+[`raw-replay-bindings.example.json`](raw-replay-bindings.example.json), a paired
+client/server example. Retain exactly the roles in the replay manifest (drop
+`server` in local mode), copy each endpoint's `selector.json` into `selector`,
+and set `detailedMap` to its `map.jsonl`. Detailed-map paths resolve relative
+to the bindings file. Then run:
 
 ```sh
 python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/replay_raw_lookahead.py \
