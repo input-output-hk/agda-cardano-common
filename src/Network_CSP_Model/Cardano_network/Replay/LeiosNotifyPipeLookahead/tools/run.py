@@ -14,9 +14,8 @@ import tarfile
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-# The Agda library marker anchors all paths to the repository root.
-ROOT = next(parent for parent in HERE.parents
-            if (parent / "src/csp-ptree.agda-lib").is_file())
+# The tracked Agda library marker anchors all paths to the library root.
+ROOT = next(p for p in HERE.parents if (p / "cardano-network-csp.agda-lib").is_file())
 CONSENSUS = "2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b"
 TYPED = "9b4627221ae5d649f2303c6926a8dba3f9934658"
 NETWORK = "2f1c154f248659b89523d5679ca532f442e7ed2a"
@@ -78,7 +77,7 @@ def prepare(args, out):
                    if any(member.name.startswith(prefix + directory) for directory in needed)]
         archive.extractall(out / "network", members=members, filter="data")
     network = out / "network" / f"ouroboros-network-{NETWORK}"
-    pinned = json.loads((ROOT / "src/Cardano_network/mini-protocols/node2node/LeiosNotifyPipeLookahead/sources.json").read_text())
+    pinned = json.loads((ROOT / "Cardano_network/mini-protocols/node2node/LeiosNotifyPipeLookahead/sources.json").read_text())
     checks = {"consensus-peer": src / "LeiosDemoOnlyTestNotify.hs",
               "lookahead-driver": typed / "typed-protocols/src/Network/TypedProtocol/Driver.hs",
               "runtime-counter": typed / "typed-protocols/src/Network/TypedProtocol/Core.hs",
@@ -127,13 +126,13 @@ def build(args, out, *, main_source=None, executable="schedules"):
 
 
 def model_rows(args, out):
-    command(["agda", "--safe", EXPORTER], out / "agda-safe.log", cwd=ROOT / "src")
-    path = json.dumps(str(ROOT / "src" / EXPORTER))
+    command(["agda", "--safe", EXPORTER], out / "agda-safe.log", cwd=ROOT)
+    path = json.dumps(str(ROOT / EXPORTER))
     commands = (f"IOTCM {path} None Direct (Cmd_load {path} [])\n"
                 f'IOTCM {path} None Direct (Cmd_compute_toplevel DefaultCompute "rendered")\n')
     (out / "agda-commands.txt").write_text(commands)
     process = subprocess.run(["agda", "--safe", "--interaction-json"], input=commands,
-                             capture_output=True, text=True, cwd=ROOT / "src", timeout=180)
+                             capture_output=True, text=True, cwd=ROOT, timeout=180)
     (out / "agda-normalization.jsonl").write_text(process.stdout)
     (out / "agda-normalization.stderr").write_text(process.stderr)
     require(process.returncode == 0, "Agda normalization process failed")
@@ -303,8 +302,8 @@ def main():
               "scope": "controlled fixture evidence; no whole-node refinement or arbitrary-log decider",
               "fixture_sha256": digest((HERE / "Main.hs").read_bytes()),
               "runner_sha256": digest(Path(__file__).read_bytes()),
-              "node_tests_sha256": digest((ROOT / "src" / NODE_TESTS).read_bytes()),
-              "exporter_sha256": digest((ROOT / "src" / EXPORTER).read_bytes()), "runs": []}
+              "node_tests_sha256": digest((ROOT / NODE_TESTS).read_bytes()),
+              "exporter_sha256": digest((ROOT / EXPORTER).read_bytes()), "runs": []}
     for capabilities in [1, 2]:
         for repeat in range(args.repeat):
             label = f"N{capabilities}-{repeat}"

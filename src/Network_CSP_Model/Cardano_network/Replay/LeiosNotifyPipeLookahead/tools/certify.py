@@ -17,9 +17,8 @@ from pathlib import Path
 import subprocess
 
 HERE = Path(__file__).resolve().parent
-# The Agda library marker anchors all paths to the repository root.
-ROOT = next(parent for parent in HERE.parents
-            if (parent / "src/csp-ptree.agda-lib").is_file())
+# The tracked Agda library marker anchors all paths to the library root.
+ROOT = next(p for p in HERE.parents if (p / "cardano-network-csp.agda-lib").is_file())
 CASES = {"before-quit-flag", "terminate-at-capacity", "arrived-before-publication", "excessive"}
 HEAP_LIMIT = "2G"
 RSS_LIMIT_KIB = 3 * 1024 * 1024
@@ -27,8 +26,10 @@ RSS_LIMIT_KIB = 3 * 1024 * 1024
 
 def bounded_agda(arguments, log, stdin=None, timeout=900):
     """Only this task's child is stopped if the RSS/time budget is exceeded."""
-    # Temporary modules live outside the repository's .agda-lib discovery path.
+    # Temporary modules live outside the repository's .agda-lib discovery path;
+    # the explicit libraries mirror the `depend:` list of cardano-network-csp.agda-lib.
     argv = ["agda", "-l", "standard-library", "-l", "standard-library-classes",
+            "-l", "csp-ptree",
             *map(str, arguments), "+RTS", f"-M{HEAP_LIMIT}", "-s", "-RTS"]
     started, peak, reason = time.monotonic(), 0, None
     parent_pid = os.getpid()
@@ -41,7 +42,7 @@ def bounded_agda(arguments, log, stdin=None, timeout=900):
             os._exit(125)
 
     with log.open("w") as stream:
-        process = subprocess.Popen(argv, cwd=ROOT / "src", stdout=stream, stderr=subprocess.STDOUT,
+        process = subprocess.Popen(argv, cwd=ROOT, stdout=stream, stderr=subprocess.STDOUT,
                                    stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
                                    start_new_session=True, text=True, preexec_fn=child_lifetime)
         try:
@@ -648,7 +649,7 @@ def normalize(target, out):
     commands = (f"IOTCM {path} None Direct (Cmd_load {path} [])\n"
                 f'IOTCM {path} None Direct (Cmd_compute_toplevel DefaultCompute "rendered")\n')
     log = out / "normalization.jsonl"
-    stats = bounded_agda(["--safe", "--interaction-json", "-i", ROOT / "src", "-i", out], log,
+    stats = bounded_agda(["--safe", "--interaction-json", "-i", ROOT, "-i", out], log,
                          stdin=commands, timeout=300)
     normal, checked = [], False
     for line in log.read_text().splitlines():
@@ -675,7 +676,7 @@ def checked_case(raw, case, out):
         raise ValueError("reported final credit differs from the proposed certified state")
     module = "Runtime_" + case.replace("-", "_")
     target = emit_server_project(planner, module, out) if case == "excessive" else emit_project(planner, module, out)
-    stats = bounded_agda(["--safe", "-i", ROOT / "src", "-i", out, target], out / "check.log")
+    stats = bounded_agda(["--safe", "-i", ROOT, "-i", out, target], out / "check.log")
     if stats["exit_code"]:
         raise ValueError(f"Agda did not accept supplied schedule; see {out / 'check.log'}")
     rendered = normalize(target, out)
@@ -697,7 +698,7 @@ def diagnose(raw, out):
     global HEAP_LIMIT, RSS_LIMIT_KIB
     report = {"heap_limit": HEAP_LIMIT, "rss_limit_kib": RSS_LIMIT_KIB, "stages": []}
     for label, path in [("checker-guards", "RuntimeCheckTests.agda"), ("shared-instance", "RuntimeInstance.agda")]:
-        target = ROOT / "src/Cardano_network/Replay/LeiosNotifyPipeLookahead" / path
+        target = ROOT / "Cardano_network/Replay/LeiosNotifyPipeLookahead" / path
         stats = bounded_agda(["--safe", target], out / (label + ".log"))
         report["stages"].append({"stage": label, **stats})
         (out / "diagnosis.json").write_text(json.dumps(report, indent=2) + "\n")
@@ -718,7 +719,7 @@ def diagnose(raw, out):
         planner = Planner("terminate-at-capacity")
         planner.consume(prefix, require_closed=False)
         target = emit_project(planner, f"Prefix{count}", directory)
-        stats = bounded_agda(["--safe", "-i", ROOT / "src", "-i", directory, target], directory / "check.log")
+        stats = bounded_agda(["--safe", "-i", ROOT, "-i", directory, target], directory / "check.log")
         report["stages"].append({"stage": f"original-prefix-{count}", "wire_rows": count, **stats})
         (out / "diagnosis.json").write_text(json.dumps(report, indent=2) + "\n")
         print(f"prefix-{count}: exit={stats['exit_code']}, sampled peak RSS={stats['peak_sampled_rss_kib'] / 1024:.1f} MiB", flush=True)
@@ -726,7 +727,7 @@ def diagnose(raw, out):
             raise ValueError("bounded prefix check failed; no larger check started")
     original_heap, original_rss = HEAP_LIMIT, RSS_LIMIT_KIB
     try:
-        target = ROOT / "src/Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeCheckTests.agda"
+        target = ROOT / "Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeCheckTests.agda"
         RSS_LIMIT_KIB = 32 * 1024
         stats = bounded_agda(["--safe", target], out / "rss-guard-control.log")
         if stats["budget_failure"] != "RSS budget exceeded":
@@ -788,10 +789,10 @@ def main():
                   + (" (identical supplied schedule and wire history)" if reused else ""), flush=True)
     if not checks:
         raise ValueError("no captures found")
-    sources = [Path(__file__), ROOT / "src/Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeCheck.agda",
-               ROOT / "src/Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeCertificates.agda"]
-    sources += [ROOT / "src/Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeInstance.agda",
-                ROOT / "src/Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeCheckTests.agda"]
+    sources = [Path(__file__), ROOT / "Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeCheck.agda",
+               ROOT / "Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeCertificates.agda"]
+    sources += [ROOT / "Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeInstance.agda",
+                ROOT / "Cardano_network/Replay/LeiosNotifyPipeLookahead/RuntimeCheckTests.agda"]
     report = {"baseline_commit": "e8565021", "agda": subprocess.check_output(["agda", "--version"], text=True).strip(),
               "source_hashes": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sources},
               "certified_captures": len(checks), "unique_certificates": len(cache), "checks": checks,

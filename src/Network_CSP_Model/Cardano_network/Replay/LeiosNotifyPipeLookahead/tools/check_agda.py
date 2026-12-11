@@ -8,23 +8,22 @@ from pathlib import Path
 import subprocess
 
 HERE = Path(__file__).resolve().parent
-# The Agda library marker anchors all paths to the repository root.
-ROOT = next(parent for parent in HERE.parents
-            if (parent / "src/csp-ptree.agda-lib").is_file())
+# The tracked Agda library marker anchors all paths to the library root.
+ROOT = next(p for p in HERE.parents if (p / "cardano-network-csp.agda-lib").is_file())
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("modules", nargs="+", help="Agda module paths relative to src/")
+    parser.add_argument("modules", nargs="+", help="Agda module paths relative to the library root")
     parser.add_argument("--out", required=True, type=Path, help="artifact directory outside the repository")
     args = parser.parse_args()
     out = args.out.resolve()
     if out.is_relative_to(ROOT):
         parser.error("checking artifacts must stay outside the repository")
-    modules = [(ROOT / "src" / name).resolve() for name in args.modules]
-    if any(not path.is_relative_to(ROOT / "src") or path.suffix != ".agda" or not path.is_file()
+    modules = [(ROOT / name).resolve() for name in args.modules]
+    if any(not path.is_relative_to(ROOT) or path.suffix != ".agda" or not path.is_file()
            for path in modules):
-        parser.error("each module must be an existing .agda file under src/")
+        parser.error("each module must be an existing .agda file under the library root")
     spec = importlib.util.spec_from_file_location("bounded_certificates", HERE / "certify.py")
     runner = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(runner)
@@ -38,9 +37,9 @@ def main():
         "checks": [],
     }
     for path in modules:
-        name = str(path.relative_to(ROOT / "src"))
+        name = str(path.relative_to(ROOT))
         log = out / (name.replace("/", "__") + ".log")
-        stats = runner.bounded_agda(["--safe", "-i", ROOT / "src", path], log)
+        stats = runner.bounded_agda(["--safe", "-i", ROOT, path], log)
         report["checks"].append({"module": name, "log": str(log), **stats})
         (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
         print(f"{name}: exit {stats['exit_code']}, sampled RSS {stats['peak_sampled_rss_kib'] / 1024:.1f} MiB",
