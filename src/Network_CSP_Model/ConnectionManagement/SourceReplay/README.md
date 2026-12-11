@@ -290,7 +290,7 @@ It checks the complete map before release: self is `OutboundDup Ticking`, the
 other peer is `InboundIdle Duplex`. No CM entry or state variable is injected.
 The same configured hard limit is passed to inbound admission.
 
-| Case | Hard limit | Selected victim | Result after release and victim cleanup |
+| Case | Hard limit | Selected victim | Map after release and victim removal |
 | --- | --- | --- | --- |
 | Surviving self | 1 | Other peer | Self remains `OutboundDup Ticking`; other is removed |
 | Self-pruning control | 1 | Self | Self is removed; other remains inbound-idle |
@@ -300,8 +300,10 @@ All three calls return `OperationSuccess (OutboundDupSt Ticking)`, describing th
 pre-release abstract state. The test checks success separately from the resulting
 map and asserts the exact pruning event: both candidates, one victim, one requested
 prune. The capacity control asserts that there was no pruning event. It waits up
-to 10 simulated seconds for victim cleanup rather than assuming cancellation
-delivery joins the handler.
+to 10 simulated seconds for the map to reach the expected state (victim removed).
+CM publishes that map before its cleanup finishes (for example before
+`traceCounters`), so the test does not show that the victim's handler or finalizer
+completed; that would need a handler-result check.
 
 This reproduces the source mismatch in `Core.hs:1903–1939`: the over-limit branch
 discards `pruneSelf` and never writes the prospective inbound-idle state for a

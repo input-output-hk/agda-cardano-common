@@ -127,7 +127,7 @@ index 0000000..3c33ce8
 +      Connected actualOther _ _ <- includeInboundConnection cm limit other otherKey
 +      before <- atomically $ CS.getConnMap <$> readState cm
 +      result <- releaseOutboundConnection cm selfKey
-+      -- Wait for the cancelled handler's finalizer, not just throwTo delivery.
++      -- Wait until the victim leaves the CM map; this does not show its handler finished cleanup.
 +      after <- timeout 10 $ atomically $ do
 +        states <- CS.getConnMap <$> readState cm
 +        check (states == expectedAfter)
