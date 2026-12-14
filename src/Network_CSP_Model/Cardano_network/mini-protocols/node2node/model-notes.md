@@ -471,8 +471,8 @@ complete proof.
 
 ## 5. Typechecking a peer module
 
-Run from the repository root. Agda checks imports transitively.
+Run from the library root (`src/Network_CSP_Model`). Agda checks imports transitively.
 
 ```
-cd src && agda Cardano_network/mini-protocols/node2node/ChainSync.agda
+agda Cardano_network/mini-protocols/node2node/ChainSync.agda
 ```

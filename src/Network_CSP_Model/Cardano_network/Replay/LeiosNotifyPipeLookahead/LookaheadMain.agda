@@ -81,14 +81,16 @@ usageText =
   "  Session identity is node/connection/generation/protocol/role. Both local roles\n" ++
   "  and both endpoint logs count separately. Connection cleanup needs no Quit/Done.\n" ++
   "\n" ++
-  "Raw Notify batch (from repository root; OUT must be new):\n" ++
-  "  TOOLS=src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools\n" ++
+  "Raw Notify batch (from src/Network_CSP_Model; OUT must be new):\n" ++
+  "  TOOLS=Cardano_network/Replay/LeiosNotifyPipeLookahead/tools\n" ++
   "  python3 -I -B \"$TOOLS/capture_batch.py\" --raw node.log --checker /tmp/leiosnotify-replay-build/LookaheadMain --out /tmp/notify-results --observation driver-log --assume-fresh --timeout 60 --heap 512M\n" ++
-  "  Batch writes summary.json, results.jsonl, sessions/ and any matched pairs/.\n" ++
+  "  Batch writes summary.json, results.jsonl, pair-candidates.jsonl, sessions/\n" ++
+  "  and any pairs/.\n" ++
   "  It uses NewMux/Done boundaries and requires host fields. For handshake/cleanup\n" ++
   "  captures use normalize_logs.py --connection-lifecycle and check selected files.\n" ++
-  "  Batch pairs literal reversed addresses at different hosts with matching local\n" ++
-  "  generation labels; verify those labels denote the same real connection.\n" ++
+  "  Only pairs declared with --pairs FILE run paired. Inferred candidates (literal\n" ++
+  "  reversed addresses, equal generation labels) are listed unchecked in\n" ++
+  "  pair-candidates.jsonl; verify a pair is one real connection before declaring it.\n" ++
   "  It runs generic callbacks (servers under both contracts), not node-policy modes.\n" ++
   "\n" ++
   "Normalized example (one shell command):\n" ++
@@ -110,7 +112,7 @@ usageText =
   "Help: LookaheadMain --help | LookaheadMain -h (exit 0; no verdict tag).\n" ++
   "No arguments or invalid arguments print invalid-input plus this help (exit 2).\n" ++
   "Build with GHC -rtsopts for runner heap caps (+RTS -M512M -RTS).\n" ++
-  "Full examples, builds and pairing: src/Cardano_network/Replay/USAGE.md\n"
+  "Full examples, builds and pairing: Cardano_network/Replay/USAGE.md\n"
 
 -- Unsupported contracts and forms retain the tagged invalid-input exit.
 usage : IO {0ℓ} (⊤ {0ℓ})

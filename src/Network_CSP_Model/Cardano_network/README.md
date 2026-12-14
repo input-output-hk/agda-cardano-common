@@ -180,13 +180,13 @@ Two executables (`Main.agda` and `LeiosNotifyPipeLookahead/LookaheadMain.agda`) 
 
 ## Typechecking
 
-Run from the repository root.
+Run from the library root (`src/Network_CSP_Model`).
 
 ```
-cd src && agda Cardano_network/FourNode/FourNodeDiamond.lagda.md
+agda Cardano_network/FourNode/FourNodeDiamond.lagda.md
 ```
 
-Any module's imports are checked transitively. All modules use `{-# OPTIONS --guardedness #-}`; there is no `NON_TERMINATING`. Build artefacts go to `src/_build/`.
+Any module's imports are checked transitively. All modules use `{-# OPTIONS --guardedness #-}`; there is no `NON_TERMINATING`. Build artefacts go to `_build/` under the library root.
 
 ## Related documentation
 

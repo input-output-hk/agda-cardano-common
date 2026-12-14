@@ -19,10 +19,10 @@ lists its forms and exit codes and states the model scope, prefix semantics and
 raw-fidelity limitations. The legacy `Replay/Main.agda` is separate.
 
 Build `LookaheadMain` separately. Use a fresh disk-backed output directory;
-splitting generation and GHC avoids holding both heaps simultaneously. From
-`src/`, so that Agda picks up `csp-ptree.agda-lib` and its library
-dependencies (running from the repository root with `-i src` fails to find
-`Class.DecEq`):
+splitting generation and GHC avoids holding both heaps simultaneously. Run this
+and every command in this guide from the library root (`src/Network_CSP_Model`),
+so that Agda picks up `cardano-network-csp.agda-lib` and its library
+dependencies:
 
 ```sh
 LOOKAHEAD_BUILD=/var/tmp/leiosnotify-lookahead-build
@@ -53,7 +53,7 @@ assertions/paths with actual declarations, and supply normalized local or paired
 input in the existing grammar. Then use the bounded runner:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/replay_lookahead.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/replay_lookahead.py \
   --checker "$LOOKAHEAD_BUILD/LookaheadMain" --manifest /path/to/manifest.json
 ```
 
@@ -69,9 +69,9 @@ neither opens captures nor executes the checker.
 Lightweight isolated checks and the compiled-CLI regression suite are:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/lookahead_manifest.py --selftest
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/replay_lookahead.py --selftest
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/test_lookahead_cli.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/lookahead_manifest.py --selftest
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/replay_lookahead.py --selftest
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/test_lookahead_cli.py \
   --binary "$LOOKAHEAD_BUILD/LookaheadMain" --out /tmp/new-lookahead-cli-regressions
 ```
 
@@ -92,7 +92,7 @@ selectors, canonical maps and limits. Normalize each explicitly selected endpoin
 into a new output directory, retaining raw originals:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/lookahead_raw.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/lookahead_raw.py \
   normalize --raw /captures/client.log --selector /work/client-selector.json \
   --out /work/client
 ```
@@ -120,7 +120,7 @@ and set `detailedMap` to its `map.jsonl`. Detailed-map paths resolve relative
 to the bindings file. Then run:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/replay_raw_lookahead.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/replay_raw_lookahead.py \
   --checker "$LOOKAHEAD_BUILD/LookaheadMain" \
   --manifest /work/replay-manifest.json --raw-bindings /work/raw-bindings.json
 ```
@@ -146,10 +146,10 @@ not a formal proof about Python, a lossless logger or the deployed implementatio
 Run the new controls with:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_preflight.py --selftest
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/test_lookahead_raw.py
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/test_replay_raw_lookahead.py
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/test_replay_raw_lookahead.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_preflight.py --selftest
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/test_lookahead_raw.py
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/test_replay_raw_lookahead.py
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/test_replay_raw_lookahead.py \
   --binary "$LOOKAHEAD_BUILD/LookaheadMain"
 ```
 
@@ -179,7 +179,7 @@ reports it as `model-undetermined` with exit class 4 and no protocol verdict.
 `capture_batch.py` replays every Notify session of a multi-host raw capture:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_batch.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_batch.py \
   --raw /captures/all-hosts.log --checker "$LOOKAHEAD_BUILD/LookaheadMain" \
   --out /var/tmp/new-batch-dir --observation driver-log-no-request-votes \
   --assume-fresh [--pairs pairs.json] [--timeout 60] [--heap 512M]
@@ -253,7 +253,7 @@ address and port (`conn-<address>-<port>.csv`, columns `at,protocol,direction,ms
 ebSlot,ebHash,ebBodySize,ebBytesSize,rbHash,voterId,nVotes`):
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/csv_capture_batch.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/csv_capture_batch.py \
   CAPTURE_DIR /var/tmp/new-batch-dir --checker "$LOOKAHEAD_BUILD/LookaheadMain" \
   (--assume-fresh | --split-only) \
   [--timeout 600] [--heap 2G] [--only 'conn-*.csv'] [--split-silence 30]

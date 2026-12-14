@@ -2,7 +2,8 @@
 
 Start with the [replay usage guide](USAGE.md) for builds, raw-log preparation,
 session lifecycles, pairing and verdicts. Both executables also provide
-`--help` and `-h` with commands and examples.
+`--help` and `-h` with commands and examples. Commands in this README run from
+the library root (`src/Network_CSP_Model`).
 
 Two executables check normalized mini-protocol logs against first-order
 session specifications with protocol-specific PTree bridges. Fetch's local
@@ -337,7 +338,7 @@ fails.
 ```sh
 Main --paired-blockfetch PAIR.txt [K_BF]
 Main --paired-txsubmission2 PAIR.txt [K_TS]
-python3 -I src/Cardano_network/Replay/LogProcessing/paired_sessions.py manifest.json PAIR.txt
+python3 -I Cardano_network/Replay/LogProcessing/paired_sessions.py manifest.json PAIR.txt
 ```
 
 **Both are certified first-order paired checkers.** BlockFetch bounds the client
@@ -393,7 +394,7 @@ Fetch's exact-field composed bridge remains open.
 ```sh
 Main --paired-notify PAIR.txt [K_NOTIFY]
 Main --paired-fetch PAIR.txt [K_FETCH]
-python3 -I src/Cardano_network/Replay/LogProcessing/paired_sessions.py manifest.json PAIR.txt
+python3 -I Cardano_network/Replay/LogProcessing/paired_sessions.py manifest.json PAIR.txt
 ```
 
 **Default capacities: Notify 1, Fetch client 150.** Notify uses bounded credits
@@ -421,7 +422,7 @@ provides both for its explicitly stated native instance.
 
 ```sh
 Main --paired-chainsync PAIR.txt [K_CS]
-python3 -I src/Cardano_network/Replay/LogProcessing/chainsync_pair.py manifest.json PAIR.txt
+python3 -I Cardano_network/Replay/LogProcessing/chainsync_pair.py manifest.json PAIR.txt
 ```
 
 The manifest explicitly identifies the connection, session and both local
@@ -827,7 +828,7 @@ the same proved projection equivalence as Fetch-only interleaving.
 Compile `Main.agda` as described below, then run:
 
 ```sh
-python3 -I src/Cardano_network/Replay/LogProcessing/normalize_logs.py LOG /tmp/leios-mixed
+python3 -I Cardano_network/Replay/LogProcessing/normalize_logs.py LOG /tmp/leios-mixed
 /tmp/leios-replay-build/Main --interleaved /tmp/leios-mixed/interleaved.txt 4
 /tmp/leios-replay-build/Main --notify /tmp/notify-session.txt
 ```
@@ -874,23 +875,23 @@ existing Fetch decision/product tests and both Fetch bridge endpoints, adapter
 selftests, and compiled CLI integration tests:
 
 ```sh
-python3 -I src/Cardano_network/Replay/LogProcessing/normalize_logs.py --selftest
-python3 -I src/Cardano_network/Replay/LogProcessing/test_notify_replay.py /tmp/leios-replay-build/Main
+python3 -I Cardano_network/Replay/LogProcessing/normalize_logs.py --selftest
+python3 -I Cardano_network/Replay/LogProcessing/test_notify_replay.py /tmp/leios-replay-build/Main
 ```
 
 ## Run (Fetch-only normalization)
 
-From `src/`, compile outside the repository:
+Compile outside the repository:
 
 ```sh
 agda --compile --compile-dir=/tmp/leios-replay-build Cardano_network/Replay/Main.agda
 ```
 
-From the repository root, normalize one node's raw log and check the single
+Normalize one node's raw log and check the single
 interleaved stream:
 
 ```sh
-python3 -I src/Cardano_network/Replay/LogProcessing/normalize_logs.py --fetch-only LOG /tmp/leios-replay-log
+python3 -I Cardano_network/Replay/LogProcessing/normalize_logs.py --fetch-only LOG /tmp/leios-replay-log
 /tmp/leios-replay-build/Main --interleaved /tmp/leios-replay-log/interleaved.txt 4
 ```
 
@@ -950,7 +951,6 @@ synchronisation requires a stronger model and additional bridge proofs.
 ## Verification
 
 ```sh
-cd src
 agda Cardano_network/Replay/LeiosFetchInterleavedTests.agda
 agda Cardano_network/Replay/LeiosNotifyTests.agda
 agda Cardano_network/Replay/LeiosNotifyPipelineTests.agda
@@ -958,10 +958,10 @@ agda --safe Cardano_network/Replay/LeiosNotifyBridgeTests.agda
 agda Cardano_network/Replay/Main.agda
 ```
 
-From the repository root:
+Adapter selftest:
 
 ```sh
-python3 -I src/Cardano_network/Replay/LogProcessing/normalize_logs.py --selftest
+python3 -I Cardano_network/Replay/LogProcessing/normalize_logs.py --selftest
 ```
 
 The lookahead checker has its own validation roots and CLI suite; see

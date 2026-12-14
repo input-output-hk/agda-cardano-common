@@ -5,6 +5,7 @@ deployed configurations or decide protocol compatibility. For an existing
 capture that was taken with RequestNext and Votes silenced, skip the preflight
 and replay it under the `driver-log-no-request-votes` observation; see
 [the tools guide](../README.md#silenced-observation-and-capture-batch-replay).
+Commands in this guide run from the library root (`src/Network_CSP_Model`).
 
 ## A concrete configuration finding
 
@@ -74,10 +75,10 @@ preflight; do not reconstruct omitted requests or deduplicate identical messages
    other unrelated Notify sessions:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_preflight.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_preflight.py \
   /path/to/client.log --expect-role client --host client-node \
   --connection '127.0.0.1:3001 127.0.0.1:3002'
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_preflight.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_preflight.py \
   /path/to/server.log --expect-role server --host server-node \
   --connection '127.0.0.1:3002 127.0.0.1:3001'
 ```
@@ -135,7 +136,7 @@ host=None, connection=None, limits=None)` returns the report or raises the share
 Run the isolated controls with:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_preflight.py --selftest
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_preflight.py --selftest
 ```
 
 Twenty embedded controls and five CLI controls pass. A final

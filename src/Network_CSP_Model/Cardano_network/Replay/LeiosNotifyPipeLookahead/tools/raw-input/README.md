@@ -76,13 +76,13 @@ selector matching no rows fails rather than silently producing an empty check.
 
 ## Normalize and verify
 
-From the repository root, with an explicit selector file:
+From the library root (`src/Network_CSP_Model`), with an explicit selector file:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/lookahead_raw.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/lookahead_raw.py \
   normalize --raw /path/to/node.jsonl --selector /path/to/selector.json \
   --out /tmp/new-notify-endpoint
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/lookahead_raw.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/lookahead_raw.py \
   verify --raw /path/to/node.jsonl --selector /path/to/selector.json \
   --normalized /tmp/new-notify-endpoint/local.txt \
   --source-map /tmp/new-notify-endpoint/local.src \
@@ -146,7 +146,7 @@ Exit 4 must never be promoted to protocol rejection.
 ## Validation and remaining obligations
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/test_lookahead_raw.py
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/raw-input/test_lookahead_raw.py
 ```
 
 The synthetic regressions cover all eight kinds, both agencies, optional

@@ -360,8 +360,10 @@ replies. It cannot check request credit, pipelining depth, notification/request
 counts, Votes or payload-level request/reply matching.
 
 On the October 29 capture, all 2,221 local sessions and all 159 literal pairs are
-`accepted-prefix` under both server contracts. That uniform acceptance is weak
-conformance evidence; only constructed controls demonstrate
+`accepted-prefix` under both server contracts. Those pairs were inferred by the
+older batch pairing, not declared by an operator; `capture_batch.py` now checks
+only pairs declared with `--pairs` and lists inferred ones as unchecked candidates.
+That uniform acceptance is weak conformance evidence; only constructed controls demonstrate
 discrimination. The capture contains neither Canceled before Quit nor a
 notification after a post-Quit Canceled, so it does not exercise the
 generic/node distinction. Replaying fresh captures under full observation
@@ -422,7 +424,7 @@ behavior.
 
 ## Validation
 
-Run from `src/`, one Agda process at a time and with a heap cap
+Run from the library root (`src/Network_CSP_Model`), one Agda process at a time and with a heap cap
 (`+RTS -M<n>G -RTS`). Source models and PTrees:
 
 ```sh
@@ -460,12 +462,12 @@ Every other `*Tests.agda` module in this directory is also a standalone root.
 `tools/check_agda.py` runs roots serially with the replay runner's resource
 limits. Build `LookaheadMain` with the two-stage command in
 [tools/README.md](tools/README.md#normalized-lookahead-cli-and-manifest-runner),
-then from the repository root:
+then:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/test_lookahead_cli.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/test_lookahead_cli.py \
   --binary "$LOOKAHEAD_BUILD/LookaheadMain" --out /var/tmp/lookahead-cli-check
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_batch.py --selftest
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/capture_batch.py --selftest
 ```
 
 Recorded results: at `7b1c0099` all seven silenced, report and bounded roots

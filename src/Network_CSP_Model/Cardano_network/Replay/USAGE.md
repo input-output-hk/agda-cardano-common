@@ -3,7 +3,8 @@
 Both executables accept **normalized traces**, not raw JSON. `Main --help` and
 `LookaheadMain --help` provide standalone command references with defaults,
 preparation commands, examples and verdict meanings; `-h` also works.
-Run examples from the repository root unless stated otherwise.
+Run all commands from the library root (`src/Network_CSP_Model`, the folder
+holding `cardano-network-csp.agda-lib`).
 
 ## Choose a checker
 
@@ -20,10 +21,12 @@ deployed conformance. IO failures, timeouts and heap exhaustion are inconclusive
 
 ## Build outside the repository
 
-From `src/`, with the libraries from `csp-ptree.agda-lib` registered:
+Register `cardano-network-csp.agda-lib` and its dependencies `standard-library`,
+`standard-library-classes` and `csp-ptree` in `~/.config/agda/libraries`. The
+executables are written to the `--compile-dir` directories below
+(`/tmp/leios-replay-build/Main`, `/tmp/leiosnotify-replay-build/LookaheadMain`):
 
 ```sh
-cd src
 FETCH_BUILD=/tmp/leios-replay-build
 NOTIFY_BUILD=/tmp/leiosnotify-replay-build
 agda --compile --ghc-dont-call-ghc --compile-dir="$FETCH_BUILD" \
@@ -41,7 +44,6 @@ ghc --make -O -threaded -rtsopts -i"$NOTIFY_BUILD" \
   -main-is MAlonzo.Code.Cardano_network.Replay.LeiosNotifyPipeLookahead.LookaheadMain \
   "$NOTIFY_BUILD/MAlonzo/Code/Cardano_network/Replay/LeiosNotifyPipeLookahead/LookaheadMain.hs" \
   -o "$NOTIFY_BUILD/LookaheadMain" +RTS -M2G -RTS
-cd ..
 ```
 
 Separate generation and GHC compilation reduce peak memory. Use `-O` for large
@@ -55,7 +57,7 @@ journal-prefixed JSON and supervisor `message` wrappers. Do not sort timestamps
 or concatenate unrelated node logs into a single local replay.
 
 ```sh
-REPLAY=src/Cardano_network/Replay
+REPLAY=Cardano_network/Replay
 RAW=/path/to/node.log
 OUT=$(mktemp -d /tmp/mini-replay.XXXXXX)
 MAIN=/tmp/leios-replay-build/Main
@@ -198,12 +200,16 @@ For a capture with RequestNext and Votes enabled:
 ```sh
 python3 -I -B "$TOOLS/capture_batch.py" \
   --raw "$RAW" --checker "$LOOKAHEAD" --out "$OUT/notify" \
-  --observation driver-log --assume-fresh --timeout 60 --heap 512M
+  --observation driver-log --assume-fresh --timeout 60 --heap 512M \
+  --pairs /work/pairs.json
 cat "$OUT/notify/summary.json"
 ```
 
 The output directory must be new. Individual verdicts/diagnostics are in
 `results.jsonl`; checked inputs are retained in `sessions/` and any `pairs/`.
+Only pairs declared in the `--pairs` JSON list run paired; without it only
+local checks run. Inferred candidates are listed, unchecked, in
+`pair-candidates.jsonl`; a reviewed line from it can be copied into the list.
 The batch requires top-level host fields and uses NewMux/Done boundaries.
 For supervisor logs or handshake-based generations, normalize selected records
 with the normalizer and run the resulting local files explicitly:
@@ -342,7 +348,8 @@ protocol defaults as their local modes. For lookahead Notify:
 
 The helper preserves per-endpoint order and original source coordinates without
 imposing cross-node timestamp order. Missing remote logs cannot be reconstructed
-by mirroring local events. The batch helper matches literal reversed addresses
-at different hosts with equal generation labels; verify the labels' real meaning.
+by mirroring local events. The batch helper only proposes literal reversed
+addresses at different hosts with equal generation labels as candidates; it
+checks only pairs you declare after verifying the labels' real meaning.
 Check endpoints locally first and use bounded runners for paired search. A full
 history timeout remains inconclusive; an accepted shorter prefix does not replace it.

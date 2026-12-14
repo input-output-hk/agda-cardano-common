@@ -770,7 +770,7 @@ entry-to-shutdown, production-policy and Haskell/CSP-refinement boundaries.
 
 ## Validation
 
-Agda 2.8.0; run from `src/`:
+Agda 2.8.0; run commands in this section from the library root (`src/Network_CSP_Model`):
 
 ```sh
 agda --safe Cardano_network/Replay/LeiosNotifyPipeLookahead/NativeTests.agda
@@ -840,7 +840,7 @@ checks passed. Logs, the exit-code manifest, audit and dependency scan are under
 `/tmp/leiosnotify-lookahead-node-policy-20261103/`.
 
 T3.2 now has an isolated build of the unchanged pinned peers and drivers in
-[`src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools`](../../../Replay/LeiosNotifyPipeLookahead/tools/README.md).
+[`Cardano_network/Replay/LeiosNotifyPipeLookahead/tools`](../../../Replay/LeiosNotifyPipeLookahead/tools/README.md).
 Eight STM-controlled schedules pass five times each at GHC -N1 and -N2. Four
 wire histories are compared to `NodeDriverTests` witnesses by evaluating the
 pure `ExportFixtures.rendered` with Agda's DefaultCompute normalizer; all 40
@@ -882,10 +882,10 @@ node configuration, existing replay rule, or historical log verdict is changed.
 
 The two new conservation roots safely check all six new property/bridge/test
 modules and have strict zero-finding audits. They can be checked serially with
-the persistent bounded wrapper from the repository root:
+the persistent bounded wrapper:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/check_agda.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/check_agda.py \
   Cardano_network/Replay/LeiosNotifyPipeLookahead/ConservationTests.agda \
   Cardano_network/Replay/LeiosNotifyPipeLookahead/ConservationNativeTests.agda \
   --out /var/tmp/leiosnotify-conservation-checks
@@ -899,7 +899,7 @@ records exact source hashes and checking budgets.
 The nine T4.1.2 modules are checked with the same bounded wrapper:
 
 ```sh
-python3 -I -B src/Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/check_agda.py \
+python3 -I -B Cardano_network/Replay/LeiosNotifyPipeLookahead/tools/check_agda.py \
   Cardano_network/Replay/LeiosNotifyPipeLookahead/ShutdownTests.agda \
   Cardano_network/Replay/LeiosNotifyPipeLookahead/ShutdownNativeTests.agda \
   --out /var/tmp/leiosnotify-shutdown-checks

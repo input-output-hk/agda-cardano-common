@@ -147,10 +147,9 @@ These candidates are outside the models' scope.
 
 ## Typechecking
 
-From the repository root, run the commands below for one module at a time. Set `module` to `Acquire`, `AcquireWitness`, `AcquireLost`, `AcquireInvariant`, `Unservable`, `StopAtDepth`, or `StaleQueue`. The interface path shown is for Agda 2.8.0. Record the `Checking Cardano_network.LeiosFetchKernel.<Module>` line, exit code, and wall time for each check.
+From the library root (`src/Network_CSP_Model`), run the commands below for one module at a time. Set `module` to `Acquire`, `AcquireWitness`, `AcquireLost`, `AcquireInvariant`, `Unservable`, `StopAtDepth`, or `StaleQueue`. The interface path shown is for Agda 2.8.0. Record the `Checking Cardano_network.LeiosFetchKernel.<Module>` line, exit code, and wall time for each check.
 
 ```sh
-cd src
 module=AcquireWitness
 source_file="Cardano_network/LeiosFetchKernel/$module.agda"
 interface_file="_build/2.8.0/agda/Cardano_network/LeiosFetchKernel/$module.agdai"
@@ -436,7 +435,7 @@ In the upstream prehistory, `Q` successfully relays a valid `MsgLeiosBlockAnnoun
   - codecs, mux, the connection manager and peer selection;
   - a Haskell QuickCheck property.
 
-To typecheck, run these from `src/`, one at a time:
+To typecheck, run these from the library root, one at a time:
 
 ```
 agda +RTS -M12G -RTS --safe Cardano_network/LeiosFetchKernel/Decision/Conservation.agda

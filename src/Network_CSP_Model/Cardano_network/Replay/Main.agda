@@ -138,8 +138,8 @@ usage =
   "ignore client bounds. Notify bounds outstanding credits in the prototype model.\n" ++
   "Use LookaheadMain for implementation-lookahead Notify and silenced observations.\n" ++
   "\n" ++
-  "Raw-log preparation (from repository root; OUT must be new or empty):\n" ++
-  "  REPLAY=src/Cardano_network/Replay\n" ++
+  "Raw-log preparation (from src/Network_CSP_Model; OUT must be new or empty):\n" ++
+  "  REPLAY=Cardano_network/Replay\n" ++
   "  python3 -I -B \"$REPLAY/LogProcessing/normalize_logs.py\" node.log /tmp/replay-input\n" ++
   "  Main --interleaved /tmp/replay-input/interleaved.txt 150 1 100 300 4\n" ++
   "  For Fetch only: add --fetch-only to the normalizer.\n" ++
@@ -171,7 +171,7 @@ usage =
   "\n" ++
   "Help: Main --help | Main -h | Main (no arguments)\n" ++
   "Build with GHC -rtsopts for runner heap caps (+RTS -M512M -RTS).\n" ++
-  "Full examples, builds and pairing: src/Cardano_network/Replay/USAGE.md\n"
+  "Full examples, builds and pairing: Cardano_network/Replay/USAGE.md\n"
 
 -- Read, check and print one file.
 checkFile : ℕ → String → IO ⊤
