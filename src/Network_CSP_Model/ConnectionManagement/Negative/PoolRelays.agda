@@ -50,8 +50,12 @@ module Rules where
   no-normal-exit : step true (threadAct bodyExit) scheduled ≡ nothing
   no-normal-exit = refl
 
-  -- An early relays failure (seen by waitAny) exits before the owner cancels;
-  -- the later cancel is only waited for, with nothing left to deliver.
+  -- The relays thread fails on its own and publishes its result before the
+  -- inner callback returns (f1-f3). With the inner-return flag supplied
+  -- separately, a later cancel request preserves the published result and
+  -- leaves only the wait for the thread, with no cancellation to deliver.
+  -- Showing that waitAny observes the failure and starts unwinding the
+  -- callback would require a composed test.
   f1 : step false (threadAct beginFailure) scheduled ≡ just (relaysState (just bodyUnwinding) inside)
   f1 = refl
   f2 : step false (threadAct bodyExit) (relaysState (just bodyUnwinding) inside) ≡
