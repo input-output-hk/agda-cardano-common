@@ -196,16 +196,16 @@ breakBudget-init = refl
 -- the remaining R3 crux, the well-founded delivery descent over `μTot`).
 --
 -- This mirrors `Semantics.LTL.ClassicalDescent` but in the INTRO direction
--- (positive → classical) and on the WTrace `⟦_⟧ᵂ` layer.  ClassicalDescent's
--- descent (classical → positive) needed exactly one classical step,
--- `¬¬F⇒F`.  The INTRO direction needs the GENERAL certified `dne` (the SAME
--- campaign axiom, `Classical.dne`, from which `¬¬F⇒F` is itself certified —
--- NOT a fresh postulate): (i) to split the CLASSICAL `∨` confinement
--- `⟦ (G ¬brkG1) ∨ (G ¬brkG2) ⟧ᵂ` into the POSITIVE `⊎` group-selection
--- `walkPos` consumes (the ∨-split is genuinely not derivable from the
--- F-modality axiom alone), and (ii) to extract the positive `producedA` from
--- its double negation.  The `G → ⟦G⟧⁺` direction is CONSTRUCTIVE here because
--- the confinement subformulas `¬ atom brkGᵢ` are negations.
+-- (positive → classical) and on the WTrace `⟦_⟧ᵂ` layer. ClassicalDescent's
+-- descent (classical → positive) uses the postulates `¬¬F⇒F` and `⟦G⟧⇒⟦G⟧⁺`,
+-- both certified derivable from `Classical.dne`.
+--
+-- This introduction uses `Classical.dne` at two sites. `conf⊎` splits
+-- the classical confinement formula `⟦ (G ¬brkG1) ∨ (G ¬brkG2) ⟧ᵂ` into
+-- the positive `⊎` that selects a group for `walkPos`. `getProd` extracts
+-- the positive `producedA` from its double negation. The `G → ⟦G⟧⁺`
+-- direction is constructive here because the confinement subformulas
+-- `¬ atom brkGᵢ` are negations.
 --
 -- Parameterising over `walkPos` follows the `WalkConv` engine pattern
 -- (`absNoDiv` was delivered parameterised over `μτ`/`τreflect`, then those

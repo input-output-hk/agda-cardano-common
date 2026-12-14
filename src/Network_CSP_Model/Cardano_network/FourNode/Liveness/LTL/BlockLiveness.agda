@@ -18,13 +18,16 @@
 -- a `producedA b` on a confined trace is followed by `arrivedD b`.
 --
 -- SESSION-34: `blockLiveness⁺` is UNCONDITIONAL — NO premise module remains.
--- All three former scaffold premises are discharged: `tprog` (`TProg`, the
--- one sanctioned `dne`), `pcone` (SESSION-33, `PipeLocate.locate`), and
+-- All three former scaffold premises are discharged: `tprog` (`TProg`),
+-- `pcone` (SESSION-33, `PipeLocate.locate`), and
 -- `wprog` (SESSION-34, the break-liveness walk: on a confined trace the
 -- protected group's links never break, and an unbroken link's `△ break`
 -- offer refutes every terminal frame — `WalkBrkFire`/`WalkBrkLift`/
 -- `WalkUnbLocate`/`WalkDeliverB`/`WalkEngineB`).
 --
+-- The proof uses `Classical.dne` in `TProg.em`, `Walk.getProd` and
+-- `Walk.conf⊎`. It also uses `Semantics.LTL.ClassicalDescent.¬¬F⇒F` and
+-- `Semantics.LTL.Traces_Based.⟦G⟧⇒⟦G⟧⁺` through `descent-⊨`.
 -- 0 hole/meta.
 ------------------------------------------------------------------------
 

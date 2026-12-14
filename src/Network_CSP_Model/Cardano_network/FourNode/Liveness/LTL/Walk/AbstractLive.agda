@@ -14,9 +14,9 @@
 -- break offer carried in `Unb`, not by an enabledness premise) from
 -- `WalkUnbLocate.locateU` (`PipeLocate.locate` + the confined-group `Unb`
 -- fold, glued by the decode transport).  NO premise module remains.
--- (`pcone` went in SESSION-33 the same way — `PipeLocate.locate` replaced
--- `WalkLocate`'s premise; `tprog` is discharged in `TProg` via the one
--- sanctioned `dne`.)
+-- In SESSION-33, `PipeLocate.locate` discharged `WalkLocate`'s `pcone` premise.
+-- This assembly uses `Classical.dne` through `Walk.getProd` and `Walk.conf⊎`.
+-- The final LTL proof also uses `Classical.dne` through `TProg.em`.
 --
 -- 0 hole/meta.
 ------------------------------------------------------------------------

@@ -11,9 +11,9 @@
 --
 -- with `τ-progress t = (Σ t′. t ─[τ]─► t′) ⊎ (∀ {t′}. t ─[τ]─► t′ → ⊥)`
 -- (`Semantics.LTL.Convergence`).  This is a pure `P ⊎ ¬ P` instance at
--- `P = Σ t′. radec r ─[τ]─► t′` — the excluded middle, which the campaign
--- already uses via the `Classical.dne` postulate (the same postulate
--- `respondsᵂ-intro` / `descent-⊨` rest on).  Deriving `em = P ⊎ ¬ P` from
+-- `P = Σ t′. radec r ─[τ]─► t′`. The LTL proof also uses `Classical.dne`
+-- in the two helpers called by `Walk.respondsᵂ-intro`. Its `descent-⊨`
+-- step uses `¬¬F⇒F` and `⟦G⟧⇒⟦G⟧⁺`. Deriving `em = P ⊎ ¬ P` from
 -- `dne` and re-packaging the negative disjunct (its implicit-`{t′}` shape)
 -- closes `tprog` in one line.  No forward τ-inversion, no oracle-scale cone.
 ------------------------------------------------------------------------

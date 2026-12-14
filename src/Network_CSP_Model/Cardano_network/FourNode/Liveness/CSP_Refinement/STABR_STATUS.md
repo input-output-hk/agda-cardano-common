@@ -22,11 +22,11 @@ headlines of `LivenessProof` are unconditional:
 - `livenessSpec-un : LivenessSpec` — `∀ b → LSpec b true true ⊑FD (breakableSystemOf b ∖ hidden b)`
 - `livenessDivFree : ∀ b → DivergenceFree (breakableSystemOf b ∖ hidden b)`
 
-**WHAT REMAINS FOR THE PROJECT ON THIS ROUTE: NOTHING.**  No premise, no residual, no parked
-obligation is consumed anywhere in `LivenessProof`'s closure.  The two CLASSICAL SEAMS stay
-exactly as recorded below (`modA-transfer` and `¬-divergent→normal`, both certified from one
-`dne` in `CSP.Laws.ClassicalFromLEM`) — they are the route's only non-constructive content and
-they were never premises of it.  `LiveTokenExcl` §1b/§3's chain alignments and
+The `livenessSpec-un` proof uses `CSP.Laws.Bisim.DRCongruence.modA-transfer` and
+`Semantics.DRImpliesFD.¬-divergent→normal`. `livenessDivFree` uses only
+`CSP.Laws.Bisim.DRCongruence.modA-transfer`. `CSP.Laws.ClassicalFromLEM` certifies
+both postulates as `dne`-derivable. `Classical.dne` itself is an import dependency
+only for these CSP endpoints. `LiveTokenExcl` §1b/§3's chain alignments and
 `LiveCellOpen`'s `CellRdy` are the routes NOT taken; they stay parked, type-checked and
 consumer-free.  Everything below this block is HISTORY and is superseded in place where it
 states a premise count.
@@ -98,11 +98,9 @@ ChainSync CHANNEL invariant (`LiveChanCS`, T6b; joined T6c)).
   The real broken four-node diamond, hidden, never livelocks. This is the route's
   first unconditional result about the real system; its only inputs are `sysBisim`
   and the now-discharged lexicographic descent.
-  **PREMISE-FREE IS NOT POSTULATE-FREE** (say both in any publication): no premise
-  family of §1/§3 enters this headline, but its term path does consume ONE of the
-  two sanctioned dne-certified König seams — `DRCongruence.modA-transfer`, through
-  `cong-∖`'s `div→`. The other, `DRImpliesFD.¬-divergent→normal`, is NOT on this
-  path: it enters only the conditional headline, via `drbisim→⊑FD` in `abs⊑sys`.
+  Its sole postulate is `DRCongruence.modA-transfer`, through `cong-∖`'s
+  `div→` field. The `livenessSpec-un` refinement also uses
+  `DRImpliesFD.¬-divergent→normal` via `drbisim→⊑FD` in `abs⊑sys`.
 
 **Goal:** `LivenessSpec = ∀ b → LSpec b true true ⊑FD (breakableSystemOf b ∖ hidden b)`
 (`CSP_Refinement/Spec.lagda.md`, "THE SPECIFICATION" section) — the CSP failures–divergences
@@ -701,13 +699,11 @@ Link` label decoders), and `keptRecv⇒prod` off `LegInv`.
 4. **Estimate calibration law of this effort:** only reviewer-re-derived bands ever held;
    ~10 recorded claims proved false pre-spend (both "unbuildable" and "banked" claims have been
    wrong in both directions). Re-derive every number and anchor at point of use.
-5. **Classical seams — now REALISED, in `LivenessProof` and nowhere upstream of it:** the
-   transport consumes the two sanctioned dne-certified König postulates —
-   `DRImpliesFD.¬-divergent→normal` (`:69-73`, through `drbisim→⊑FD`) and
-   `DRCongruence.modA-transfer` (`:278-282`, through `cong-∖`'s `div→`/`div←`). Like the LTL
-   route, this route is not postulate-free. Note that `LiveNoDivH` deliberately avoided
-   `modA-transfer` upstream (its descent uses `div∖→modA` instead) and the hiding
-   congruence re-introduces it unavoidably at the last step. Restate in any publication.
+5. **Classical seams.** The hiding congruence uses `DRCongruence.modA-transfer`
+   in its `div→` and `div←` fields. The refinement transport also uses
+   `DRImpliesFD.¬-divergent→normal` through `drbisim→⊑FD`.
+   Upstream, the `LiveNoDivH` descent uses the constructive bridge `div∖→modA`.
+   See [the LTL audit](../LTL/BLOCKLIVENESS_STATUS.md) for the LTL endpoint's postulates.
 6. **Operational:** the decision ledger lives in gitignored `.superpowers/` on one machine (the
    committed record is the plans/specs + this file); the build depends on a warm `_build`
    (fresh clones pay cold heavy builds); one Phase-1 commit (`d651fcc`) carries a mislabelled

@@ -97,17 +97,17 @@ over `FourNode/Liveness/` hits ONLY `LTL/Archive/ChoiceMatchSpike.agda:222` and
 spikes' pragmas and in prose.  Neither spike is imported.  `AbstractLive`, `BlockLivenessProof`
 and `BlockLiveness` contain **zero** `module _ (…)` premise modules.  Endpoint `EXIT=0` at 20 s.)*
 
-- **0 hole, 0 unsolved meta, 0 `NON_TERMINATING`/`Sized`** in the closure.  The closure is
-  NOT postulate-free: it depends on the four `csp-ptree` postulates listed below.
+- **0 hole, 0 unsolved meta, 0 `NON_TERMINATING`/`Sized`** in the closure.
   `grep -rnE "^\s*postulate|\{! |NON_TERMINATING|Sized"` over `FourNode/Liveness/` hits ONLY the two
   harvest spikes `LTL/Archive/ChoiceMatchSpike`/`LTL/Archive/Route2Spike` (which also carry the only
   `--allow-unsolved-metas` pragmas) plus prose lines in this file; neither spike is imported.
-- **Postulates the closure depends on.**  The closure's classical base is EXACTLY these four
-  postulates:
-  {`Classical.dne`, `ClassicalDescent.¬¬F⇒F`, `Traces_Based.⟦G⟧⇒⟦G⟧⁺`,
-  `Traces_Based.¬G⇒F¬`} (the latter three certified LEM-derivable in
-  `ClassicalFromLEM`; all four are postulates).  Use-sites: `TProg` (tprog), `Walk` (`getProd`, `conf⊎`),
-  `descent-⊨`.  **The session-34 `wprog`-discharge chain uses NONE of it.**
+- **Postulates used by `blockLiveness⁺`.** `Classical.dne` is used in
+  `TProg.em`, `Walk.getProd` and `Walk.conf⊎`.
+  `Semantics.LTL.ClassicalDescent.¬¬F⇒F` and
+  `Semantics.LTL.Traces_Based.⟦G⟧⇒⟦G⟧⁺` are used through `descent-⊨`.
+- **Import closure.** It also includes `Semantics.LTL.Traces_Based.¬G⇒F¬`,
+  which is an import dependency only. `Semantics.LTL.ClassicalFromLEM`
+  certifies the three LTL-specific postulates as LEM-derivable.
 
 ---
 

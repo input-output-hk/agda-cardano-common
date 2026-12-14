@@ -187,14 +187,19 @@
 -- Deliberate, priced and roadmapped (STABR_STATUS §3), and still the gap between
 -- "theorem" and "the property, unconditionally".
 --
--- *** THE TWO CLASSICAL SEAMS ENTER HERE. ***  Like the LTL route (`Praos
--- BlockLiveness⁺`, whose closure depends on the `Classical`, `ClassicalDescent`
--- and `Traces_Based` postulates), THIS route is not postulate-free.  This module
--- is where the two seams below are consumed — by the transport chain below and
--- by nothing upstream of it.  (Its import closure also contains further
--- `csp-ptree` postulate modules: `ExtChoiceDivergence`, `FDTransfer`,
--- `HideDivergence`, `InterruptDivergence`, `ParallelDivergence`,
--- `ParallelRefusals`, `Classical` and `Traces_Based`.)
+-- *** THE TWO CLASSICAL SEAMS ENTER HERE. ***  The proof terms use these postulates.
+--
+--   · LTL `blockLiveness⁺` uses `Classical.dne` (in `TProg.em`, `Walk.getProd`
+--     and `Walk.conf⊎`), `Semantics.LTL.ClassicalDescent.¬¬F⇒F` and
+--     `Semantics.LTL.Traces_Based.⟦G⟧⇒⟦G⟧⁺` (both through `descent-⊨`).
+--   · CSP `livenessSpec-un` uses `CSP.Laws.Bisim.DRCongruence.modA-transfer`
+--     and `Semantics.DRImpliesFD.¬-divergent→normal`.
+--   · CSP `livenessDivFree` uses only `CSP.Laws.Bisim.DRCongruence.modA-transfer`.
+--
+-- The CSP import closure also includes postulates from `ExtChoiceDivergence`,
+-- `FDTransfer`, `HideDivergence`, `InterruptDivergence`, `ParallelDivergence`,
+-- `ParallelRefusals`, `Classical` and `Traces_Based`. These are import
+-- dependencies only for the CSP endpoints.
 --
 --   · `CSP.Laws.Bisim.DRCongruence.modA-transfer` (`:278-282`) — the classical
 --     König step "divergence-modulo-`A` transfers across `≈DR`", consumed by
@@ -206,8 +211,8 @@
 --     tree reaches a τ-normal form (stable or `ret`)", consumed by
 --     `drbisim→⊑FD` through `drbisim→fsim`'s `stab` field.
 --
--- Both are sanctioned repo postulates, each derivable from one `dne` and
--- certified in `CSP.Laws.ClassicalFromLEM`.  Restate this in any publication.
+-- `CSP.Laws.ClassicalFromLEM` certifies both CSP postulates as derivable
+-- from `dne`. The endpoints use the postulates through the transport lemmas above.
 --
 -- SHAPE.  The route's modules are parameterised by the produced block `blkA`,
 -- while `LivenessSpec` quantifies over it.  So the per-block work sits in the

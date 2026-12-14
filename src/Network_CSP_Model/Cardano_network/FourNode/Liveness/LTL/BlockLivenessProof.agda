@@ -29,9 +29,9 @@
 -- STALE-COMMENT FIX: `arrivedD` is NOT payload-agnostic on this branch — the
 -- `a ≡ b` conjunct was restored in SESSION-51 (`Spec.arrivedD`), and the
 -- payload-agnostic companion is the separate atom `arrivedD⁻`.
--- 0 hole/meta.  The closure depends on the postulates of `Classical`,
--- `ClassicalDescent` and `Semantics.LTL.Traces_Based` (reached upstream, e.g. via
--- `respondsᵂ-intro`/`descent-⊨`).
+-- The proof uses `Classical.dne` in `TProg.em`, `Walk.getProd` and `Walk.conf⊎`,
+-- and uses `Semantics.LTL.ClassicalDescent.¬¬F⇒F` and
+-- `Semantics.LTL.Traces_Based.⟦G⟧⇒⟦G⟧⁺` through `descent-⊨`.
 ------------------------------------------------------------------------
 
 open import Level using ( 0ℓ; Level )
@@ -163,8 +163,8 @@ respondsAtoD-BS b =
 -- THE SPINE — `BlockLiveness⁺`, PREMISE-FREE.  (`wprog` was discharged in
 -- SESSION-34 — `AbstractLive` now runs the break-liveness walk from
 -- `WalkEngineB`/`WalkDeliverB`/`WalkUnbLocate`; `pcone` went in SESSION-33
--- via `PipeLocate.locate`; `tprog` is `Praos.TProg` via the one sanctioned
--- `dne`.)
+-- via `PipeLocate.locate`. `TProg` supplies `tprog` using `Classical.dne`
+-- through its excluded-middle lemma `em`.)
 ------------------------------------------------------------------------
 
 -- breakableSystem ⊨ᵂ respondsAtoD b — the ≈DR transport of the abstract walk

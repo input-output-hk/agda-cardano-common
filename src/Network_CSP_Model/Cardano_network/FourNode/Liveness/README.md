@@ -141,6 +141,11 @@ throwaway pricing spike.
 
 - LTL endpoint: `Cardano_network.FourNode.Liveness.LTL.BlockLiveness` —
   `blockLiveness⁺ : BlockLiveness⁺`, premise-free, payload-exact.
+  The proof uses `Classical.dne` in `TProg.em`, `Walk.getProd` and
+  `Walk.conf⊎`, and uses `Semantics.LTL.ClassicalDescent.¬¬F⇒F` and
+  `Semantics.LTL.Traces_Based.⟦G⟧⇒⟦G⟧⁺` through `descent-⊨`.
+  The 149-module import closure also includes `Semantics.LTL.Traces_Based.¬G⇒F¬`
+  as an import dependency only. See [the LTL audit](LTL/BLOCKLIVENESS_STATUS.md).
 - SAFETY endpoint (S1, provenance at D):
   `Cardano_network.FourNode.Liveness.LTL.ProvenanceD` —
   `provenance⁺ : Provenance⁺` (`∀ blkA tr → □ᵗ (atom (provD blkA)) tr`, with
@@ -177,14 +182,8 @@ throwaway pricing spike.
   hidden b)`) and `livenessDivFree : ∀ b → DivergenceFree (breakableSystemOf b ∖ hidden b)`.
   **Both premise-free since the cellCp3 window** — `LivenessProof.At.Premises` is an EMPTY
   record, so the conditional form `livenessSpec` (kept, type unmoved) discharges outright.
-  Like the LTL route, this one is NOT postulate-free: two sanctioned seams on the term
-  path (`DRCongruence.modA-transfer`, `DRImpliesFD.¬-divergent→normal`), both certified
-  `dne`-derivable in `CSP.Laws.ClassicalFromLEM`, plus further `csp-ptree` postulate
-  modules in the import closure.  Detail in
-  `CSP_Refinement/STABR_STATUS.md`.
-- Transitive import closure (LTL endpoint): **149 modules**; NOT postulate-free — the closure depends
-  on exactly these `csp-ptree` postulates:
-  {`Classical.dne`, `Semantics.LTL.ClassicalDescent.¬¬F⇒F`,
-  `Semantics.LTL.Traces_Based.⟦G⟧⇒⟦G⟧⁺`, `Semantics.LTL.Traces_Based.¬G⇒F¬`};
-  zero holes, unsolved metas, `NON_TERMINATING` or `Sized` in the closure.
-- Full detail in `LTL/BLOCKLIVENESS_STATUS.md`.
+  `livenessSpec-un` uses `CSP.Laws.Bisim.DRCongruence.modA-transfer` and
+  `Semantics.DRImpliesFD.¬-divergent→normal`. `livenessDivFree` uses only
+  `CSP.Laws.Bisim.DRCongruence.modA-transfer`. `CSP.Laws.ClassicalFromLEM`
+  certifies both postulates as `dne`-derivable. `Classical.dne` itself is
+  an import dependency only for these CSP endpoints. See [the CSP status](CSP_Refinement/STABR_STATUS.md).
