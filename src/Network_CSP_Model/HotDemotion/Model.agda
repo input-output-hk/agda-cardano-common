@@ -117,12 +117,12 @@ afterTerm _    tx = waitEnv     -- TxSubmission2 outbound waits in StIdle for a 
 afterTerm _    lf = ready       -- LeiosFetch with nothing in flight stops at once
 afterTerm pre  ln = waitEnv     -- pre-PR: owes replies; only a Leios reply lets it proceed
 afterTerm post ln = needInt     -- post-PR: sends MsgQuit
--- The post-PR line assumes (i) on Terminate the client sends MsgQuit even with a full pipeline (the real
--- client pipelines to depth 100 and then blocks in `Collect Nothing`, which does not read the control var,
--- RESEARCH.md §3/§5; whether PR 2344 sends MsgQuit from there, CN2N:504-515, is unverified), and (ii) both
--- ends run PR 2344 (a pre-PR server does not know MsgQuit: protocol error, hence Cold).  It also
--- assumes that once MsgQuit has been sent the quit completes without any Leios reply (the server reads
--- MsgQuit ahead, cancels what it owes, sends MsgDone); this is assumed for pipelining depth 1 only.
+-- (i) At full depth the PR 2344 client checks control and waits for arrived > 0 in one STM transaction
+-- before Collect Nothing. Terminate wakes it to send pipelined MsgQuit (merge ef4aa80, head
+-- b6387df, LN:548-582 and CN2N:581-593 in RESEARCH.md §5). The pin 27fa649ff predates the PR.
+-- (ii) Both ends are assumed to run PR 2344 (a pre-PR server rejects MsgQuit, hence Cold).
+-- After MsgQuit, completion via drainThePipe and the server's MsgCanceled/MsgDone is separately
+-- assumed to require no Leios reply at pipelining depth 1 only.
 
 -- set one protocol's phase
 setP : Proto → PSt → (Proto → PSt) → (Proto → PSt)

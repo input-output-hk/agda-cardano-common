@@ -18,10 +18,12 @@ arriving, no Leios load":
 A standalone model in the style of `GovernorWedge/`: stdlib, `Process_Trees`, `CSP.Operators`,
 `Semantics.{LTS,Failures,LTL.*}` only. It does not import `Cardano_network`. Each hot
 mini-protocol is abstracted to its **termination behaviour after `Terminate`**. The
-LeiosNotify abstractions are modelling assumptions: pre-PR, once RequestNext has been sent
-to a silent server the client is stuck and cannot quit; post-PR, once MsgQuit has been sent
-the quit completes without any Leios reply (pipelining depth 1). A formal refinement link to
-a peer model is out of scope (see §8).
+pre-PR LeiosNotify client gets stuck after sending RequestNext to a silent server. At full
+depth the PR 2344 client reads the control message and waits for `arrived > 0` in one STM transaction
+before `Collect Nothing`. A `Terminate` update wakes that transaction and the client sends
+pipelined `MsgQuit` (RESEARCH.md §5). The model assumes both ends run PR 2344 and separately
+assumes the quit completes after `MsgQuit` without a Leios reply at pipelining depth 1 only.
+A formal refinement link to a peer model is out of scope (see §8).
 
 Not modelled: data content, the inbound governor (covered by `GovernorWedge/`), the
 established protocols beyond "they keep running" (assumed unaffected by a terminated
@@ -53,7 +55,7 @@ Each hot protocol, from the moment `demote` writes `Terminate`:
 | TxSubmission2 | waiting in `StIdle`: `txReq → ret TX` | `TxOut:131-145`, `TxCodec:84` |
 | LeiosFetch | `ret LF` (nothing in flight in the scenario) | `LDL:726-734` |
 | LeiosNotify, pre-PR | requests outstanding: `lnReply → (… → ret LN)`; no other way out | `LN:525-533`, `LN:214` |
-| LeiosNotify, post-PR | `quit → lnQuitDone → ret LN` (no environment event needed) | PR 2344 (modelling assumption) |
+| LeiosNotify, post-PR | `quit → lnQuitDone → ret LN` (no environment event needed) | RESEARCH.md §5 for `quit`, §2 assumption for completion |
 
 `Hot v = ChainSync ⦀ BlockFetch ⦀ TxSub ⦀ LeiosFetch ⦀ LeiosNotify v`, for `v ∈ {pre, post}`.
 
@@ -119,4 +121,4 @@ two postulates; D2b may import it).
   not traced (RESEARCH.md §5); D3 only shows the consequence if it does.
 - ChainSync's `StMustReply` limit (601–911 s) exceeds `deactivateTimeout` (300 s); the
   `Pol:27-28` comment ("269 s") is stale. Worth reporting upstream independently.
-- PR 2344's exact diff (time limits, depth, `CN2N:504-515`) was not available locally.
+- PR 2344 gives `StQuit` `longWait` (outside the untimed model) and `smallByteLimit`, keeps `StIdle`/`StBusy` at `waitForever`, and keeps pipeline depth at 100 (RESEARCH.md §5).

@@ -215,7 +215,7 @@ the peer is removed from `activePeers` but stays established (`AP:1054-1076`, `T
 - PeerSharing client: `PS:115-123` first-to-finish between a request and `Terminate -> return Nothing`; `PSCodec:159-160` `SingIdle = waitForever`, `SingBusy = longWait`.
 - Neither receives Terminate on hot→warm (`PSA:997-999` writes only the hot and warm vars).
 
-### LeiosNotify client (consensus leios-prototype)
+### LeiosNotify client (pre-PR consensus pin)
 - Protocol: `LN:178-179` `StateAgency StIdle = ClientAgency`, `StateAgency StBusy = ServerAgency`; messages `LN:159-176`
   (`MsgLeiosNotificationRequestNext : StIdle → StBusy`, four replies `StBusy → StIdle`, `MsgDone : StIdle → StDone`). No
   MsgQuit/MsgCanceled at this revision (grep finds neither in the consensus tree).
@@ -299,27 +299,43 @@ nothing to send (no announcements, offers or votes), LeiosFetch has no requests.
   which no longer holds at the pin (`CSCodec:53-60`).
 - TxSubmission2 depends on the remote's inbound side sending a blocking request; the outbound side cannot force it.
 
-### What PR 2344 changes (NOT in the local clones — no `MsgQuit`/`MsgCanceled` anywhere in consensus `27fa649ff`;
-description taken from this repo's model headers, not from upstream code)
-- From the pipelined LeiosNotify model header (since removed, commit 1dcf313) and `LeiosNotifyP.agda:28-47` (the user's port of
-  PR 2344 / cardano-blueprint PR 67 table): new `MsgQuit` (`StIdle → StQuit`) and `MsgCanceled` (`StBusy → StIdle`);
-  "The consensus-side client is PIPELINED: it may send MsgQuit while requests are still outstanding, and from then on it
-  IGNORES (does not deliver) the replies / MsgCanceled still owed for them, awaiting MsgDone. The network-side server READS AHEAD:
-  when MsgQuit arrives while it still owes replies, it answers every outstanding request with MsgCanceled and then sends MsgDone."
-- Inference: with this, LeiosNotify's exit no longer waits for Leios traffic. It needs about one round trip
-  (MsgQuit → n×MsgCanceled → MsgDone), and the ingress queue is empty when it returns (every owed reply is consumed). So
-  in the scenario above all hot protocols finish well within 300 s and the demotion ends **Warm**. What the pin gives
-  without the PR: a CSP model should let `StBusy` of LeiosNotify block forever and treat the end of the deactivate wait as an
-  external timeout event leading to `Mux.stop`/Cold.
-- Not verified here: the exact upstream PR diff (whether it also changes `timeLimitsLeiosNotify`, the pipelining depth, or
-  `CN2N:504-515` to issue MsgQuit on Terminate). Check the PR itself before citing those details.
+### What PR 2344 changes
+
+The full-pipeline path was checked against the diff for PR 2344, merged into `leios-prototype` on
+2026-10-09 as `ef4aa801189ad9be68283256c139e67e60dec77a`. The line numbers below are at PR head
+`b6387df`. The consensus pin `27fa649ff` predates the PR and has neither `MsgQuit` nor `MsgCanceled`.
+[Merged PR 2344](https://github.com/IntersectMBO/ouroboros-consensus/pull/2344).
+
+- The protocol adds `MsgQuit` (`StIdle → StQuit`) and `MsgCanceled` (`StBusy → StIdle`).
+  [`LN:208-211`](https://github.com/IntersectMBO/ouroboros-consensus/blob/b6387df9cf34e0e51ba329e21686369a80e50f1a/ouroboros-consensus/src/ouroboros-consensus/LeiosDemoOnlyTestNotify.hs#L208-L211).
+- `timeLimitsLeiosNotify` adds `SingQuit -> longWait` and keeps `StIdle` and `StBusy` at `waitForever`.
+  The model is untimed, so `longWait` is outside it. `byteLimitsLeiosNotify` adds
+  `SingQuit -> smallByteLimit`. No hunk changes the definition of `leiosNotifyPipelineDepth`, so it
+  stays at 100 (§3).
+  [`LN:251-254`](https://github.com/IntersectMBO/ouroboros-consensus/blob/b6387df9cf34e0e51ba329e21686369a80e50f1a/ouroboros-consensus/src/ouroboros-consensus/LeiosDemoOnlyTestNotify.hs#L251-L254), [`LN:243-246`](https://github.com/IntersectMBO/ouroboros-consensus/blob/b6387df9cf34e0e51ba329e21686369a80e50f1a/ouroboros-consensus/src/ouroboros-consensus/LeiosDemoOnlyTestNotify.hs#L243-L246).
+- The wiring passes `controlMessageSTM` as part of the STM action `checkDone`, with `Terminate`
+  returning `Left ()`. The client's `go` runs `checkDone` inside `atomically`. At full depth on the
+  `Right` branch, that same transaction waits for `arrived > 0` before returning `Collect Nothing`.
+  The receiver increments `arrived` after handling a reply, and `collectOne` decrements it (`LN:586,623`).
+  A `Terminate` update wakes the waiting transaction, which takes the `Left` branch and yields
+  pipelined `MsgQuit` while requests are outstanding (`LN:553-565`).
+  [`CN2N:581-593`](https://github.com/IntersectMBO/ouroboros-consensus/blob/b6387df9cf34e0e51ba329e21686369a80e50f1a/ouroboros-consensus-diffusion/src/ouroboros-consensus-diffusion/Ouroboros/Consensus/Network/NodeToNode.hs#L581-L593), [`LN:548-582`](https://github.com/IntersectMBO/ouroboros-consensus/blob/b6387df9cf34e0e51ba329e21686369a80e50f1a/ouroboros-consensus/src/ouroboros-consensus/LeiosDemoOnlyTestNotify.hs#L548-L582).
+- After sending `MsgQuit`, the client uses `drainThePipe` to collect pending replies and awaits
+  `MsgDone` (`LN:626-634`). The model assumes both ends run PR 2344. It separately assumes that the
+  server reads `MsgQuit` ahead, cancels outstanding requests and sends `MsgDone`, so the quit completes
+  without a Leios reply at pipelining depth 1 only.
+- At the pre-PR pin, a CSP model should let `StBusy` of LeiosNotify block forever and treat the
+  end of the deactivate wait as an external timeout event leading to `Mux.stop`/Cold.
+- **Inference (server code unchecked).** The post-PR exit should take about one round trip
+  (`MsgQuit` → `MsgCanceled` for each outstanding request → `MsgDone`), so the demotion ends
+  **Warm** in the scenario above.
 
 ---
 
 ## 6. Reusable pieces in `Network_CSP_Model`
 
-- The MsgQuit/MsgCanceled LeiosNotify peer models were removed from the library in commit 1dcf313; HotDemotion states
-  their facts as modelling assumptions instead (README, DESIGN §2).
+- The MsgQuit/MsgCanceled LeiosNotify peer models were removed from the library in commit 1dcf313.
+  See §5 for the PR source and README §2 for the modelling assumptions.
 - `Cardano_network/MediumEquivA` + `NetCommon` breakable media (`break` in `Net`): a ready model for `Mux.stop`/connection
   close (= Cold).
 - `Cardano_network/Terminable/` (`NetT`, `NetworkT` `CopyT … □ mdone → SKIP`, `FourNodeDiamondTerminable`): per-instance
@@ -330,5 +346,5 @@ description taken from this repo's model headers, not from upstream code)
   and `Wedged.agda`'s "Blocked survives every step" are directly reusable lemmas/patterns. Its citation key matches this note's.
 
 Not found / ambiguous:
-- PR 2344 code (not in local consensus clone); typed-protocols commit `9b4627221a` (not in local clone).
+- typed-protocols commit `9b4627221a` (not in local clone).
 - Whether the remote TxSubmission inbound (V2 logic) can keep the outbound side in `StIdle` indefinitely was not traced.

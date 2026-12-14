@@ -4,8 +4,8 @@
 -- always still end Warm (D2a), and with the timeout removed it always does, within 12 moves
 -- (D2b and the bound).  As in PrePR, traces are arbitrary `t : List (Event√ U)` (√-ended ones
 -- via `Sys-anyTrace`), so the trace bound is 13 = 12 moves plus the final √; Steps entries are
--- `((X , ch) , a)` pairs.  All of D2 rests on the LeiosNotify abstraction `afterTerm post ln`
--- and its assumptions (Model.agda, README §2).
+-- `((X , ch) , a)` pairs. PR 2344 supports sending MsgQuit at full depth (RESEARCH.md §5).
+-- D2 assumes both ends run the PR and quit completes after MsgQuit without a Leios reply at depth 1.
 module HotDemotion.PostPR where
 
 open import Level using (Lift) renaming (zero to lzero; suc to lsuc)

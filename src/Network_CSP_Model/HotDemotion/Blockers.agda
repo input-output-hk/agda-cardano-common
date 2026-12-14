@@ -250,8 +250,8 @@ post-noBlock-nearlyWarm =
 
 -- D4: two modes that differ only in the LeiosNotify variant (blocks and txReqs on, no Leios load, no
 -- timeout): before the PR no run reaches Warm, after it every maximal run does.  The post-PR half holds
--- under README §2's LeiosNotify assumptions (MsgQuit sent on Terminate even with a full pipeline; both
--- ends run PR 2344).
+-- under README §2's assumptions that both ends run PR 2344 and quit completes after MsgQuit without
+-- a Leios reply at depth 1. The full-pipeline send is supported by the PR source (RESEARCH.md §5).
 contrast : (∀ {w s} → Steps (Pre true true false) st₀ w s → gph s ≢ warmD)
          × ((tr : Trace U (Sys (Post true true false))) → ◇ᵗ (atom WarmFired) tr)
 contrast = pre-neverWarm , post-warmLTL

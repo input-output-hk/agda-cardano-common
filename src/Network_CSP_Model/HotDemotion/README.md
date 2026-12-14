@@ -24,17 +24,23 @@ proves the two agree on traces.
 - **Environment flags** (`Mode`): `blocks` (a Praos header arrives for ChainSync), `txReqs` (the remote
   sends a blocking `MsgRequestTxIds`), `lnLoad` (a Leios reply arrives). The theorems fix them as stated.
 - **LeiosNotify is abstracted.** Pre-PR it waits for a Leios reply (`waitEnv`); post-PR it sends
-  `MsgQuit`, the remote answers, it returns, all without environment help. These abstractions are
-  modelling assumptions: no peer model in this library justifies them, and HotDemotion imports
-  nothing from `Cardano_network`.
-- **Post-PR LeiosNotify assumptions** (`Model.agda`:119-124). The post-PR abstraction
-  (`afterTerm post ln = needInt`) assumes
-  (i) on Terminate the client sends `MsgQuit` even with a full pipeline: the real client pipelines to
-  depth 100 and then blocks in `Collect Nothing`, which does not read the control var (RESEARCH.md §3,
-  §5), and whether PR 2344 makes the client send `MsgQuit` from there (`CN2N:504-515`) is unverified; and
-  (ii) both ends run PR 2344: a pre-PR server does not understand `MsgQuit` (protocol error, hence Cold).
-  It also assumes that once `MsgQuit` has been sent the quit completes without any Leios reply (the
-  server reads `MsgQuit` ahead, cancels what it owes, sends `MsgDone`), at pipelining depth 1 only.
+  `MsgQuit`, the remote answers, and the client returns without an environment event. These
+  abstractions are modelling assumptions. No peer model in this library justifies them.
+  HotDemotion imports no peer model from `Cardano_network`.
+- **Post-PR LeiosNotify assumptions** (`Model.agda`:120-125).
+
+  (i) When the pipeline is full, the PR 2344 client checks the control message and waits for
+  `arrived > 0` in the same STM transaction before entering `Collect Nothing`. A `Terminate` update
+  wakes the waiting transaction, and the client sends pipelined `MsgQuit`. The send path was checked
+  in the merged PR (merge `ef4aa80`, head `b6387df`), which the consensus pin `27fa649ff` predates.
+  [LeiosDemoOnlyTestNotify.hs:548–582](https://github.com/IntersectMBO/ouroboros-consensus/blob/b6387df9cf34e0e51ba329e21686369a80e50f1a/ouroboros-consensus/src/ouroboros-consensus/LeiosDemoOnlyTestNotify.hs#L548-L582), [NodeToNode.hs:581–593](https://github.com/IntersectMBO/ouroboros-consensus/blob/b6387df9cf34e0e51ba329e21686369a80e50f1a/ouroboros-consensus-diffusion/src/ouroboros-consensus-diffusion/Ouroboros/Consensus/Network/NodeToNode.hs#L581-L593).
+
+  (ii) The model assumes both ends run PR 2344. A pre-PR server does not understand `MsgQuit`
+  (protocol error, hence Cold).
+
+  After `MsgQuit` is sent, completion depends on `drainThePipe` and the server reading `MsgQuit`
+  ahead, canceling outstanding requests, and sending `MsgDone`. The model separately assumes that
+  this completes without a Leios reply at pipelining depth 1 only.
   Every post-PR Warm result (D2, the post-PR half of D4) holds under these assumptions.
 - **Worst-case phase at Terminate.** ChainSync is in `StMustReply` (needs a header) and TxSubmission2 in
   `StIdle` (needs a blocking `MsgRequestTxIds`). A TxSubmission2 already in a blocking `StTxIds` would
@@ -145,4 +151,4 @@ in the `using` lists.
 - **ChainSync `StMustReply` limit (601–911 s) exceeds `deactivateTimeout` (300 s)**
   (`CSCodec:53-60`); the "269 s" comment at `Pol:25-31` (and `CSTL:78-79`) is stale (RESEARCH.md §3, §5).
   Worth reporting upstream independently.
-- Not covered: PR 2344's exact diff (time limits, depth) was unavailable locally (DESIGN.md §8).
+- PR 2344 gives `StQuit` `longWait` (outside the untimed model) and `smallByteLimit`, keeps `StIdle`/`StBusy` at `waitForever`, and keeps pipeline depth at 100 (RESEARCH.md §5).
