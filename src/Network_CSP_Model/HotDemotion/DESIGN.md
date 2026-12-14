@@ -73,7 +73,7 @@ Notation: runs are the LTL library's maximal runs (`Trace`).
 
 - **(D1) Pre-PR, no Leios load: Warm is unreachable.** For `Sys pre` with `Env` never
   offering `lnReply`: no trace contains `warm`. Every maximal run that does not deadlock
-  after `demote` contains `tmo` and then `cold`. (The model's form of "hot → 300 s → Cold".)
+  after `demote` contains `tmo` and then `cold`.
 - **(D2) Post-PR, no Leios load: Warm is always still reachable, and fairness makes it
   happen.**
   - (D2a) In every reachable state of `Sys post` before `tmo`, a trace leading to `warm`

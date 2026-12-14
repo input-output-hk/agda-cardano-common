@@ -7,7 +7,7 @@ ouroboros-consensus `27fa649ff`): [`RESEARCH.md`](RESEARCH.md). Plan: [`PLAN.md`
 
 A small, standalone CSP model of one outbound hot→warm demotion (`deactivatePeerConnection`), checked
 against the leios-prototype pins. It machine-checks when the demotion ends **Warm** and when it ends
-**Cold** (the 300 s `deactivateTimeout` fires), before and after ouroboros-consensus PR 2344 (LeiosNotify
+**Cold** (after the governor's timeout event `tmo`, the 300 s `deactivateTimeout` in the implementation), before and after ouroboros-consensus PR 2344 (LeiosNotify
 sends `MsgQuit` instead of draining its pipe). The five hot protocols are ChainSync, BlockFetch,
 TxSubmission2, LeiosFetch, LeiosNotify; the governor writes Terminate, awaits all five, then goes Warm,
 or times out and goes Cold.
@@ -130,8 +130,12 @@ in the `using` lists.
 
 ## 7. Findings
 
-- **Pre-PR LeiosNotify always forces Cold** when there is no Leios load (`pre-neverWarm`,
-  `pre-endsCold`; RESEARCH.md §5): the demotion takes the full 300 s timeout every time.
+- **Pre-PR LeiosNotify prevents Warm** with no Leios load, for all settings of `blocks`, `txReqs`
+  and `timer` (`pre-neverWarm`, `pre-noWarm`). Every trace ending in √ has `demote`, then `tmo`,
+  then `cold` (`pre-endsCold`). With `timer` off, no trace reaches √.
+  At the ouroboros-network pin `4b3ab76`, `tmo` corresponds to the governor's timeout firing
+  after the full 300 s wait for the hot protocol results (`deactivateTimeout = 300` at
+  `Pol:25-31`, [RESEARCH.md, §§2 and 5](RESEARCH.md)).
 - **After PR 2344, TxSubmission2 and a long Praos block gap still can** (`post-noTxReq-noWarm`,
   `post-noBlock-noWarm`; with the timer on, `post-noTxReq-endsCold` and `post-noBlock-endsCold`
   prove each forces `tmo` then `cold` on its own): Warm needs a blocking `MsgRequestTxIds` from the
