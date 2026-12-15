@@ -293,6 +293,28 @@ module Interleaving where
   step1 = refl
   step2 : K.step (K.serverStep (E.run (S.acceptedFork Actors.w₁ X.F.r₁))) (F.one) ≡ just (F.two)
   step2 = refl
+  -- The failed raw fork leaves its accepted socket owned by the accept loop.
+  forkSocketAt : Shared.SocketOwner → K.State
+  forkSocketAt owner = record F.two { server = record (K.server F.two)
+    { base = S.setWorld (record F.w0 { sockets = put F.sock owner (Shared.sockets F.w0) })
+        (record (E.base (K.server F.two)) { stage = S.acceptForkClosing F.sock F.err }) } }
+
+  -- The accept loop enters socket cleanup before publishing its failure.
+  fork-failure-starts-close : K.step (K.serverStep (E.run (S.scope (S.forkFailure F.sock F.err)))) F.two ≡
+    just (forkSocketAt Shared.acceptPending)
+  fork-failure-starts-close = refl
+
+  -- The separate callback can publish the peer state while the close is pending.
+  peer-step-during-fork-close : K.step (ps Sub.publishPublicState) (forkSocketAt Shared.acceptPending) ≡
+    just (record (forkSocketAt Shared.acceptPending) { context = F.k1 })
+  peer-step-during-fork-close = refl
+
+  -- The accept loop can finish the socket close after that callback step.
+  fork-close-after-peer-step : K.step (K.serverStep (E.run (S.closeForkFailure nothing)))
+    (record (forkSocketAt Shared.acceptPending) { context = F.k1 }) ≡
+    just (record (forkSocketAt Shared.closed) { context = F.k1 })
+  fork-close-after-peer-step = refl
+
   step3 : K.step (ps (Sub.publishPublicState)) (F.two) ≡ just (F.at F.source0 F.k1)
   step3 = refl
   step4 : K.step (ps (Sub.sampleTime 0)) (F.at F.source0 F.k1) ≡ just (F.at F.source0 F.k2)

@@ -67,6 +67,8 @@ peerClosed s with GP.Pool.phase (C.governorPool (context s)) |
 peerOpen : State → Bool
 peerOpen s with S.stage (E.base (server s))
 ... | S.serving = true
+-- A failed raw fork closes its socket before the accept-loop failure propagates.
+... | S.acceptForkClosing _ _ = not (peerClosed s)
 ... | S.closingAccept = not (peerClosed s)
 ... | S.acceptCancelRequested = not (peerClosed s)
 ... | S.acceptCancelDelivered = not (peerClosed s)
