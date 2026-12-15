@@ -25,7 +25,7 @@ new file mode 100644
 index 0000000..aac41ee
 --- /dev/null
 +++ b/ouroboros-network/framework/sim-tests/Test/Ouroboros/Network/ServerLateAdmissionReplay.hs
-@@ -0,0 +1,198 @@
+@@ -0,0 +1,209 @@
 +{-# LANGUAGE DataKinds           #-}
 +{-# LANGUAGE NumericUnderscores  #-}
 +{-# LANGUAGE ScopedTypeVariables #-}
@@ -68,7 +68,10 @@ index 0000000..aac41ee
 +import Ouroboros.Network.Server.RateLimiting (AcceptedConnectionsLimit (..))
 +import Ouroboros.Network.Snocket (Accept (..), Accepted (..), TestAddress (..))
 +import Ouroboros.Network.ConnectionId (ConnectionId (..))
-+import Ouroboros.Network.ConnectionManager.Types (Connected (..), includeInboundConnection)
++import Ouroboros.Network.ConnectionHandler (HandlerError (..))
++import Ouroboros.Network.ConnectionManager.Types
++import Ouroboros.Network.Driver.Limits (ProtocolLimitFailure (..))
++import Ouroboros.Network.Protocol.Handshake (HandshakeException (..))
 +import Ouroboros.Network.Snocket qualified as Snocket
 +
 +import Simulation.Network.Snocket
@@ -205,11 +208,14 @@ index 0000000..aac41ee
 +           reverse <$> readTVarIO events
 +  where
 +    resultName Connected {}    = "Connected"
-+    resultName Disconnected {} = "Disconnected"
++    resultName (Disconnected _ (ConnectionHandlerError (HandleHandshakeServerError
++      (HandshakeProtocolLimit (ExceededTimeLimit st))))) = "Deadline " ++ show st
++    resultName (Disconnected _ err) = "Disconnected " ++ show err
 +
 +-- | The CM finally has run and Server.with has returned; the include then
 +-- forks a handler (a fresh Unnegotiated Inbound connection) that runs until
-+-- its own handshake timeout and returns Disconnected.
++-- its own handshake timeout and returns Disconnected with that typed reason,
++-- 10 s of IOSim time after the include.
 +prop_direct :: Property
 +prop_direct =
 +  case traceResult False (runSimTrace directSim) of
@@ -219,10 +225,15 @@ index 0000000..aac41ee
 +      in    EvShutdown `elem` map snd (takeWhile ((/= EvReturned) . snd) evs)
 +       .&&. lateInclude evs
 +       .&&. any (isForked . snd) after
-+       .&&. any ((== EvResult "Disconnected") . snd) after
++       .&&. deadline after
 +  where
 +    isForked (EvTransition t) = "UnknownConnectionSt -> UnnegotiatedSt Inbound" `isInfixOf` t
 +    isForked _                = False
++    -- One late include, then one result: the inbound handshake deadline
++    -- (server waits in StPropose) exactly 10 s later.
++    deadline after = case ([t | (t, EvInclude) <- after], [(t, r) | (t, EvResult r) <- after]) of
++      ([t0], [(t1, r)]) -> r === "Deadline SingPropose" .&&. diffTime t1 t0 === 10
++      _                 -> counterexample "expected one late include and one result" False
 +
 diff --git a/ouroboros-network/ouroboros-network.cabal b/ouroboros-network/ouroboros-network.cabal
 index 249b8c5..170386e 100644

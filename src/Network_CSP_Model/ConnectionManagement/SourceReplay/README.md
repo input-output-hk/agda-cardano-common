@@ -706,7 +706,7 @@ Results:
 | Default schedule | The worker includes before `TrShutdown`; its handler is in the snapshot. |
 | IOSimPOR (`explorationScheduleBound = 20000`, `explorationBranching = 20`; 628 schedules, exhausted) | One schedule delays the worker (`Thread {4,1,1}`, forked by `accept-loop-0`) until after every server, inbound-governor, racing and accept-loop step and the test's own steps. `Server.with` returns and the CM `finally` completes while the worker has not taken its first step. The simulation then ends with `NotReleasedConnections` for the accepted connection. |
 | IOSimPOR, same bounds | No explored schedule shows, within one trace, the delayed worker's include after `Server.with` returns. POR reverses conflicting TVar/STM steps; it does not move the teardown (ordered by `throwTo`/`waitCatch`) before the worker's map take. This is a bounded negative, not a proof of unreachability. |
-| Direct API (deterministic) | The CM handle given to the callback is used after `Server.with` returns: `TrShutdown`, return, then `TrIncludeConnection`, a new `UnknownConnectionSt → UnnegotiatedSt Inbound` handler, which runs to its own 10 s handshake timeout and terminates; the call returns `Disconnected`. Nothing cancels or waits for that handler. |
+| Direct API (deterministic) | The CM handle given to the callback is used after `Server.with` returns: `TrShutdown`, return, then `TrIncludeConnection`, a new `UnknownConnectionSt → UnnegotiatedSt Inbound` handler, which runs to its own handshake timeout and terminates; the call returns `Disconnected` with the typed reason `ExceededTimeLimit SingPropose` (the test prints it as `Deadline SingPropose`), exactly 10 s of IOSim time after the include. The test asserts both, so an earlier or different failure fails it. Nothing cancels or waits for that handler. |
 
 ```sh
 git apply /absolute/path/to/ServerLateAdmissionReplay.patch
@@ -716,7 +716,9 @@ framework-sim-tests -p '/ServerLateAdmissionReplay/' --quickcheck-tests 1
 
 All four tests passed in three runs (about 1.3 s each), with no compiler
 warnings. The patch applies to the pristine pin on its own. Logs:
-`/tmp/cm-m6-20261109/late-final-{1,2,3}.log`.
+`/tmp/cm-m6-20261109/late-final-{1,2,3}.log`. After the direct test gained
+its typed-reason and 10 s assertions, all four tests passed again on
+15 December 2026 (one run, 1.78 s).
 
 **Reading.** The source admits the state "Server returned, CM `finally` done,
 admission worker not yet started on its include" (the POR witness). From that
