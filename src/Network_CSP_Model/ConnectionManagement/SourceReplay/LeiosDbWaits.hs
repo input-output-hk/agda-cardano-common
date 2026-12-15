@@ -8,8 +8,8 @@
 --   1. a completed write lets the await return, after the row is readable;
 --   2. an await blocks while the write is held up, and cancelling the
 --      awaiting thread does not retract the queued write, which lands later;
---   3. a failed write stops and seals the writer: the failed job's awaiter and
---      a job queued behind it both throw, and a later submission throws.
+--   3. both writes are queued before their awaits throw: the failed write
+--      stops and seals the writer, and a later submission throws.
 -- The writer is held up by another connection's write lock; SQLite's
 -- busy_timeout is 1000 ms, so a 200 ms hold delays and a 2500 ms hold fails.
 module Main where
@@ -121,27 +121,34 @@ failed root = do
   p4 <- point 4
   p5 <- point 5
   conn <- holdLock vol
-  first <- async (await =<< writeEbPoint w p3 100)
+  first <- try (writeEbPoint w p3 100)
+  -- Let the writer take the first job, so the second is queued behind it.
   threadDelay 100000
-  second <- async (await =<< writeEbPoint w p4 100)
-  firstOutcome <- waitCatch first
-  secondOutcome <- waitCatch second
-  scopeOutcome <- waitCatch scope
-  release conn
-  late <- try (writeEbPoint w p5 100)
-  let failure = either isWriteFailure (const False)
-      lateRefused = case late of
-        Left (LeiosDbWriteException _) -> True
-        _ -> False
-  check "failed job's await throws" (failure firstOutcome)
-  check "queued job's await throws" (failure secondOutcome)
-  check "writer failure reached its linked owner" (either (const True) (const False) scopeOutcome)
-  check "submission after the seal throws" lateRefused
-  let cause = case firstOutcome of
-        Left e | Just (LeiosDbWriteException f) <- fromException e -> takeWhile (/= '\n') (displayException (ldwfWriteFailure f))
-        _ -> "?"
-  putStrLn "failed: both awaits threw LeiosDbWriteException; owner took the linked failure; later submission refused"
-  putStrLn ("failed: cause of the first: " ++ cause)
+  second <- try (writeEbPoint w p4 100)
+  case (first, second) of
+    (Left (_ :: SomeException), _) ->
+      check "first submission queued" False `finally` release conn
+    (_, Left (_ :: SomeException)) ->
+      check "second submission queued" False `finally` release conn
+    (Right firstPromise, Right secondPromise) -> do
+      firstOutcome <- try (await firstPromise)
+      secondOutcome <- try (await secondPromise)
+      scopeOutcome <- waitCatch scope
+      release conn
+      late <- try (writeEbPoint w p5 100)
+      let failure = either isWriteFailure (const False)
+          lateRefused = case late of
+            Left (LeiosDbWriteException _) -> True
+            _ -> False
+      check "failed job's await throws" (failure firstOutcome)
+      check "queued job's await throws" (failure secondOutcome)
+      check "writer failure reached its linked owner" (either (const True) (const False) scopeOutcome)
+      check "submission after the seal throws" lateRefused
+      let cause = case firstOutcome of
+            Left e | Just (LeiosDbWriteException f) <- fromException e -> takeWhile (/= '\n') (displayException (ldwfWriteFailure f))
+            _ -> "?"
+      putStrLn "failed: both writes queued before their awaits threw LeiosDbWriteException; owner took the linked failure; later submission refused"
+      putStrLn ("failed: cause of the first: " ++ cause)
 
 main :: IO ()
 main = do

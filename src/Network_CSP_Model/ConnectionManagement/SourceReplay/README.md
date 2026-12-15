@@ -136,16 +136,20 @@ unchanged.
   a completed write's await returns once its row is readable; an await
   blocks while its write is held up (200 ms), and cancelling the awaiting
   thread does not retract the queued write, which lands afterwards; a write
-  that fails (`ErrorBusy` after a 2500 ms hold) stops and seals the writer,
-  so its awaiter and a job queued behind it both throw
-  `LeiosDbWriteException`, the failure reaches the writer's linked owner, and
-  a later submission is refused. This is the M5 contract the Agda model
-  states. Setup: a worktree of consensus `2e44d98` building
-  `lib:ouroboros-consensus` (215 packages, git dependencies fetched at their
-  pinned tags), with `blockio +serialblockio` (no liburing; the disk backend
-  is outside the contract) and the nix-store `libsodium-vrf`, `secp256k1` and
-  `blst` libraries. Run with
+  that fails (`ErrorBusy` after a 2500 ms hold) stops and seals the writer:
+  the probe first submits both writes in order and checks each submission
+  returned a promise (so neither was refused at submission), then awaits
+  each promise, and both awaits throw `LeiosDbWriteException`, the failure
+  reaches the writer's linked owner, and a later submission is refused. This
+  is the M5 contract the Agda model states. Setup: a worktree of consensus
+  `2e44d98` building `lib:ouroboros-consensus` (215 packages, git
+  dependencies fetched at their pinned tags), with `blockio +serialblockio`
+  (no liburing; the disk backend is outside the contract) and the nix-store
+  `libsodium-vrf`, `secp256k1` and `blst` libraries. Run with
   `cabal exec --offline -- runghc --ghc-arg=-Wall LeiosDbWaits.hs <scratch dir>`.
+  After the failure case gained separate submission and await checks, all
+  three cases passed again on 15 December 2026 (one run; the first failure's
+  cause was `ErrorBusy: "database is locked"`).
 
 Logs: `/tmp/cm-m6-20261109/` (`build.log`, `replay-tests.log`,
 `probes/*.log`, including `EgressSetupHandler.log` and `LeiosDbWaits.log`). The results under the
