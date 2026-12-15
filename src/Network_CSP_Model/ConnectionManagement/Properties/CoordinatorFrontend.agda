@@ -211,12 +211,12 @@ exception-frame w err s eq with lookup w (S.workers s) | lookup w (Shared.admiss
 ...   | S.calling | Shared.closeSocket _ = case eq of λ ()
 ...   | S.calling | Shared.finished _ = case eq of λ ()
 ...   | S.calling | Shared.countPublished _ _ = case just-injective eq of λ { refl → stay _ }
-...   | S.calling | Shared.commitHandshake _ _ = case eq of λ ()
-...   | S.calling | Shared.countHandshake _ = case eq of λ ()
-...   | S.calling | Shared.notifyInbound _ = case eq of λ ()
+...   | S.calling | Shared.commitHandshake _ _ = case just-injective eq of λ { refl → stay _ }
+...   | S.calling | Shared.countHandshake _ = case just-injective eq of λ { refl → stay _ }
+...   | S.calling | Shared.notifyInbound _ = case just-injective eq of λ { refl → stay _ }
 ...   | S.calling | Shared.returnHandshake _ = case eq of λ ()
 ...   | S.calling | Shared.completedHandshake _ = case eq of λ ()
-...   | S.calling | Shared.impossibleHandshake = case eq of λ ()
+...   | S.calling | Shared.impossibleHandshake = case just-injective eq of λ { refl → stay _ }
 ...   | S.closeDisconnected | _ = case eq of λ ()
 ...   | S.closeException _ | _ = case eq of λ ()
 ...   | S.closePrefix _ _ | _ = case eq of λ ()

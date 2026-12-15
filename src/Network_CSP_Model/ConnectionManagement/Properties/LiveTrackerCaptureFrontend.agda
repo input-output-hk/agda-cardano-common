@@ -522,12 +522,12 @@ module Server (isBearerClosed : ErrorId → Bool) where
  ...   | SA.calling | Shared.closeSocket _ = case eq of λ ()
  ...   | SA.calling | Shared.finished _ = case eq of λ ()
  ...   | SA.calling | Shared.countPublished _ _ = case just-injective eq of λ { refl → valid }
- ...   | SA.calling | Shared.commitHandshake _ _ = case eq of λ ()
- ...   | SA.calling | Shared.countHandshake _ = case eq of λ ()
- ...   | SA.calling | Shared.notifyInbound _ = case eq of λ ()
+ ...   | SA.calling | Shared.commitHandshake _ _ = case just-injective eq of λ { refl → valid }
+ ...   | SA.calling | Shared.countHandshake _ = case just-injective eq of λ { refl → valid }
+ ...   | SA.calling | Shared.notifyInbound _ = case just-injective eq of λ { refl → valid }
  ...   | SA.calling | Shared.returnHandshake _ = case eq of λ ()
  ...   | SA.calling | Shared.completedHandshake _ = case eq of λ ()
- ...   | SA.calling | Shared.impossibleHandshake = case eq of λ ()
+ ...   | SA.calling | Shared.impossibleHandshake = case just-injective eq of λ { refl → valid }
  ...   | SA.closeDisconnected | _ = case eq of λ ()
  ...   | SA.closeException _ | _ = case eq of λ ()
  ...   | SA.closePrefix _ _ | _ = case eq of λ ()

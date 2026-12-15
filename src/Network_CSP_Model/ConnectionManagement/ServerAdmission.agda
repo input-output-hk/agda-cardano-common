@@ -279,7 +279,7 @@ prefixException w err s with lookup w (workers s) | lookup w (Shared.admissions 
 prefixException w err s | _ | _ = nothing
 
 -- Receipt in the restored include body captures the pending map restoration.
--- The post-publication counter read and promise wait have no map to restore.
+-- Post-publication faults keep the map and all earlier committed writes.
 -- Body receipts below retain their saved-map continuation until restoration.
 observeException : WorkerId → Fault → State → Maybe State
 observeException w err s with lookup w (workers s) | lookup w (Shared.admissions (shared s))
@@ -291,6 +291,14 @@ observeException w err s with lookup w (workers s) | lookup w (Shared.admissions
 ...   | calling | Shared.publish _ _ _ = just (setPC w t (closePrefix Shared.bodyFailed (raised err)) s)
 ...   | calling | Shared.countPublished _ _ = just (setPC w t (closeException err) s)
 ...   | calling | Shared.awaitHandshake _ _ = just (setPC w t (closeException err) s)
+-- The unmasked result commit may wait for the map on query or handler error.
+...   | calling | Shared.commitHandshake _ _ = just (setPC w t (closeException err) s)
+-- Reading the result counters may wait while another worker holds the map.
+...   | calling | Shared.countHandshake _ = just (setPC w t (closeException err) s)
+-- Publishing NewConnection may wait for space in the bounded IG queue.
+...   | calling | Shared.notifyInbound _ = just (setPC w t (closeException err) s)
+-- The impossible result branch raises ImpossibleState via throwSTM.
+...   | calling | Shared.impossibleHandshake = just (setPC w t (closeException err) s)
 ...   | _ | _ = nothing
 observeException w err s | _ | _ = nothing
 -- Restoration is a distinct masked source transaction after receipt. Only
