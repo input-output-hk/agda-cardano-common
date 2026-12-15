@@ -110,12 +110,12 @@ module Fixtures where
   active : Acquire.PC → Acquire.Frame
   active pc = Acquire.frame req pc
   sourceAt : Shared.State → Acquire.Runtime → O.Configuration
-  sourceAt world acquiring = record source0
-    { core = I.replaceWorld (O.core source0) world; acquiring = acquiring; randomGeneration = 1 }
+  sourceAt world acquiring = O.setDrawGeneration 1 (record source0
+    { core = I.replaceWorld (O.core source0) world; acquiring = acquiring })
   runtime : Acquire.PC → Acquire.Runtime
   runtime pc = (caller , active pc) ∷ []
   c10 c11 c12 c13 c14 detachedSource : O.Configuration
-  c10 = record (sourceAt w0 (runtime Acquire.selecting)) { randomGeneration = 0 }
+  c10 = O.setDrawGeneration 0 (sourceAt w0 (runtime Acquire.selecting))
   c11 = sourceAt w1 (runtime (Acquire.count (Acquire.allocatePromise (ident 0))))
   c12 = sourceAt w1 (runtime (Acquire.allocatePromise (ident 0)))
   c13 = sourceAt w2 (runtime (Acquire.openSocket (ident 0) (ident 0)))
@@ -987,7 +987,7 @@ module Protocols where
       { entries = put (ident 0) (Shared.outboundDup A.key₀ A.child₀ (ident 0) ticking) (Shared.entries (Shared.cm (Y.world model))) } } }
   render : Y.Model → C.Context → Acquire.Runtime → Store WorkerId Cases.Result → ℕ → V.Front → V.Runtime
   render m k acqs results gen f = V.runtime (K.combined
-    (K.setSource (record (Y.configuration m) { acquiring = acqs; acquired = results; randomGeneration = gen }) (Y.render m)) k) f
+    (K.setSource (O.setDrawGeneration gen (record (Y.configuration m) { acquiring = acqs; acquired = results })) (Y.render m)) k) f
   beforeAcquire : C.Context → V.Runtime
   beforeAcquire k = render model k [] [] 0 V.empty
   at : Y.Model → C.Context → V.Front → V.Runtime

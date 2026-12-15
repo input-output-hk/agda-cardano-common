@@ -935,7 +935,7 @@ scope completion still need integration before SI5 can derive full shutdown.
 actual outbound acquisition/release and inbound interleavings. `O.core` is the
 only stored dispatcher configuration; the inherited handler state is a view,
 so handler writes replace that core without losing pending callers, operation
-results or the random-generation field. Outbound `forkOK` captures the actual
+results; the shared draw counter lives in that core. Outbound `forkOK` captures the actual
 new HandlerStart immediately, before `commitConnected`. Physical child freshness
 also excludes active admission/outbound caller identifiers and retained physical
 history. This is a symbolic worker-identity profile, not an implementation

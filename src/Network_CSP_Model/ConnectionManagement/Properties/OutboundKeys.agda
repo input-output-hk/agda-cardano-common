@@ -81,17 +81,17 @@ put-present xs w v found k with k ≟ w
 ... | yes refl = trans (cong is-just (lookup-put k v xs)) (sym (cong is-just found))
 ... | no apart = cong is-just (lookup-put-other w k v xs apart)
 
-acquire-keys : ∀ c w f′ core′ gen {old} → lookup w (O.acquiring c) ≡ just old →
-  KeySame c (record c { core = core′; acquiring = put w f′ (O.acquiring c); randomGeneration = gen })
-acquire-keys c w f′ core′ gen found = record
+acquire-keys : ∀ c w f′ core′ {old} → lookup w (O.acquiring c) ≡ just old →
+  KeySame c (record c { core = core′; acquiring = put w f′ (O.acquiring c) })
+acquire-keys c w f′ core′ found = record
   { uniqueSame = λ u → unique-tables
       (put-unique w f′ (O.acquiring c) (acquireFrames u))
       (releaseFrames u) (acquireResults u) (releaseResults u)
   ; acquiringKeys = put-present (O.acquiring c) w f′ found
   ; releasingKeys = λ _ → refl ; acquiredSame = refl ; releasedSame = refl }
-release-keys : ∀ c w f′ core′ gen {old} → lookup w (O.releasing c) ≡ just old →
-  KeySame c (record c { core = core′; releasing = put w f′ (O.releasing c); randomGeneration = gen })
-release-keys c w f′ core′ gen found = record
+release-keys : ∀ c w f′ core′ {old} → lookup w (O.releasing c) ≡ just old →
+  KeySame c (record c { core = core′; releasing = put w f′ (O.releasing c) })
+release-keys c w f′ core′ found = record
   { uniqueSame = λ u → unique-tables (acquireFrames u)
       (put-unique w f′ (O.releasing c) (releaseFrames u))
       (acquireResults u) (releaseResults u)
@@ -112,150 +112,150 @@ nonkey (O.acquire w (A.select e)) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) (A.select e) f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.readCounters) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.readCounters f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.newPromise) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.newPromise f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.openOK) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.openOK f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.configureOK) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.configureOK f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.bindOK) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.bindOK f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.connectOK) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.connectOK f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w (A.gotLocal p)) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) (A.gotLocal p) f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.updateLocalAddress) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.updateLocalAddress f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.forkOK) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.forkOK f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.commitConnected) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.commitConnected f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.readResult) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.readResult f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.commitHandshake) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.commitHandshake f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w (A.failIO e)) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) (A.failIO e) f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w (A.closeFailed e)) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) (A.closeFailed e) f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.closeOK) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.closeOK f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.removeReservation) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.removeReservation f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.acquire w A.waitNegotiated) c nk eq with lookup w (O.acquiring c) in found
 ... | nothing = case eq of λ ()
 ... | just f with A.step w (I.responder (O.core c)) A.waitNegotiated f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → acquire-keys c w f′ _ found }
 nonkey (O.release w R.transactionStep) c nk eq with lookup w (O.releasing c) in found | O.canDeliver R.transactionStep c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) R.transactionStep f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w R.transactionStep) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w R.transactionStep) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w R.checkAssertion) c nk eq with lookup w (O.releasing c) in found | O.canDeliver R.checkAssertion c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) R.checkAssertion f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w R.checkAssertion) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w R.checkAssertion) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w R.readCounters) c nk eq with lookup w (O.releasing c) in found | O.canDeliver R.readCounters c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) R.readCounters f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w R.readCounters) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w R.readCounters) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w R.registerTimer) c nk eq with lookup w (O.releasing c) in found | O.canDeliver R.registerTimer c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) R.registerTimer f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w R.registerTimer) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w R.registerTimer) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w R.expireTimer) c nk eq with lookup w (O.releasing c) in found | O.canDeliver R.expireTimer c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) R.expireTimer f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w R.expireTimer) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w R.expireTimer) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w R.selectWakeup) c nk eq with lookup w (O.releasing c) in found | O.canDeliver R.selectWakeup c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) R.selectWakeup f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w R.selectWakeup) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w R.selectWakeup) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w R.commitTimeout) c nk eq with lookup w (O.releasing c) in found | O.canDeliver R.commitTimeout c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) R.commitTimeout f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w R.commitTimeout) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w R.commitTimeout) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w R.requestCancellation) c nk eq with lookup w (O.releasing c) in found | O.canDeliver R.requestCancellation c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) R.requestCancellation f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w R.requestCancellation) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w R.requestCancellation) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w (R.transactionPruning ss)) c nk eq with lookup w (O.releasing c) in found | O.canDeliver (R.transactionPruning ss) c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) (R.transactionPruning ss) f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w (R.transactionPruning ss)) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w (R.transactionPruning ss)) c nk eq | nothing | _ = case eq of λ ()
 nonkey (O.release w (R.cancellationDelivered t)) c nk eq with lookup w (O.releasing c) in found | O.canDeliver (R.cancellationDelivered t) c
 ... | just f | true with R.step (I.promotionHardLimit (O.core c)) (R.cancellationDelivered t) f (I.world (O.core c))
 ...   | nothing = case eq of λ ()
-...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ _ found }
+...   | just (f′ , world′) = case just-injective eq of λ { refl → release-keys c w f′ _ found }
 nonkey (O.release w (R.cancellationDelivered t)) c nk eq | just f | false = case eq of λ ()
 nonkey (O.release w (R.cancellationDelivered t)) c nk eq | nothing | _ = case eq of λ ()
 

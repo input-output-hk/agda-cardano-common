@@ -69,7 +69,10 @@ lifetime are different state components.
 The case table covers every CM state constructor. An unknown-local reservation
 has priority over the concrete entries for the remote address. Otherwise the
 environment selects a member of that remote bucket. Successful selection advances
-a random-generation marker; concrete PRNG state/distribution is abstract.
+the shared draw counter `Machine.pruningGeneration` (read as
+`OutboundMachine.drawGeneration`), which outbound release pruning and remote
+pruning also advance because the source splits one `stdGenVar` for all three;
+concrete PRNG state/distribution is abstract.
 In the pinned source, splitting the generator and selecting the bucket member
 occur in the same STM transaction (`Core.hs:1276–1279`). A terminal-state `retry`
 rolls back that split (`Core.hs:1379–1388`), so unchanged transaction inputs select

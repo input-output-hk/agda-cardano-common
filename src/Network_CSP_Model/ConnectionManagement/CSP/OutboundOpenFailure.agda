@@ -26,7 +26,7 @@ failed returned retrying rejected counted doneRetry : Configuration
 failed = O.at (A.complete (C.raised (C.ioFailure (errorId 1)))) O.promised
 returned = record failed { acquiring = []; acquired = (O.caller , C.raised (C.ioFailure (errorId 1))) ∷ [] }
 retrying = record returned { acquiring = (ident 20 , A.frame O.req A.selecting) ∷ [] }
-rejected = record returned { acquiring = (ident 20 , A.frame O.req (A.count (A.complete (C.raised C.connectionExists)))) ∷ []; randomGeneration = 2 }
+rejected = setDrawGeneration 2 (record returned { acquiring = (ident 20 , A.frame O.req (A.count (A.complete (C.raised C.connectionExists)))) ∷ [] })
 counted = record rejected { acquiring = (ident 20 , A.frame O.req (A.complete (C.raised C.connectionExists))) ∷ [] }
 doneRetry = record counted { acquiring = []; acquired = put (ident 20) (C.raised C.connectionExists) (acquired returned) }
 schedule : List Action

@@ -41,7 +41,8 @@ idle : ∀ s → Paths s s
 idle s = paths ([] , O.done) ([] , Close.done) (λ witness → witness)
 
 -- Embed every real dispatcher step while retaining the exact caller runtimes,
--- result tables and random-generation field of this outbound configuration.
+-- and result tables of this outbound configuration; the shared draw counter
+-- travels inside core′.
 inbound-step : ∀ a c {core′} → M.advance a (O.core c) ≡ just core′ →
   O.advance (O.inbound a) c ≡ just (record c { core = core′ })
 inbound-step a c eq with M.advance a (O.core c)

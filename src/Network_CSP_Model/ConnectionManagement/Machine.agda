@@ -52,7 +52,9 @@ record Configuration : Set where
     inboundRelease : Maybe Release.Frame
     remoteCall : Maybe Remote.Frame
     promotionHardLimit : ℕ
-    -- Counts committed split/draw inputs; the concrete StdGen is abstract.
+    -- Counts committed split/draw inputs of the one shared stdGenVar: remote
+    -- pruning here, plus outbound selection and release pruning in
+    -- OutboundMachine. Remote pruning tickets must match it. StdGen is abstract.
     pruningGeneration : ℕ
     handlerLifecycles : Life.Runtime
 open Configuration public

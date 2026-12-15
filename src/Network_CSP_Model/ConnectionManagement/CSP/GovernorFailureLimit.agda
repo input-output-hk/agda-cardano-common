@@ -36,13 +36,11 @@ jobAt callerId childId peerId pc queued deregistered = jobFrame
 requestAt : ℕ → ℕ → A.Request
 requestAt callerId childId = A.acquireRequest L.peerAddr (ident childId) (ident callerId) outbound nothing
 acquiringAt : CM.Configuration → ℕ → ℕ → ℕ → A.PC → CM.Configuration
-acquiringAt priorCM callerId childId generation pc = record priorCM
-  { acquiring = (ident callerId , A.frame (requestAt callerId childId) pc) ∷ []
-  ; randomGeneration = generation }
+acquiringAt priorCM callerId childId generation pc = CM.setDrawGeneration generation (record priorCM
+  { acquiring = (ident callerId , A.frame (requestAt callerId childId) pc) ∷ [] })
 returnedAt : CM.Configuration → ℕ → ℕ → CM.Configuration
-returnedAt priorCM callerId generation = record priorCM
-  { acquired = put (ident callerId) (C.raised C.connectionExists) (CM.acquired priorCM)
-  ; randomGeneration = generation }
+returnedAt priorCM callerId generation = CM.setDrawGeneration generation (record priorCM
+  { acquired = put (ident callerId) (C.raised C.connectionExists) (CM.acquired priorCM) })
 
 -- Snapshots hold expected fields, not results of executing advance. Every edge
 -- is checked below, including the two clock samples around each wakeup.

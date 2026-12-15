@@ -74,10 +74,10 @@ module Fixture where
     { cm = record (Shared.cm published) { entries = (ident 0 , Shared.outboundDup key₀ child (ident 0) ticking) ∷ [] }
     ; inboundInfo = newConnection info ∷ [] }
   at : A.PC → Shared.State → O.Configuration
-  at pc shared = record (O.initial (M.replaceWorld F.start shared))
-    { acquiring = (caller , A.frame req pc) ∷ []; randomGeneration = 1 }
+  at pc shared = O.setDrawGeneration 1 (record (O.initial (M.replaceWorld F.start shared))
+    { acquiring = (caller , A.frame req pc) ∷ [] })
   begun : O.Configuration
-  begun = record (at A.selecting s₀) { randomGeneration = 0 }
+  begun = O.setDrawGeneration 0 (at A.selecting s₀)
   wait : A.PC
   wait = A.awaitResult (ident 0) (ident 0) key₀
   withHandle : O.Configuration → O.Configuration

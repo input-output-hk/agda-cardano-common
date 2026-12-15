@@ -413,7 +413,7 @@ idle-write-preserved : CM.core (GP.cm idleCancelled) ≡ CM.core Release.t4
 idle-write-preserved = refl
 prune-writes-preserved : CM.core (GP.cm pruneCancelled) ≡ CM.core Release.p2
 prune-writes-preserved = refl
-prune-generator-write-preserved : CM.randomGeneration (GP.cm pruneCancelled) ≡ 2
+prune-generator-write-preserved : CM.drawGeneration (GP.cm pruneCancelled) ≡ 2
 prune-generator-write-preserved = refl
 release-frame-detached : CM.releasing (GP.cm idleCancelled) ≡ []
 release-frame-detached = refl

@@ -55,10 +55,10 @@ negotiated = record published
   ; inboundInfo = S.newConnection (S.newConnectionInfo outbound key₀ duplex (ident 0)) ∷ [] }
 
 at : A.PC → S.State → Configuration
-at pc worldState = record (initial (Inbound.replaceWorld F.start worldState))
-  { acquiring = (caller , A.frame req pc) ∷ []; randomGeneration = 1 }
+at pc worldState = setDrawGeneration 1 (record (initial (Inbound.replaceWorld F.start worldState))
+  { acquiring = (caller , A.frame req pc) ∷ [] })
 begun : Configuration
-begun = record (at A.selecting s₀) { randomGeneration = 0 }
+begun = setDrawGeneration 0 (at A.selecting s₀)
 wait : A.PC
 wait = A.awaitResult (ident 0) (ident 0) key₀
 -- Install a concrete handle via the existing runtime action, before publication.

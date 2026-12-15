@@ -31,8 +31,9 @@ sanity is `active ≤ established ≤ known`, with ceilings 100/1000/10000.
 Omitted root and big-ledger targets embed as zero with empty root sets.
 Sane target changes pass through `setTargets` and governor selection.
 
-In the base dispatcher, `OutboundMachine.initial.randomGeneration` and
-`Machine.initial.pruningGeneration` start at 0 and serve as draw markers.
+In the base dispatcher, `Machine.initial.pruningGeneration` starts at 0 and is
+the one draw marker shared by outbound selection, outbound release pruning and
+remote promotion pruning (`OutboundMachine.drawGeneration` reads it).
 Acquisition accepts an eligible bucket member, pruning accepts generation-tagged
 scores, and governor selection accepts eligible peers and jitter 0–4. In
 particular, raw retry may choose a different bucket member on an unchanged map,

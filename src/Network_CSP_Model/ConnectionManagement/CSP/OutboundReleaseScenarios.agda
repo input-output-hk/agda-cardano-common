@@ -87,7 +87,7 @@ tTrace = trace-intro tPath
 pruneResult : R.Result
 pruneResult = R.success (just (S.outboundDup key₀ O.child (ident 0) ticking))
 pruneWorld : Configuration
-pruneWorld = record (withEntry (S.terminated nothing) pruneInitial) { randomGeneration = 2 }
+pruneWorld = setDrawGeneration 2 (withEntry (S.terminated nothing) pruneInitial)
 victim : Prune.Candidate
 victim = Prune.candidate key₀ (ident 0) O.child 2 false
 
@@ -126,5 +126,5 @@ socket-not-closed-by-release : lookup O.sock (S.sockets (Inbound.world (core t11
 socket-not-closed-by-release = refl
 pruned-entry : lookup (ident 0) (S.entries (S.cm (Inbound.world (core p7)))) ≡ just (S.terminated nothing)
 pruned-entry = refl
-prune-generation : randomGeneration p7 ≡ 2
+prune-generation : drawGeneration p7 ≡ 2
 prune-generation = refl

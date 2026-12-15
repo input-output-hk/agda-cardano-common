@@ -26,10 +26,19 @@ record Configuration : Set where
         releasing : R.Runtime
         acquired : Store WorkerId Cases.Result
         released : Store WorkerId R.Result
-        randomGeneration : ℕ
 open Configuration public
 initial : Inbound.Configuration → Configuration
-initial c = configuration c [] [] [] [] 0
+initial c = configuration c [] [] [] []
+
+-- The source splits one stdGenVar for outbound selection, outbound release
+-- pruning and remote promotion pruning, so all three advance the core's single
+-- draw counter `Inbound.pruningGeneration`; remote pruning tickets check it.
+drawGeneration : Configuration → ℕ
+drawGeneration c = Inbound.pruningGeneration (core c)
+
+-- Fixture helper: overwrite the shared draw counter.
+setDrawGeneration : ℕ → Configuration → Configuration
+setDrawGeneration n c = record c { core = record (core c) { pruningGeneration = n } }
 
 data Action : Set where
   inbound : Inbound.Action → Action
@@ -51,12 +60,13 @@ advanceAcquire w action c with lookup w (acquiring c)
 ... | just f with A.step w (Inbound.responder (core c)) action f (Inbound.world (core c))
 ...   | nothing = nothing
 ...   | just (f′ , world′) = just (record c
-  { core = Inbound.replaceWorld (core c) world′; acquiring = put w f′ (acquiring c)
-  ; randomGeneration = generation action })
+  { core = record (Inbound.replaceWorld (core c) world′) { pruningGeneration = generation action }
+  ; acquiring = put w f′ (acquiring c) })
   where
+  -- Selection consumes one shared draw.
   generation : A.Action → ℕ
-  generation (A.select _) = suc (randomGeneration c)
-  generation _ = randomGeneration c
+  generation (A.select _) = suc (drawGeneration c)
+  generation _ = drawGeneration c
 
 -- Deliveries use the same opt-in lifecycle/masking profile as inbound release.
 canDeliver : R.Action → Configuration → Data.Bool.Bool
@@ -78,12 +88,14 @@ advanceRelease w action c with lookup w (releasing c) | canDeliver action c
 ...   | nothing = nothing
 ...   | just (f′ , world′) = just (record c
   { core = record (Inbound.replaceWorld (core c) world′)
-      { handlerLifecycles = noteDelivery action (Inbound.handlerLifecycles (core c)) }
-  ; releasing = put w f′ (releasing c); randomGeneration = generation action })
+      { handlerLifecycles = noteDelivery action (Inbound.handlerLifecycles (core c))
+      ; pruningGeneration = generation action }
+  ; releasing = put w f′ (releasing c) })
   where
+  -- Release pruning consumes one shared draw.
   generation : R.Action → ℕ
-  generation (R.transactionPruning _) = suc (randomGeneration c)
-  generation _ = randomGeneration c
+  generation (R.transactionPruning _) = suc (drawGeneration c)
+  generation _ = drawGeneration c
 advanceRelease w action c | _ | _ = nothing
 
 advance : Action → Configuration → Maybe Configuration

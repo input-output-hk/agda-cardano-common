@@ -85,7 +85,11 @@ old state used by the source's `fromState` projection.
 `transactPruning generation scores` is an explicit input event executing the whole
 transaction. Its generation must equal `Configuration.pruningGeneration`; its
 score list must have exactly one element per candidate. A successful pruning
-transaction increments the generation once. Ordinary `transact` handles branches
+transaction increments the generation once. The pinned source splits the same
+`stdGenVar` for outbound acquisition and outbound release pruning, so
+`OutboundMachine` advances this one counter for those draws too; a remote ticket
+taken before an outbound draw is stale
+(`Negative.HandlerGovernorInterference.stale-ticket-after-outbound-draw`). Ordinary `transact` handles branches
 that do not prune. A scored action is refused when the current state no longer
 needs pruning, without consuming its input.
 

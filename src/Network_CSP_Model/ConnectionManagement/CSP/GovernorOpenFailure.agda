@@ -49,12 +49,11 @@ oldJobs = (ident 0 , frame₀ (J.complete G.failed) true true) ∷ []
 request₂ : A.Request
 request₂ = A.acquireRequest L.peerAddr (ident 21) (ident 20) outbound nothing
 retryAt : A.PC → ℕ → CM.Configuration
-retryAt pc generation = record E.returned
-  { acquiring = (ident 20 , A.frame request₂ pc) ∷ []; randomGeneration = generation }
+retryAt pc generation = CM.setDrawGeneration generation (record E.returned
+  { acquiring = (ident 20 , A.frame request₂ pc) ∷ [] })
 retryReturned : CM.Configuration
-retryReturned = record E.returned
-  { acquired = put (ident 20) (C.raised C.connectionExists) (CM.acquired E.returned)
-  ; randomGeneration = 2 }
+retryReturned = CM.setDrawGeneration 2 (record E.returned
+  { acquired = put (ident 20) (C.raised C.connectionExists) (CM.acquired E.returned) })
 
 c13 : Configuration
 c13 = L.c13
