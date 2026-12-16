@@ -640,7 +640,7 @@ module IGExit where
   import ConnectionManagement.Rules.InboundRelease as Release
   import ConnectionManagement.Rules.IGRegistration as IG
   import ConnectionManagement.Rules.AsyncScope as Scope
-  import ConnectionManagement.MuxPublicationUnwind as Publication
+  import ConnectionManagement.MuxProtocolJobs as MuxJobsModel
   import ConnectionManagement.HandlerSupervision as H
   open import ConnectionManagement.Negative.ServerAdmissionPrefixSupport using (admit; consume; handler; mux)
   private
@@ -653,8 +653,7 @@ module IGExit where
     module Facts = Proof I.bearerClosed Data.classify
     module Inv = Supply I.bearerClosed Data.classify
     module F = X.F
-    module N = Publication I.bearerClosed
-    module U = N.U
+    open MuxJobsModel using (module U)
 
   wrap : E.State → K.State
   wrap e = K.combined e Data.k0
@@ -885,6 +884,44 @@ module Protocols where
   import ConnectionManagement.PeerSupervision as Supervision
   import ConnectionManagement.PeerContext as Context
   import ConnectionManagement.MuxPublicationUnwind as Publication
+  import ConnectionManagement.MuxCatchUnwind as CatchModel
+  import ConnectionManagement.MuxDeltaQ as DeltaModel
+  import ConnectionManagement.MuxStartupUnwind as UnwindModel
+  import ConnectionManagement.MuxHandlerExit as ExitModel
+  import ConnectionManagement.MuxGroupShutdown as GroupModel
+  import ConnectionManagement.MuxResultMonitor as MonitorModel
+  import ConnectionManagement.MuxProtocolJobs as P
+  import ConnectionManagement.Negative.MuxPublicationInboundFixtures as I
+
+  -- Share just the mux operations used by these histories. Repeated aliases
+  -- of the full publication model copy its nested module scopes.
+  private
+    module N where
+      open Publication I.bearerClosed public using (base; raw; run)
+      module C = CatchModel I.bearerClosed using (base; run)
+      module D = DeltaModel I.bearerClosed using
+        ( Action; base; beginDeltaQ; beginInitiatorTrace; captured; invoked; module X; muxInvoked
+        ; muxReturned; observeInitiatorReturn; observeReturn; returned; run; ticket; wrapMonitor )
+      module R = UnwindModel I.bearerClosed using
+        ( Action; Exception; Fault; PC; async; asyncDead; asyncStatus; awaitingClose; base
+        ; beginClose; beginDead; closing; commitDead; continueSync; deliverCancel; fault; faults
+        ; finishClose; finishDead; handedOff; handoff; join; local; poolBody; poolClosed
+        ; readyBuffer; requestCancel; run; sampleDead; sync; writeAsyncFailure )
+      module W = ExitModel I.bearerClosed using
+        ( Action; Phase; State; acknowledgeFinished; asyncException; base; beginExit; bodyExited
+        ; bufferScope; cleanup; cleanupComplete; deliverShutdownMux; enterFinalizer; exitFrame
+        ; finalizing; finishCleanup; observeBufferReturn; physical; publishAsyncResult
+        ; resultAvailable; resultOf; resultReady; run; setShutdown; shutdown; shutdownStep; step )
+      module G = GroupModel I.bearerClosed using
+        ( Action; Phase; abortOwner; asyncDeadTracing; asyncExit; asyncFailureWritten
+        ; beginAsyncDead; beginWholeClose; commitAsyncTracer; deliverWhole; finishAsyncDead
+        ; finishChildUnwind; finishWholeClose; joinWhole; ownerAborting; requestShutdown
+        ; requestWholeCancel; run; sampleAsyncTracer; scopeDone; setPhase; wholeClosed
+        ; wholeClosing; writeAsyncFailure )
+      module M = MonitorModel I.bearerClosed using
+        ( Action; consume; deadReady; failed; handleSelected; initiatorTracing; run; selected
+        ; waiting )
+
   import ConnectionManagement.Properties.ServerPeers as Proof
   import ConnectionManagement.Properties.ServerPeersSupply as Supply
   import ConnectionManagement.Rules.OutboundAcquire as Acquire
@@ -909,7 +946,6 @@ module Protocols where
   import ConnectionManagement.Negative.ServerIGExitFixtures as X
   import ConnectionManagement.Negative.ServerIGExitProtocolFixtures as Y
   import ConnectionManagement.Negative.ServerIGExitProtocolPrefix as Prefix
-  import ConnectionManagement.Negative.MuxPublicationInboundFixtures as I
   open import ConnectionManagement.Negative.ServerAdmissionPrefixSupport using (admit; consume; handler; mux)
   capability : HandleId → ℕ → Bool
   capability hid n with hid ≟ ident 0 | n Nat.≟ 1
@@ -927,11 +963,7 @@ module Protocols where
     module Facts = BFacts.Protocols capability
     module Bounds = Supply I.bearerClosed Prior.classify
     module Inv = Bounds.Protocols capability
-    module N = Publication I.bearerClosed
-    module P = N.P
-    module U = N.U
-    module T = N.S
-    module Pool = P.Pool
+    open P using (module U; module Pool) renaming (module Startup to T)
     module F = X.F
 
   -- Only CM-free peer metadata is reused. Every physical source transition
@@ -2250,8 +2282,7 @@ module Protocols where
     import ConnectionManagement.Rules.CMShutdown as Close
     import ConnectionManagement.Properties.MuxStartupUnwind as UnwindProof
     private
-      module Unwind = N.R
-      module W = N.W
+      open N using (module W) renaming (module R to Unwind)
       module SelectionProof = UnwindProof I.bearerClosed
     traceError : ErrorId
     traceError = errorId 181
@@ -3771,8 +3802,7 @@ module Protocols where
         module Lifecycle52 = CacheLifecycle.Frontend I.bearerClosed Prior.classify capability
           using (FramedRuns; frameDone; frameNext; server-framed; handler-action)
         module SC = StartTrace.ScopedCM
-        module Group = N.G
-        module W = N.W
+        open N using (module W) renaming (module G to Group)
         module HandlerFacts = HandlerProof I.bearerClosed
       shutdownError : ErrorId
       shutdownError = errorId 191
@@ -7183,8 +7213,7 @@ module Protocols where
     private
       module D = Reactivation.Shutdown
       module SC = StartTrace.ScopedCM
-      module W = N.W
-      module Group = N.G
+      open N using (module W) renaming (module G to Group)
       module PhysicalProofs = HandlerFacts I.bearerClosed using (Publication; PhysicalWait)
       module Joins = MonitorJoins.Frontend I.bearerClosed Prior.classify capability
       module Monitor = MonitorReturns I.bearerClosed Prior.classify
@@ -7380,7 +7409,7 @@ module Protocols where
       module D = Reactivation.Shutdown
       module PR = D.PublicationRace
       module CC = D.CurrentClean
-      module W = N.W
+      open N using (module W)
     beforeAllocation : V.Runs initial (take 4 prefixActions) (wrap (base F.p2))
     beforeAllocation = V.more p1 (V.more p2 (V.more p3 (V.more p4 V.stop)))
     forkPrefix : V.Runs initial (take 7 prefixActions) (wrap (base F.p5))
@@ -7479,7 +7508,7 @@ module Protocols where
     import ConnectionManagement.Rules.CMShutdown as Close
     import ConnectionManagement.Rules.Cleanup as Cleanup
     private
-      module W = N.W
+      open N using (module W)
       module Resources = HandlerResources.Frontend I.bearerClosed Prior.classify capability
       module Joins = MonitorJoins.Frontend I.bearerClosed Prior.classify capability
     keep-socket : Store SocketId Shared.SocketOwner → Store SocketId Shared.SocketOwner
@@ -8193,7 +8222,7 @@ module Protocols where
       module Resources = ResourcesModel.Frontend I.bearerClosed Prior.classify capability
       module In = HandlerResourceOriginChecks
       module Out = OutboundHandlerResourceOriginChecks
-      module W = N.W
+      open N using (module W)
     inbound-current-thread : lookup A.child₀ (B.threads (Back.physical-state (wrap (base F.p5)))) ≡
       just (H.handlerThread I.captured H.maskedSetup)
     inbound-current-thread = refl

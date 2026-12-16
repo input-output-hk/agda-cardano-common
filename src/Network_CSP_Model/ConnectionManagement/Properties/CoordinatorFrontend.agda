@@ -48,21 +48,21 @@ import ConnectionManagement.PeerContext as Context
 import ConnectionManagement.Properties.CoordinatorFrames as Frames
 import ConnectionManagement.Properties.ServerShutdownComplete as Complete
 private
-  module Low = Frames isBearerClosed
+  module Low = Frames isBearerClosed using (Frame; stay; same; compose; control-frame; publication-frame; coordN)
   module S = Server isBearerClosed
   module E = Exit isBearerClosed
   module K = Combined isBearerClosed isIOManagerError
   module PS = Supervision isIOManagerError
   module C = Context isIOManagerError
-  module N = PublicationModel isBearerClosed
-  module W = ExitModel isBearerClosed
-  module R = UnwindModel isBearerClosed
-  module G = GroupModel isBearerClosed
-  module Monitor = MonitorModel isBearerClosed
-  module U = MuxModel Types.TypedResult
-  module P = ProtocolModel
-  module Pool = ProtocolModel.Pool
-  module SI5a = Complete isBearerClosed isIOManagerError
+  module N = PublicationModel isBearerClosed using (raw; step)
+  module W = ExitModel isBearerClosed using (State; control; shutdown)
+  module R = UnwindModel isBearerClosed using (async; base)
+  module G = GroupModel isBearerClosed using (base)
+  module Monitor = MonitorModel isBearerClosed using (ownerContext)
+  module U = MuxModel Types.TypedResult using (frames)
+  module P = ProtocolModel using (base; fresh; generationFresh; jobs; muxAt; noParent; noResults; poolAt)
+  module Pool = ProtocolModel.Pool using (cancelPending; closedPool; closing; fork; joinPending; openPool; phase; step)
+  module SI5a = Complete isBearerClosed isIOManagerError using (module Protocols)
 open Low using (Frame; stay; same; compose; control-frame; publication-frame) public
 
 -- Server: worker metadata keeps the coordinator; inherited and IG-cleanup

@@ -18,14 +18,7 @@ import ConnectionManagement.Machine as Machine
 import ConnectionManagement.OutboundMachine as O
 import ConnectionManagement.Store as Store
 import ConnectionManagement.Properties.PromiseWait as PromiseWait
-module N = B.N
-module C = B.C
-module D = B.D
-module R = B.R
-module X = B.X
-module W = B.W
-module Facts = B.Facts
-module F = B.F
+open B using (module N; module C; module D; module R; module X; module W; module Facts; module F)
 module S = B.Scenario B.newMuxAsync
 import ConnectionManagement.OutboundHandlerSupervision as Outbound
 import ConnectionManagement.Rules.OutboundAcquire as Acquire

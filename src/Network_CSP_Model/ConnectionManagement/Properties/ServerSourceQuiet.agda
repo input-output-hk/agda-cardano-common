@@ -6,18 +6,14 @@ open import ConnectionManagement.Domain using (ErrorId)
 open import Data.Bool using (Bool)
 module ConnectionManagement.Properties.ServerSourceQuiet (isBearerClosed : ErrorId → Bool) where
 
-open import Data.Bool using (true; false; _∧_)
-open import Data.Empty using (⊥; ⊥-elim)
-open import Data.List using (List; []; _∷_)
+open import Data.Bool using (true; false)
 open import Data.Maybe using (Maybe; just; nothing)
 open import Data.Maybe.Properties using (just-injective)
-open import Data.Nat using (ℕ)
-open import Data.Product using (Σ; _×_; _,_; proj₁; proj₂)
-open import Data.Sum using (_⊎_; inj₁; inj₂)
+open import Data.Product using (Σ; _×_; _,_; proj₂)
 open import Data.Unit using (⊤; tt)
-open import Function using (case_of_)
+open import Function using (case_of_; id; const)
 open import Relation.Nullary using (yes; no)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; subst)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl)
 open import Class.DecEq using (_≟_)
 open import ConnectionManagement.Domain hiding (worker; local; mux; job; entry)
 open import ConnectionManagement.Store using (lookup)
@@ -25,32 +21,17 @@ import ConnectionManagement.State as Shared
 import ConnectionManagement.Machine as Machine
 import ConnectionManagement.OutboundMachine as O
 import ConnectionManagement.Rules.Server as Admission
-import ConnectionManagement.Rules.IGRegistration as IG
-import ConnectionManagement.Rules.CMShutdown as Close
-import ConnectionManagement.Rules.PoolRelays as RR
-import ConnectionManagement.Subsystem as Sub
 import ConnectionManagement.ServerAdmission as Server
-import ConnectionManagement.ServerIGExit as Exit
-import ConnectionManagement.ServerPeers as Combined
-import ConnectionManagement.ServerPeersRelays as Relays
-import ConnectionManagement.PeerSupervision as Supervision
-import ConnectionManagement.PeerContext as Context
 import ConnectionManagement.MuxPublicationUnwind as Publication
 import ConnectionManagement.Properties.MuxPublicationUnwind as PublicationFacts
 import ConnectionManagement.Properties.MuxHandlerExit as ExitFacts
-import ConnectionManagement.Properties.CallerCancellation as Writer
 import ConnectionManagement.Properties.MachineQuiet as MQ
-import ConnectionManagement.Properties.GovernorPoolCM as GovernorCM
-import ConnectionManagement.Properties.PeerSupervisionCM as SupervisionCM
-import ConnectionManagement.Properties.ServerIGDone as IGDone
-import ConnectionManagement.Properties.ServerStageEntry as Entry
-import ConnectionManagement.Properties.ServerShutdownComplete as SI5aModel
-import ConnectionManagement.Properties.PoolRelays as RelaysFacts
+
 private
   module S = Server isBearerClosed
-  module N = Publication isBearerClosed
-  module PubF = PublicationFacts isBearerClosed
-  module ExitF = ExitFacts isBearerClosed
+  module N = Publication isBearerClosed using (step; source)
+  module PubF = PublicationFacts isBearerClosed using (step-projects)
+  module ExitF = ExitFacts isBearerClosed using (machine)
 
 QC : O.Configuration → Set
 QC c = MQ.QuietCore (O.core c)
@@ -101,121 +82,86 @@ body-restore-quiet w s eq | just worker | S.closePrefix Shared.bodyFailed S.retu
 body-restore-quiet w s eq | just worker | S.bodyExited result = case eq of λ ()
 body-restore-quiet w s eq | just worker | S.resultAvailable result = case eq of λ ()
 
+private
+  -- A successful observation must preserve quietness. There is no obligation
+  -- when the operation has no successor.
+  Keeps : S.State → Maybe S.State → Set
+  Keeps s nothing = ⊤
+  Keeps s (just t) = QS s → QS t
+
+  -- Specialise the observation to the successor named by the step equation.
+  use-keep : ∀ s m {t} → Keeps s m → m ≡ just t → QS s → QS t
+  use-keep s nothing _ ()
+  use-keep s (just t) keep refl = keep
+
+  -- The four worker observations depend on the same pair of program counters.
+  record Observations (s : S.State) (normal prefix : Maybe S.State)
+                      (prefixError : ErrorId → Maybe S.State)
+                      (exception : S.Fault → Maybe S.State) : Set where
+    constructor observations
+    field
+      on-return           : Keeps s normal
+      on-prefix-return    : Keeps s prefix
+      on-prefix-exception : ∀ err → Keeps s (prefixError err)
+      on-exception        : ∀ fault → Keeps s (exception fault)
+  open Observations
+
+  -- An enabled operation changes only the worker, so id preserves quietness.
+  -- A disabled operation gives tt. The last two fields ignore the error or fault.
+  observations-quiet : ∀ w s → Observations s
+    (S.observeReturn w s) (S.prefixReturned w s)
+    (λ err → S.prefixException w err s) (λ fault → S.observeException w fault s)
+  observations-quiet w s with lookup w (S.workers s) | lookup w (Shared.admissions (S.shared s))
+  ... | just worker | just a with S.pc worker | Shared.pc a
+  ...   | S.calling | Shared.completedHandshake (Shared.connected _) = observations id tt (const tt) (const tt)
+  ...   | S.calling | Shared.completedHandshake (Shared.disconnected _) = observations id tt (const tt) (const tt)
+  ...   | S.calling | Shared.acquireMap = observations tt tt (const tt) (const tt)
+  ...   | S.calling | Shared.count _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.prepare _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.selectEntry _ _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.forkHandler _ _ _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.publish _ _ _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.reject _ _ = observations tt tt (const tt) (const tt)
+  ...   | S.calling | Shared.closeSocket Shared.hardLimitReached = observations tt id (const tt) (const tt)
+  ...   | S.calling | Shared.closeSocket Shared.forbidden = observations tt tt (const id) (const tt)
+  ...   | S.calling | Shared.closeSocket Shared.forkFailed = observations tt tt (const id) (const tt)
+  ...   | S.calling | Shared.closeSocket Shared.bodyFailed = observations tt tt (const tt) (const tt)
+  ...   | S.calling | Shared.finished _ = observations tt tt (const tt) (const tt)
+  ...   | S.calling | Shared.countPublished _ _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.awaitHandshake _ _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.commitHandshake _ _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.countHandshake _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.notifyInbound _ = observations tt tt (const tt) (const id)
+  ...   | S.calling | Shared.returnHandshake _ = observations tt tt (const tt) (const tt)
+  ...   | S.calling | Shared.impossibleHandshake = observations tt tt (const tt) (const id)
+  ...   | S.closeDisconnected | _ = observations tt tt (const tt) (const tt)
+  ...   | S.closeException _ | _ = observations tt tt (const tt) (const tt)
+  ...   | S.closePrefix _ _ | _ = observations tt tt (const tt) (const tt)
+  ...   | S.bodyExited _ | _ = observations tt tt (const tt) (const tt)
+  ...   | S.resultAvailable _ | _ = observations tt tt (const tt) (const tt)
+  observations-quiet w s | nothing | _ = observations tt tt (const tt) (const tt)
+  observations-quiet w s | just _ | nothing = observations tt tt (const tt) (const tt)
+
+-- A completed handshake changes only the worker state.
 return-quiet : ∀ w s {t} → S.observeReturn w s ≡ just t → QS s → QS t
-return-quiet w s eq with lookup w (S.workers s) | lookup w (Shared.admissions (S.shared s))
-... | just worker | just a with S.pc worker | Shared.pc a
-...   | S.calling | Shared.completedHandshake (Shared.connected _) = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.completedHandshake (Shared.disconnected _) = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.acquireMap = case eq of λ ()
-...   | S.calling | Shared.count _ = case eq of λ ()
-...   | S.calling | Shared.prepare _ = case eq of λ ()
-...   | S.calling | Shared.selectEntry _ _ = case eq of λ ()
-...   | S.calling | Shared.forkHandler _ _ _ = case eq of λ ()
-...   | S.calling | Shared.publish _ _ _ = case eq of λ ()
-...   | S.calling | Shared.reject _ _ = case eq of λ ()
-...   | S.calling | Shared.closeSocket _ = case eq of λ ()
-...   | S.calling | Shared.finished _ = case eq of λ ()
-...   | S.calling | Shared.countPublished _ _ = case eq of λ ()
-...   | S.calling | Shared.awaitHandshake _ _ = case eq of λ ()
-...   | S.calling | Shared.commitHandshake _ _ = case eq of λ ()
-...   | S.calling | Shared.countHandshake _ = case eq of λ ()
-...   | S.calling | Shared.notifyInbound _ = case eq of λ ()
-...   | S.calling | Shared.returnHandshake _ = case eq of λ ()
-...   | S.calling | Shared.impossibleHandshake = case eq of λ ()
-...   | S.closeDisconnected | _ = case eq of λ ()
-...   | S.closeException _ | _ = case eq of λ ()
-...   | S.closePrefix _ _ | _ = case eq of λ ()
-...   | S.bodyExited _ | _ = case eq of λ ()
-...   | S.resultAvailable _ | _ = case eq of λ ()
-return-quiet w s eq | nothing | _ = case eq of λ ()
-return-quiet w s eq | just _ | nothing = case eq of λ ()
+return-quiet w s =
+  use-keep s (S.observeReturn w s) (on-return (observations-quiet w s))
+
+-- A hard-limit return schedules a prefix close.
 prefix-return-quiet : ∀ w s {t} → S.prefixReturned w s ≡ just t → QS s → QS t
-prefix-return-quiet w s eq with lookup w (S.workers s) | lookup w (Shared.admissions (S.shared s))
-... | just worker | just a with S.pc worker | Shared.pc a
-...   | S.calling | Shared.closeSocket Shared.hardLimitReached = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.acquireMap = case eq of λ ()
-...   | S.calling | Shared.count _ = case eq of λ ()
-...   | S.calling | Shared.prepare _ = case eq of λ ()
-...   | S.calling | Shared.selectEntry _ _ = case eq of λ ()
-...   | S.calling | Shared.forkHandler _ _ _ = case eq of λ ()
-...   | S.calling | Shared.publish _ _ _ = case eq of λ ()
-...   | S.calling | Shared.reject _ _ = case eq of λ ()
-...   | S.calling | Shared.finished _ = case eq of λ ()
-...   | S.calling | Shared.countPublished _ _ = case eq of λ ()
-...   | S.calling | Shared.awaitHandshake _ _ = case eq of λ ()
-...   | S.calling | Shared.commitHandshake _ _ = case eq of λ ()
-...   | S.calling | Shared.countHandshake _ = case eq of λ ()
-...   | S.calling | Shared.notifyInbound _ = case eq of λ ()
-...   | S.calling | Shared.returnHandshake _ = case eq of λ ()
-...   | S.calling | Shared.completedHandshake _ = case eq of λ ()
-...   | S.calling | Shared.impossibleHandshake = case eq of λ ()
-...   | S.calling | Shared.closeSocket Shared.bodyFailed = case eq of λ ()
-...   | S.calling | Shared.closeSocket Shared.forbidden = case eq of λ ()
-...   | S.calling | Shared.closeSocket Shared.forkFailed = case eq of λ ()
-...   | S.closeDisconnected | _ = case eq of λ ()
-...   | S.closeException _ | _ = case eq of λ ()
-...   | S.closePrefix _ _ | _ = case eq of λ ()
-...   | S.bodyExited _ | _ = case eq of λ ()
-...   | S.resultAvailable _ | _ = case eq of λ ()
-prefix-return-quiet w s eq | nothing | _ = case eq of λ ()
-prefix-return-quiet w s eq | just _ | nothing = case eq of λ ()
+prefix-return-quiet w s =
+  use-keep s (S.prefixReturned w s) (on-prefix-return (observations-quiet w s))
+
+-- A prefix error schedules a close carrying the error.
 prefix-exception-quiet : ∀ w err s {t} → S.prefixException w err s ≡ just t → QS s → QS t
-prefix-exception-quiet w err s eq with lookup w (S.workers s) | lookup w (Shared.admissions (S.shared s))
-... | just worker | just a with S.pc worker | Shared.pc a
-...   | S.calling | Shared.closeSocket Shared.bodyFailed = case eq of λ ()
-...   | S.calling | Shared.closeSocket Shared.forbidden = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.closeSocket Shared.forkFailed = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.acquireMap = case eq of λ ()
-...   | S.calling | Shared.count _ = case eq of λ ()
-...   | S.calling | Shared.prepare _ = case eq of λ ()
-...   | S.calling | Shared.selectEntry _ _ = case eq of λ ()
-...   | S.calling | Shared.forkHandler _ _ _ = case eq of λ ()
-...   | S.calling | Shared.publish _ _ _ = case eq of λ ()
-...   | S.calling | Shared.reject _ _ = case eq of λ ()
-...   | S.calling | Shared.finished _ = case eq of λ ()
-...   | S.calling | Shared.countPublished _ _ = case eq of λ ()
-...   | S.calling | Shared.awaitHandshake _ _ = case eq of λ ()
-...   | S.calling | Shared.commitHandshake _ _ = case eq of λ ()
-...   | S.calling | Shared.countHandshake _ = case eq of λ ()
-...   | S.calling | Shared.notifyInbound _ = case eq of λ ()
-...   | S.calling | Shared.returnHandshake _ = case eq of λ ()
-...   | S.calling | Shared.completedHandshake _ = case eq of λ ()
-...   | S.calling | Shared.impossibleHandshake = case eq of λ ()
-...   | S.calling | Shared.closeSocket Shared.hardLimitReached = case eq of λ ()
-...   | S.closeDisconnected | _ = case eq of λ ()
-...   | S.closeException _ | _ = case eq of λ ()
-...   | S.closePrefix _ _ | _ = case eq of λ ()
-...   | S.bodyExited _ | _ = case eq of λ ()
-...   | S.resultAvailable _ | _ = case eq of λ ()
-prefix-exception-quiet w err s eq | nothing | _ = case eq of λ ()
-prefix-exception-quiet w err s eq | just _ | nothing = case eq of λ ()
+prefix-exception-quiet w err s =
+  use-keep s (S.prefixException w err s) (on-prefix-exception (observations-quiet w s) err)
+
+-- An observed exception records the fault in the worker.
 exception-quiet : ∀ w err s {t} → S.observeException w err s ≡ just t → QS s → QS t
-exception-quiet w err s eq with lookup w (S.workers s) | lookup w (Shared.admissions (S.shared s))
-... | just worker | just a with S.pc worker | Shared.pc a
-...   | S.calling | Shared.awaitHandshake _ _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.acquireMap = case eq of λ ()
-...   | S.calling | Shared.count _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.prepare _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.selectEntry _ _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.forkHandler _ _ _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.publish _ _ _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.reject _ _ = case eq of λ ()
-...   | S.calling | Shared.closeSocket _ = case eq of λ ()
-...   | S.calling | Shared.finished _ = case eq of λ ()
-...   | S.calling | Shared.countPublished _ _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.commitHandshake _ _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.countHandshake _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.notifyInbound _ = case just-injective eq of λ { refl → λ q → q }
-...   | S.calling | Shared.returnHandshake _ = case eq of λ ()
-...   | S.calling | Shared.completedHandshake _ = case eq of λ ()
-...   | S.calling | Shared.impossibleHandshake = case just-injective eq of λ { refl → λ q → q }
-...   | S.closeDisconnected | _ = case eq of λ ()
-...   | S.closeException _ | _ = case eq of λ ()
-...   | S.closePrefix _ _ | _ = case eq of λ ()
-...   | S.bodyExited _ | _ = case eq of λ ()
-...   | S.resultAvailable _ | _ = case eq of λ ()
-exception-quiet w err s eq | nothing | _ = case eq of λ ()
-exception-quiet w err s eq | just _ | nothing = case eq of λ ()
+exception-quiet w err s =
+  use-keep s (S.observeException w err s) (on-exception (observations-quiet w s) err)
+
 result-quiet : ∀ w s {t} → S.publishWorkerResult w s ≡ just t → QS s → QS t
 result-quiet w s eq with lookup w (S.workers s)
 ... | nothing = case eq of λ ()

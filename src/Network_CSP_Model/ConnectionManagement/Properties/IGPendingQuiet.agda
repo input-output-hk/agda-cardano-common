@@ -41,8 +41,6 @@ import ConnectionManagement.ServerPeersRelays as Relays
 import ConnectionManagement.PeerSupervision as Supervision
 import ConnectionManagement.PeerContext as Context
 import ConnectionManagement.MuxPublicationUnwind as Publication
-import ConnectionManagement.Properties.MuxPublicationUnwind as PublicationFacts
-import ConnectionManagement.Properties.MuxHandlerExit as ExitFacts
 import ConnectionManagement.Properties.CallerCancellation as Writer
 import ConnectionManagement.Properties.MachineQuiet as MQ
 import ConnectionManagement.Properties.GovernorPoolCM as GovernorCM
@@ -50,7 +48,6 @@ import ConnectionManagement.Properties.PeerSupervisionCM as SupervisionCM
 import ConnectionManagement.Properties.ServerIGDone as IGDone
 import ConnectionManagement.Properties.ServerStageEntry as Entry
 import ConnectionManagement.Properties.ServerShutdownComplete as SI5aModel
-import ConnectionManagement.Properties.PoolRelays as RelaysFacts
 private
   module S = Server isBearerClosed
   module E = Exit isBearerClosed
@@ -59,10 +56,6 @@ private
   module GP = PS.GP
   module C = Context isIOManagerError
   module N = Publication isBearerClosed
-  module R = N.R
-  module W = N.W
-  module PubF = PublicationFacts isBearerClosed
-  module ExitF = ExitFacts isBearerClosed
   module IGD = IGDone isBearerClosed
   module Stage = Entry isBearerClosed
   module SI5a = SI5aModel isBearerClosed isIOManagerError
@@ -398,7 +391,6 @@ module Protocols (canInitiate : HandleId → ℕ → Bool) where
   private
     module T = K.Protocols canInitiate
     module Outer = SR.Protocols canInitiate
-    module Certified = RelaysFacts.Certified T.advance Outer.runtimeReturned
     module Done = SI5a.Protocols canInitiate
   Inv : T.Runtime → Set
   Inv s = InvE (K.server (T.base s))

@@ -41,6 +41,14 @@ module Frontend (canInitiate : HandleId → ℕ → Bool) where
   open import ConnectionManagement.IGTypes using (RunResult; clean; errored; number)
   open import ConnectionManagement.Properties.Entries using (lookup-put)
   import ConnectionManagement.MuxPublicationUnwind as Publication
+  import ConnectionManagement.MuxCatchUnwind as CatchModel
+  import ConnectionManagement.MuxDeltaQ as DeltaModel
+  import ConnectionManagement.MuxStartupUnwind as UnwindModel
+  import ConnectionManagement.MuxExitCancellation as CancelModel
+  import ConnectionManagement.MuxHandlerExit as HandlerModel
+  import ConnectionManagement.MuxGroupShutdown as GroupModel
+  import ConnectionManagement.MuxResultMonitor as MonitorModel
+  import ConnectionManagement.MuxProtocolJobs as Jobs
   import ConnectionManagement.Properties.MuxPublicationUnwind as PublicationFacts
   import ConnectionManagement.Properties.MuxCatchUnwind as CatchFacts
   import ConnectionManagement.Properties.MuxDeltaQ as DeltaFacts
@@ -48,15 +56,14 @@ module Frontend (canInitiate : HandleId → ℕ → Bool) where
   import ConnectionManagement.Properties.MuxProtocolJobs as PhysicalFacts
   private
     module T = K.Protocols canInitiate
-    module N = Publication isBearerClosed
-    module Catch = N.C
-    module D = N.D
-    module R = N.R
-    module X = D.X
-    module W = N.W
-    module G = N.G
-    module M = N.M
-    module Jobs = N.P
+    module N = Publication isBearerClosed using (Action; base; raw; run; step)
+    module Catch = CatchModel isBearerClosed using (base; run; step)
+    module D = DeltaModel isBearerClosed using (base; run; step; wrapMonitor)
+    module R = UnwindModel isBearerClosed using (base; protocols; step)
+    module X = CancelModel isBearerClosed using (run)
+    module W = HandlerModel isBearerClosed using (base; delegateAllowed; run; step)
+    module G = GroupModel isBearerClosed using (base; delegateAllowed; protocolState; run; step)
+    module M = MonitorModel isBearerClosed using (base; delegateAllowed; run; step)
   monitor-lower : ∀ a s {t} → M.step (M.run a) s ≡ just t → Jobs.step a (M.base s) ≡ just (M.base t)
   monitor-lower a s eq with M.delegateAllowed a s
   ... | false = case eq of λ ()
@@ -128,7 +135,7 @@ module Frontend (canInitiate : HandleId → ℕ → Bool) where
     module Cells = Facts.Protocols.CommittedCells isBearerClosed isIOManagerError canInitiate
     module Identity = Facts.CaptureIdentity.Frontend isBearerClosed isIOManagerError canInitiate
     module Shapes = PlanShapes.Frontend isBearerClosed isIOManagerError canInitiate
-    module Pool = Jobs.Pool
+    open Jobs using (module Pool)
   -- Every committed cell has a real handle and its same physical result.
   Backed : T.Call → RunResult → Store JobId Types.ProtocolJob → Set
   Backed r result rows = Σ JobId (λ j → T.thread r ≡ just j ×
@@ -356,12 +363,10 @@ module Observations (canInitiate : HandleId → ℕ → Bool) where
   import ConnectionManagement.Rules.PeerActions as Peer
   import ConnectionManagement.Rules.PeerJobs as J
   import ConnectionManagement.Rules.Pruning as Pruning
-  import ConnectionManagement.MuxPublicationUnwind as Publication
+  import ConnectionManagement.MuxProtocolJobs as P
   private
     module T = K.Protocols canInitiate
-    module N = Publication isBearerClosed
-    module P = N.P
-    module U = N.U
+    open P using (module U)
     module Cells = Facts.Protocols.CommittedCells isBearerClosed isIOManagerError canInitiate
 
   -- The initializer and enabled prefix derive both premises of live reads.

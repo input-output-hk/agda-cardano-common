@@ -13,7 +13,6 @@ open import ConnectionManagement.Domain hiding (worker; mux; local)
 import ConnectionManagement.Properties.OutboundRuntimeCapture as Capture
 import ConnectionManagement.Properties.OutboundRuntimeSupply as Supply
 open import ConnectionManagement.Store using (lookup)
-import ConnectionManagement.MuxPublicationUnwind as Publication
 import ConnectionManagement.Properties.MuxPublicationUnwind as Proof
 import ConnectionManagement.Negative.MuxPublicationFixtures as Old
 import ConnectionManagement.Negative.MuxProtocolFixtures as Proto
@@ -28,18 +27,25 @@ import ConnectionManagement.Rules.OutboundAcquire as A
 import ConnectionManagement.Rules.Cleanup as Cleanup
 import ConnectionManagement.Rules.HandlerLifecycle as Life
 import ConnectionManagement.Rules.CMShutdown as Close
-module N = Publication Old.bearerClosed
-module Facts = Proof Old.bearerClosed
-module C = N.C
-module D = N.D
-module R = N.R
-module X = D.X
-module W = N.W
-module P = N.P
-module U = N.U
-module M = N.M
-module S = N.S
-module Pool = N.Pool
+
+-- Share the fixture's publication model across both proof layers. Re-exporting
+-- the same modules keeps the public paths without copying their nested scopes.
+module Facts where
+  open Old public using (module N)
+  open N public using (module C; module D; module R; module W)
+
+  -- The catch proofs use the same model and physical pool.
+  module F where
+    open N public using (module C; module D; module R; module W; module Pool)
+    open Proof.F Old.bearerClosed public
+      hiding (module C; module D; module R; module W; module Pool)
+
+  open Proof Old.bearerClosed public
+    hiding (module N; module C; module D; module R; module W; module F)
+
+open Facts public using (module N; module C; module D; module R; module W)
+open D public using (module X)
+open N public using (module P; module U; module M; module S; module Pool)
 module F = Fixture Old.bearerClosed Old.owner Old.Prior.captured Old.mid
 module Clean = CleanupFixtures Old.bearerClosed Old.owner Old.Prior.captured
 owner : WorkerId

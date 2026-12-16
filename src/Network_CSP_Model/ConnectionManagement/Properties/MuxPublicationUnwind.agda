@@ -14,14 +14,16 @@ open import Function using (case_of_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; subst)
 import ConnectionManagement.MuxPublicationUnwind as Publication
 module N = Publication isBearerClosed
-module C = N.C
-module D = N.D
-module R = N.R
-module W = N.W
+open N public using (module C; module D; module R; module W)
 import ConnectionManagement.Properties.MuxCatchUnwind as CatchFacts
-module F = CatchFacts isBearerClosed
-module L = F.L
-module Exit = F.Exit
+
+-- Keep the catch proofs' public paths while sharing the publication model's
+-- modules and pool. Copying these nested scopes makes typechecking expensive.
+module F where
+  open N public using (module C; module D; module R; module W; module Pool)
+  open CatchFacts isBearerClosed public
+    hiding (module C; module D; module R; module W; module Pool)
+open F public using (module L; module Exit)
 import ConnectionManagement.Rules.CMShutdown as Close
 import ConnectionManagement.OutboundMachine as O
 import ConnectionManagement.Machine as Machine

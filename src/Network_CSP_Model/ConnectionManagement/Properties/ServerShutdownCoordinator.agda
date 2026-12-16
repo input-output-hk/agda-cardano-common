@@ -53,21 +53,21 @@ import ConnectionManagement.Properties.ServerShutdownComplete as SI5aModel
 import ConnectionManagement.Properties.ServerStageEntry as Entry
 import ConnectionManagement.Properties.PoolRelays as RelaysFacts
 private
-  module Low = Frames isBearerClosed
-  module Up = Frontend isBearerClosed isIOManagerError
-  module SI5a = SI5aModel isBearerClosed isIOManagerError
-  module Stage = Entry isBearerClosed
-  module U = MuxModel Types.TypedResult
-  module P = ProtocolModel
-  module M = MonitorModel isBearerClosed
-  module G = GroupModel isBearerClosed
-  module W = ExitModel isBearerClosed
-  module R = UnwindModel isBearerClosed
-  module D = DeltaQModel isBearerClosed
-  module C = CatchModel isBearerClosed
-  module N = PublicationModel isBearerClosed
+  module Low = Frames isBearerClosed using (ExitWait; Frame; Last; closed-frame; coordC; coordD; coordG; coordM; coordN; coordP; coordR; frame)
+  module Up = Frontend isBearerClosed isIOManagerError using (module Protocols; coordE; coordK; coordS)
+  module SI5a = SI5aModel isBearerClosed isIOManagerError using (module Protocols; scope-gate; shared-initial)
+  module Stage = Entry isBearerClosed using (enact-scope-stage)
+  module U = MuxModel Types.TypedResult using (base; initial)
+  module P = ProtocolModel using (initial)
+  module M = MonitorModel isBearerClosed using (initial)
+  module G = GroupModel isBearerClosed using (initial)
+  module W = ExitModel isBearerClosed using (initial; shutdown)
+  module R = UnwindModel isBearerClosed using (base; initial)
+  module D = DeltaQModel isBearerClosed using (initial)
+  module C = CatchModel isBearerClosed using (initial)
+  module N = PublicationModel isBearerClosed using (initial; raw)
   module S = Server isBearerClosed
-  module E = Exit isBearerClosed
+  module E = Exit isBearerClosed using (base; initial)
   module K = Combined isBearerClosed isIOManagerError
   module SR = Relays isBearerClosed isIOManagerError
 

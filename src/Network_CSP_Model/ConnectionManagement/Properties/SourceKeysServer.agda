@@ -28,24 +28,8 @@ import ConnectionManagement.OutboundMachine as O
 import ConnectionManagement.Rules.Server as Admission
 import ConnectionManagement.Rules.IGRegistration as IG
 import ConnectionManagement.Rules.CMShutdown as Close
-import ConnectionManagement.Rules.PoolRelays as RR
-import ConnectionManagement.Subsystem as Sub
 import ConnectionManagement.ServerAdmission as Server
-import ConnectionManagement.ServerIGExit as Exit
-import ConnectionManagement.ServerPeers as Combined
-import ConnectionManagement.ServerPeersRelays as Relays
-import ConnectionManagement.PeerSupervision as Supervision
-import ConnectionManagement.PeerContext as Context
 import ConnectionManagement.MuxPublicationUnwind as Publication
-import ConnectionManagement.Properties.MuxPublicationUnwind as PublicationFacts
-import ConnectionManagement.Properties.MuxHandlerExit as ExitFacts
-import ConnectionManagement.Properties.CallerCancellation as Writer
-import ConnectionManagement.Properties.GovernorPoolCM as GovernorCM
-import ConnectionManagement.Properties.PeerSupervisionCM as SupervisionCM
-import ConnectionManagement.Properties.ServerIGDone as IGDone
-import ConnectionManagement.Properties.ServerStageEntry as Entry
-import ConnectionManagement.Properties.ServerShutdownComplete as SI5aModel
-import ConnectionManagement.Properties.PoolRelays as RelaysFacts
 open import ConnectionManagement.Properties.OutboundKeys
 import ConnectionManagement.Properties.SourceKeysPublication as PublicationKeys
 private
@@ -54,8 +38,6 @@ private
   module N = Publication isBearerClosed
   module W = N.W
   module R = N.R
-  module PubF = PublicationFacts isBearerClosed
-  module ExitF = ExitFacts isBearerClosed
 
 -- Server steps: worker metadata, world writes, or publication steps.
 Same : S.State → S.State → Set
