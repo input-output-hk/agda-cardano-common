@@ -1,0 +1,38 @@
+[
+  {
+    "source": "consensus-peer",
+    "revision": "2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b",
+    "url": "https://github.com/IntersectMBO/ouroboros-consensus/blob/2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b/ouroboros-consensus/src/ouroboros-consensus/LeiosDemoOnlyTestNotify.hs",
+    "sha256": "233d065aa31ce828d2651f40618b2cdb8953e60153a6ad9880e136e0dbbfab8f"
+  },
+  {
+    "source": "node-wiring",
+    "revision": "2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b",
+    "url": "https://github.com/IntersectMBO/ouroboros-consensus/blob/2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b/ouroboros-consensus-diffusion/src/ouroboros-consensus-diffusion/Ouroboros/Consensus/Network/NodeToNode.hs",
+    "sha256": "2a86376ba6da92313ba7ddf09bc21ca8ef0725e54d01185e27805487c4d9e11e"
+  },
+  {
+    "source": "announcement-enqueue",
+    "revision": "2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b",
+    "url": "https://github.com/IntersectMBO/ouroboros-consensus/blob/2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b/ouroboros-consensus/src/ouroboros-consensus/LeiosDemoLogic/Announcements.hs",
+    "sha256": "802b3b0874e99b065d99814638b735f315cdb363fdb7255613b16f880292fd85"
+  },
+  {
+    "source": "lookahead-driver",
+    "revision": "9b4627221ae5d649f2303c6926a8dba3f9934658",
+    "url": "https://github.com/IntersectMBO/typed-protocols/blob/9b4627221ae5d649f2303c6926a8dba3f9934658/typed-protocols/src/Network/TypedProtocol/Driver.hs",
+    "sha256": "dd313d0f6ac4824316b926ae8978a615a754d8ff18e626f3b8cf064e5ed0a19f"
+  },
+  {
+    "source": "network-limits",
+    "revision": "2f1c154f248659b89523d5679ca532f442e7ed2a",
+    "url": "https://github.com/IntersectMBO/ouroboros-network/blob/2f1c154f248659b89523d5679ca532f442e7ed2a/ouroboros-network/framework/lib/Ouroboros/Network/Driver/Limits.hs",
+    "sha256": "8069f955af82dafa28fecae892965e9c8529f07b1387c5c6466166172d50ae81"
+  },
+  {
+    "source": "runtime-counter",
+    "revision": "9b4627221ae5d649f2303c6926a8dba3f9934658",
+    "url": "https://github.com/IntersectMBO/typed-protocols/blob/9b4627221ae5d649f2303c6926a8dba3f9934658/typed-protocols/src/Network/TypedProtocol/Core.hs",
+    "sha256": "173b4c4e889859306dc04acf608c7ccf62ff509992a1434c6bfbe10cb7505813"
+  }
+]

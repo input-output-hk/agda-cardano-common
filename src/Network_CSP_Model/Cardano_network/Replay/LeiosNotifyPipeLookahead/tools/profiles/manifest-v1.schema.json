@@ -1,0 +1,549 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:leiosnotify:lookahead:manifest:v1",
+  "title": "LeiosNotify lookahead conditional replay manifest v1",
+  "$comment": "Structural schema only. lookahead_manifest.py additionally classifies missing declared capture assumptions and builds argv. No schema validation proves capture or protocol conformance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "protocol",
+    "mode",
+    "observation",
+    "clientCallbacks",
+    "return",
+    "serverContract",
+    "eof",
+    "connection",
+    "session",
+    "endpoints",
+    "checkerInput"
+  ],
+  "properties": {
+    "schema": {
+      "const": "leiosnotify-lookahead-manifest-v1"
+    },
+    "protocol": {
+      "const": "LeiosNotifyP"
+    },
+    "mode": {
+      "enum": [
+        "localclient",
+        "localserver",
+        "paired"
+      ]
+    },
+    "observation": {
+      "enum": [
+        "driver-log",
+        "driver-log-no-request-votes"
+      ]
+    },
+    "clientCallbacks": {
+      "enum": [
+        "generic-successful",
+        "node-client-control"
+      ]
+    },
+    "return": {
+      "const": "unit"
+    },
+    "eof": {
+      "const": "prefix"
+    },
+    "serverContract": {
+      "enum": [
+        "generic-next",
+        "node-next"
+      ]
+    },
+    "connection": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consensusRevision"
+      ],
+      "properties": {
+        "consensusRevision": {
+          "const": "2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b"
+        },
+        "repositoryRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "endpoints": {
+      "type": "object",
+      "properties": {
+        "client": {
+          "$ref": "#/$defs/endpoint"
+        },
+        "server": {
+          "$ref": "#/$defs/endpoint"
+        }
+      },
+      "additionalProperties": false
+    },
+    "checkerInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "file"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "local-v1",
+            "paired-v1"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "nodePolicy": {
+      "const": "full-node"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "observation": {
+            "const": "driver-log-no-request-votes"
+          }
+        },
+        "required": [
+          "observation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "clientCallbacks": {
+            "const": "generic-successful"
+          }
+        },
+        "not": {
+          "required": [
+            "nodePolicy"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "localclient"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "endpoints": {
+            "required": [
+              "client"
+            ],
+            "properties": {
+              "server": false
+            }
+          },
+          "checkerInput": {
+            "properties": {
+              "format": {
+                "const": "local-v1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "localserver"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "endpoints": {
+            "required": [
+              "server"
+            ],
+            "properties": {
+              "client": false
+            }
+          },
+          "checkerInput": {
+            "properties": {
+              "format": {
+                "const": "local-v1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "paired"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "endpoints": {
+            "required": [
+              "client",
+              "server"
+            ],
+            "properties": {}
+          },
+          "checkerInput": {
+            "properties": {
+              "format": {
+                "const": "paired-v1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "clientCallbacks": {
+            "const": "node-client-control"
+          }
+        },
+        "required": [
+          "clientCallbacks"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "mode": {
+                "const": "localclient"
+              }
+            },
+            "not": {
+              "required": [
+                "nodePolicy"
+              ]
+            }
+          },
+          {
+            "properties": {
+              "mode": {
+                "const": "paired"
+              },
+              "nodePolicy": {
+                "const": "full-node"
+              }
+            },
+            "required": [
+              "nodePolicy"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "nodePolicy"
+        ]
+      },
+      "then": {
+        "properties": {
+          "mode": {
+            "const": "paired"
+          },
+          "clientCallbacks": {
+            "const": "node-client-control"
+          },
+          "serverContract": {
+            "const": "node-next"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "connection",
+        "generation",
+        "file"
+      ],
+      "properties": {
+        "node": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+        },
+        "connection": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+        },
+        "generation": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+        },
+        "sourceMap": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+        },
+        "capture": {
+          "enum": [
+            "fresh",
+            "unknown",
+            "partial",
+            null
+          ]
+        },
+        "captureEvidence": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ordered": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "lossless": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "basis": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceSha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceMapSha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sourceRevision": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F]{40}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "binarySha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "buildId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "note": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^\\S(?:[^\\u0000-\\u001f]*\\S)?$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "required": [
+              "sourceMap"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "sourceMap"
+            ]
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "sourceSha256"
+            ]
+          },
+          "then": {
+            "required": [
+              "source"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "sourceMapSha256"
+            ]
+          },
+          "then": {
+            "required": [
+              "sourceMap"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

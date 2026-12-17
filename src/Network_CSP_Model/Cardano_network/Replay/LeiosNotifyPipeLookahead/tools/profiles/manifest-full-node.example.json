@@ -1,0 +1,57 @@
+{
+  "schema": "leiosnotify-lookahead-manifest-v1",
+  "protocol": "LeiosNotifyP",
+  "mode": "paired",
+  "observation": "driver-log",
+  "clientCallbacks": "node-client-control",
+  "return": "unit",
+  "eof": "prefix",
+  "serverContract": "node-next",
+  "connection": "example-AB",
+  "session": "example-0",
+  "model": {
+    "consensusRevision": "2416493bfdbe93b761b3a4bb1ccf2b4a913e5e4b",
+    "repositoryRevision": null
+  },
+  "endpoints": {
+    "client": {
+      "node": "example-client",
+      "connection": "client-connection",
+      "generation": "0",
+      "file": "client.txt",
+      "capture": "fresh",
+      "captureEvidence": {
+        "ordered": true,
+        "lossless": true,
+        "basis": "EXAMPLE ONLY: replace with your actual capture declaration and evidence"
+      },
+      "provenance": {
+        "sourceRevision": null,
+        "binarySha256": null,
+        "buildId": null
+      }
+    },
+    "server": {
+      "node": "example-server",
+      "connection": "server-connection",
+      "generation": "0",
+      "file": "server.txt",
+      "capture": "fresh",
+      "captureEvidence": {
+        "ordered": true,
+        "lossless": true,
+        "basis": "EXAMPLE ONLY: replace with your actual capture declaration and evidence"
+      },
+      "provenance": {
+        "sourceRevision": null,
+        "binarySha256": null,
+        "buildId": null
+      }
+    }
+  },
+  "checkerInput": {
+    "format": "paired-v1",
+    "file": "pair.txt"
+  },
+  "nodePolicy": "full-node"
+}
